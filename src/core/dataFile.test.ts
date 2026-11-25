@@ -136,3 +136,34 @@ describe("vectors and helpers", () => {
     expect(formatDataVersion("2026-03")).toBe("2026년 3월 버전");
   });
 });
+
+describe("error messages are plain Korean", () => {
+  const messages = (r: ParseResult) => (r.ok ? [] : r.errors.map((e) => e.message));
+  const plain = (m: string) => {
+    expect(m).not.toMatch(/documents\[|docTypes\[|fields\[|spans\[|masks\[/);
+    expect(m.replace(/[0-9]/g, "")).not.toMatch(/[A-Za-z]/);
+  };
+  it("invalid-shape has no library text; location stays in path", () => {
+    const m = minimal() as unknown as Record<string, unknown>;
+    m.school = 3;
+    const r = parseDataFile(m);
+    messages(r).forEach(plain);
+    if (!r.ok) expect(r.errors[0]!.path).toBe("school");
+  });
+  it("semantic errors name the document, not code paths", () => {
+    const cases: DataFile[] = [];
+    const a = minimal(); doc(a).fields[0]!.spans[0] = { in: "title", start: 5, end: 40 }; cases.push(a);
+    const b = minimal(); doc(b).fields[0]!.spans[1] = { in: "body", block: 0, start: 3, end: 7 }; cases.push(b);
+    const c = minimal(); c.documents[0]!.title = "2025"; doc(c).fields.push({ key: "y2", kind: "text", label: "겹침", fill: "input", original: "2025", spans: [{ in: "title", start: 0, end: 4 }] }); cases.push(c);
+    const d = minimal(); doc(d).masks = [{ in: "body", block: 2, start: 0, end: 3, category: "name" }]; cases.push(d);
+    const e = minimal(); e.documents.push({ ...doc(e) }); cases.push(e);
+    const f = minimal(); doc(f).typeId = "nope"; cases.push(f);
+    const g = minimal(); doc(g).vector = encodeVector(new Float32Array([1])); cases.push(g);
+    for (const x of cases) {
+      const ms = messages(parseDataFile(x));
+      expect(ms.length).toBeGreaterThan(0);
+      ms.forEach((m) => expect(m).not.toMatch(/documents\[|docTypes\[|fields\[|spans\[|masks\[/));
+    }
+    expect(messages(parseDataFile(b))[0]).toContain("「2025 행사」");
+  });
+});

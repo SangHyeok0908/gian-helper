@@ -69,14 +69,17 @@ function err(code: DataFileErrorCode, path: string, message: string): DataFileEr
   return { code, path, message };
 }
 
-function locLabel(loc: Loc): string {
-  return unitKey(loc);
+function unitLabel(loc: Loc): string {
+  if (loc.in === "title") return "제목";
+  const block = `본문 ${loc.block + 1}번째 항목`;
+  return loc.cell ? `${block}의 표 ${loc.cell[0] + 1}줄 ${loc.cell[1] + 1}칸` : block;
 }
 
 /** 위치 범위, original 일치, 겹침, 가림 표지 일치를 검사한다. */
 export function validateContent(content: Content, path: string): DataFileError[] {
   const errors: DataFileError[] = [];
-  const spansByUnit = new Map<string, { start: number; end: number; at: string }[]>();
+  const spansByUnit = new Map<string, { start: number; end: number }[]>();
+  const doc = `「${content.title}」`;
 
   // 위치가 실제 글자 단위 안에 있는지 확인하고, 있으면 그 글자 단위의 글자를 돌려준다.
   const textAt = (loc: Loc, at: string): string | null => {
@@ -84,11 +87,11 @@ export function validateContent(content: Content, path: string): DataFileError[]
     try {
       text = getUnitText(content, loc);
     } catch {
-      errors.push(err("span-out-of-range", at, `${at}: 글자 단위(${locLabel(loc)})를 찾을 수 없습니다.`));
+      errors.push(err("span-out-of-range", at, `${doc}의 ${unitLabel(loc)}에서 강조 위치를 찾을 수 없습니다.`));
       return null;
     }
     if (loc.start >= loc.end || loc.end > text.length) {
-      errors.push(err("span-out-of-range", at, `${at}: 위치(${loc.start}~${loc.end})가 글자 길이(${text.length})를 벗어났습니다.`));
+      errors.push(err("span-out-of-range", at, `${doc}의 ${unitLabel(loc)}에서 위치(${loc.start}~${loc.end})가 글자 길이(${text.length})를 벗어났습니다.`));
       return null;
     }
     return text;
@@ -100,13 +103,13 @@ export function validateContent(content: Content, path: string): DataFileError[]
       const text = textAt(span, at);
       if (text === null) return;
       if (text.slice(span.start, span.end) !== field.original) {
-        errors.push(err("span-mismatch", at, `${at}: 위치의 글자가 원래 값("${field.original}")과 다릅니다.`));
+        errors.push(err("span-mismatch", at, `${doc}의 ${unitLabel(span)}에서 "${field.label}" 항목의 글자가 원래 값("${field.original}")과 다릅니다.`));
       }
       const key = unitKey(span);
       const list = spansByUnit.get(key) ?? [];
       const clash = list.find((o) => span.start < o.end && o.start < span.end);
-      if (clash) errors.push(err("span-overlap", at, `${at}: ${clash.at}와 위치가 겹칩니다.`));
-      list.push({ start: span.start, end: span.end, at });
+      if (clash) errors.push(err("span-overlap", at, `${doc}의 ${unitLabel(span)}에서 "${field.label}" 항목의 위치가 다른 항목과 겹칩니다.`));
+      list.push({ start: span.start, end: span.end });
       spansByUnit.set(key, list);
     });
   });
@@ -116,7 +119,7 @@ export function validateContent(content: Content, path: string): DataFileError[]
     const text = textAt(mask, at);
     if (text === null) return;
     if (text.slice(mask.start, mask.end) !== MASK_TOKENS[mask.category]) {
-      errors.push(err("mask-mismatch", at, `${at}: 가림 위치의 글자가 "${MASK_TOKENS[mask.category]}"와 다릅니다.`));
+      errors.push(err("mask-mismatch", at, `${doc}의 ${unitLabel(mask)}에서 가림 위치의 글자가 "${MASK_TOKENS[mask.category]}"와 다릅니다.`));
     }
   });
 
@@ -169,7 +172,7 @@ export function parseDataFile(json: unknown): ParseResult {
       ok: false,
       errors: shape.error.issues.map((i) => {
         const path = i.path.map((p) => (typeof p === "number" ? `[${p}]` : `.${String(p)}`)).join("").replace(/^\./, "");
-        return err("invalid-shape", path, `${path || "데이터 파일"}: 형식이 올바르지 않습니다. (${i.message})`);
+        return err("invalid-shape", path, "데이터 파일의 형식이 올바르지 않습니다. 변환·검수 화면에서 만든 파일이 맞는지 확인해 주세요.");
       }),
     };
   }
@@ -185,13 +188,13 @@ export function parseDataFile(json: unknown): ParseResult {
   const seen = new Set<string>();
   data.documents.forEach((d, i) => {
     const at = `documents[${i}]`;
-    if (seen.has(d.id)) errors.push(err("duplicate-id", `${at}.id`, `${at}: 문서 번호(id) "${d.id}"가 중복됩니다.`));
+    if (seen.has(d.id)) errors.push(err("duplicate-id", `${at}.id`, `같은 문서 번호("${d.id}")를 가진 기안이 둘 이상 있습니다.`));
     seen.add(d.id);
-    if (!typeIds.has(d.typeId)) errors.push(err("unknown-type", `${at}.typeId`, `${at}: 없는 기안 유형("${d.typeId}")입니다.`));
+    if (!typeIds.has(d.typeId)) errors.push(err("unknown-type", `${at}.typeId`, `「${d.title}」의 기안 유형("${d.typeId}")이 데이터 파일에 없습니다.`));
     try {
       decodeVector(d.vector, data.embedding.dim);
     } catch {
-      errors.push(err("bad-vector", `${at}.vector`, `${at}: 벡터가 올바르지 않거나 길이가 ${data.embedding.dim}와 다릅니다.`));
+      errors.push(err("bad-vector", `${at}.vector`, `「${d.title}」의 검색용 벡터가 올바르지 않거나 길이가 ${data.embedding.dim}와 다릅니다.`));
     }
     errors.push(...validateContent(d, at));
   });
