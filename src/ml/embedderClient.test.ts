@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createEmbedderClient } from "./embedderClient";
 import type { EmbedRequest, EmbedResponse } from "./embedderCore";
 
@@ -101,5 +101,37 @@ describe("embedderClient", () => {
     off();
     fake.emit({ type: "ready" });
     expect(seen).toEqual(["loading:0", "loading:5"]);
+  });
+
+  describe("default worker factory", () => {
+    afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+
+    it("is not evaluated until load()", () => {
+      const ctor = vi.fn();
+      vi.stubGlobal("Worker", ctor);
+      createEmbedderClient();
+      expect(ctor).not.toHaveBeenCalled();
+    });
+
+    it("starts a module worker from a blob that only imports the absolute worker asset URL", async () => {
+      const blobs: Blob[] = [];
+      vi.spyOn(URL, "createObjectURL").mockImplementation((b) => { blobs.push(b as Blob); return "blob:test/1"; });
+      const made: { url: string | URL; opts?: WorkerOptions }[] = [];
+      vi.stubGlobal("Worker", class extends FakeWorker {
+        constructor(url: string | URL, opts?: WorkerOptions) { super(); made.push({ url, opts }); }
+      });
+      const c = createEmbedderClient();
+      c.load();
+      expect(c.getState().status).toBe("loading");
+      expect(made).toEqual([{ url: "blob:test/1", opts: { type: "module" } }]);
+      expect(blobs).toHaveLength(1);
+      expect(blobs[0].type).toBe("text/javascript");
+      const m = /^import "([^"]+)";$/.exec(await blobs[0].text());
+      expect(m).not.toBeNull();
+      const url = new URL(m![1]);
+      expect(url.href).toBe(m![1]);
+      expect(url.origin).toBe(location.origin);
+      expect(url.pathname).toMatch(/embedder\.worker/);
+    });
   });
 });

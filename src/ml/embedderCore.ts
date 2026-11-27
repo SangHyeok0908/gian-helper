@@ -10,7 +10,13 @@ export type EmbedResponse = { type: "progress"; loaded: number; total: number } 
 export async function createEmbedder(opts: { onProgress?: (loaded: number, total: number) => void; wasmPaths?: string } = {}): Promise<Embedder> {
   env.remoteHost = EMBEDDING.remoteHost;
   env.allowLocalModels = false;
-  if (opts.wasmPaths && env.backends.onnx.wasm) env.backends.onnx.wasm.wasmPaths = opts.wasmPaths;
+  if (opts.wasmPaths !== undefined) {
+    // Fail closed: without our wasmPaths the library falls back to loading the runtime from a CDN.
+    const wasm = env.backends.onnx.wasm;
+    if (!wasm) throw new Error("wasm-paths-unavailable");
+    wasm.wasmPaths = opts.wasmPaths;
+    if (wasm.wasmPaths !== opts.wasmPaths) throw new Error("wasm-paths-unavailable");
+  }
   const { onProgress } = opts;
   const extractor = await pipeline("feature-extraction", EMBEDDING.model, {
     dtype: EMBEDDING.dtype,

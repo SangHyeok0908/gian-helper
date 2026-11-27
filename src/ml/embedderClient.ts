@@ -1,11 +1,22 @@
 import { queryText } from "../core/search/docText";
 import type { EmbedRequest, EmbedResponse } from "./embedderCore";
+import workerAssetUrl from "./embedder.worker.ts?worker&url";
 
 export type EmbedderStatus = "idle" | "loading" | "ready" | "failed";
 export interface EmbedderState { status: EmbedderStatus; loaded: number; total: number }
 export interface EmbedderClient { getState(): EmbedderState; subscribe(fn: (s: EmbedderState) => void): () => void; load(): void; embedQuery(query: string): Promise<Float32Array> }
 
-const defaultMakeWorker = () => new Worker(new URL("./embedder.worker.ts", import.meta.url), { type: "module" });
+// A worker loaded from its own network URL takes its CSP from that response's headers, which a
+// <meta> tag cannot supply. A blob worker inherits the page's policy instead, so the worker starts
+// from a one-line blob module that imports the real worker module by its absolute URL. Inside the
+// imported module import.meta.url is still the asset's own URL, so its relative imports still work.
+// The blob URL is never revoked (one ~100-byte blob per load attempt): revoking it right after
+// `new Worker` could race the worker's own fetch of the blob.
+const defaultMakeWorker = () => {
+  const absolute = new URL(workerAssetUrl, document.baseURI).href;
+  const blob = new Blob([`import ${JSON.stringify(absolute)};`], { type: "text/javascript" });
+  return new Worker(URL.createObjectURL(blob), { type: "module" });
+};
 
 export function createEmbedderClient(makeWorker: () => Worker = defaultMakeWorker): EmbedderClient {
   let state: EmbedderState = { status: "idle", loaded: 0, total: 0 };
