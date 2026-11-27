@@ -20,6 +20,14 @@ describe("bodyToHtml", () => {
     expect(html).toContain('<td rowspan="2">a&quot;b<br>c</td>');
     expect(html).not.toContain("colspan");
   });
+  it("keeps interior double spaces and empty paragraphs when pasted", () => {
+    const html = bodyToHtml([{ type: "p", text: "붙임  운영 계획서 1부.  끝." }, { type: "p", text: "" }, { type: "p", text: "가" }]);
+    expect(html).toBe("<p>붙임&nbsp; 운영 계획서 1부.&nbsp; 끝.</p>\n<p>&nbsp;</p>\n<p>가</p>");
+  });
+  it("keeps space runs and leading spaces on every line of a cell", () => {
+    const html = bodyToHtml([{ type: "table", rows: [[{ text: "a   b\n  c" }]] }]);
+    expect(html).toContain("<td>a&nbsp;&nbsp; b<br>&nbsp;&nbsp;c</td>");
+  });
 });
 
 describe("bodyToPlain", () => {
