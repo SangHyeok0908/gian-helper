@@ -15,7 +15,7 @@ export interface DraftCardProps {
 export function DraftCard({ draft, findings, notice, feedbackSent, onChange, onCopyBody, onCopyPrompt, onFeedback }: DraftCardProps) {
   const { missing, leftover } = summarize(findings);
   return (
-    <Card step={5} title={<>초안<Tag tone="success">치환 초안</Tag><span className={styles.summary}>{`미입력 ${missing}곳 · 과거 값 ${leftover}곳`}</span></>}
+    <Card step={5} title={<>초안<Tag>치환 초안</Tag><span className={styles.summary}>{`미입력 ${missing}곳 · 과거 값 ${leftover}곳`}</span></>}
       actions={
         <div className={styles.actions}>
           <Button variant="secondary" className={styles.small} onClick={onCopyPrompt}>senGPT용 프롬프트 복사</Button>

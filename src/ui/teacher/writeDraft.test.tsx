@@ -287,3 +287,10 @@ test("초안을 고치면 이전 복사 안내가 사라진다", async () => {
   await user.tab();
   expect(screen.queryByRole("status")).not.toBeInTheDocument();
 });
+
+test("'치환 초안' 표지는 중립 색조를 쓴다 (성공 색조는 자동 생성 표지용)", async () => {
+  await draftWithTwoFields();
+  const tag = within(draftCard()).getByText("치환 초안");
+  expect(tag.className).toMatch(/neutral/);
+  expect(tag.className).not.toMatch(/success/);
+});
