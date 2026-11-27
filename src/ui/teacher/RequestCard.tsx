@@ -21,9 +21,10 @@ export function RequestCard({ query, outcome, embedderState, onQueryChange, onSe
         <Button disabled={normalize(query) === ""} onClick={onSearch}>검색</Button>
       </div>
       <p className={styles.hint}>예: 강사 수당 지급 품의, 진로 특강 결과 보고</p>
-      {outcome?.mode === "keyword" && (
+      {/* Download progress shows from first setup on, whether or not a search has run yet. */}
+      {(outcome?.mode === "keyword" || downloading) && (
         <p className={styles.status}>
-          키워드 검색 사용 중{downloading && <> · 의미 검색 준비 중 ({percent}%)</>}
+          {[outcome?.mode === "keyword" && "키워드 검색 사용 중", downloading && `의미 검색 준비 중 (${percent}%)`].filter(Boolean).join(" · ")}
         </p>
       )}
     </Card>

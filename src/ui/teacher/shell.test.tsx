@@ -149,3 +149,16 @@ test("사용 기록을 내보내지 못하면 알린다", async () => {
   await user.click(await screen.findByRole("button", { name: "사용 기록 내보내기" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("사용 기록을 내보내지 못했습니다.");
 });
+
+test("의미 검색 모델을 내려받는 동안 검색 전에도 진행률을 보여 준다", async () => {
+  const embedder = fakeEmbedder({ status: "loading", loaded: 40, total: 100 });
+  const { user } = await loadSample(embedder);
+  expect(screen.getByText("의미 검색 준비 중 (40%)")).toBeInTheDocument();
+  embedder.set({ loaded: 75 });
+  expect(await screen.findByText("의미 검색 준비 중 (75%)")).toBeInTheDocument();
+  await user.type(screen.getByRole("textbox", { name: "검색어" }), "AI 해커톤 운영 계획{Enter}");
+  await screen.findAllByTestId("result-item");
+  expect(screen.getByText("키워드 검색 사용 중 · 의미 검색 준비 중 (75%)")).toBeInTheDocument();
+  embedder.set({ status: "ready" });
+  await waitFor(() => expect(screen.queryByText(/의미 검색 준비 중/)).not.toBeInTheDocument());
+});
