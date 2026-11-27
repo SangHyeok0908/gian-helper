@@ -114,3 +114,30 @@ test("설정 화면은 모델 상태를 보여 주고 실패하면 다시 시도
   expect(embedder.load).toHaveBeenCalled();
   expect(within(screen.getByRole("main")).getByRole("link", { name: "기안 작성 화면으로" })).toHaveAttribute("href", "#/");
 });
+
+test("설정 화면에 다녀와도 작성 중인 내용이 남고, 숨은 화면은 보조 기술에도 보이지 않는다", async () => {
+  const { user } = await loadSample();
+  await user.type(screen.getByRole("textbox", { name: "검색어" }), "AI 해커톤 운영 계획{Enter}");
+  expect(await screen.findAllByTestId("result-item")).not.toHaveLength(0);
+
+  window.location.hash = "#/settings";
+  expect(await screen.findByRole("link", { name: "기안 작성 화면으로" })).toBeInTheDocument();
+  expect(screen.getAllByRole("main")).toHaveLength(1);
+  expect(screen.queryByRole("textbox", { name: "검색어" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("heading", { name: /어떤 기안을 작성하시나요/ })).not.toBeInTheDocument();
+
+  window.location.hash = "#/";
+  expect(await screen.findByRole("textbox", { name: "검색어" })).toHaveValue("AI 해커톤 운영 계획");
+  expect(screen.getAllByTestId("result-item")).not.toHaveLength(0);
+  expect(screen.getAllByRole("main")).toHaveLength(1);
+});
+
+test("데이터 파일을 교체하면 작성 중인 내용이 새로 시작된다", async () => {
+  const { user } = await loadSample();
+  await user.type(screen.getByRole("textbox", { name: "검색어" }), "AI 해커톤 운영 계획{Enter}");
+  await screen.findAllByTestId("result-item");
+  await new Promise((r) => setTimeout(r, 5)); // loadedAt has millisecond resolution
+  await user.upload(screen.getByLabelText("데이터 파일 교체 입력"), jsonFile(sampleFile));
+  await waitFor(() => expect(screen.getByRole("textbox", { name: "검색어" })).toHaveValue(""));
+  expect(screen.queryAllByTestId("result-item")).toHaveLength(0);
+});

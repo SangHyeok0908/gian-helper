@@ -24,9 +24,12 @@ export function App({ embedder }: { embedder: EmbedderClient }) {
     <>
       <TopBar data={data} onReplace={importFile} />
       {errors.length > 0 && <div style={{ padding: "16px 32px 0" }}><ErrorAlert errors={errors} /></div>}
-      {route === "settings"
-        ? <SettingsScreen data={data} embedder={embedder} onReplace={importFile} />
-        : <WriteScreen data={data} embedder={embedder} />}
+      {/* The write screen stays mounted (hidden from everyone, assistive technology included) so a visit to
+          Settings keeps the session; a newly loaded data file starts a fresh session. */}
+      <div hidden={route === "settings"}>
+        <WriteScreen key={data.loaded.meta.loadedAt} data={data} embedder={embedder} />
+      </div>
+      {route === "settings" && <SettingsScreen data={data} embedder={embedder} onReplace={importFile} />}
     </>
   );
 }
