@@ -1,5 +1,6 @@
 import type { EmbedderClient } from "../../ml/embedderClient";
 import { ChangeInputs } from "./ChangeInputs";
+import { DraftCard } from "./DraftCard";
 import { RequestCard } from "./RequestCard";
 import { ResultList } from "./ResultList";
 import { SourceView } from "./SourceView";
@@ -28,7 +29,11 @@ export function WriteScreen({ data, embedder, now }: { data: AppData; embedder: 
         <ChangeInputs fields={content?.fields ?? []} hasBody={content?.body != null} hasSelection={selected !== null}
           values={session.values} subjectConfirmed={session.subjectConfirmed} schoolYear={session.schoolYear}
           onValueChange={session.setValue} onConfirmSubject={session.confirmSubject} onSchoolYearChange={session.setSchoolYear}
-          onMakeDraft={() => undefined /* wired in Task 13 */} />
+          onMakeDraft={session.makeDraft} />
+      )}
+      {session.draft && (
+        <DraftCard draft={session.draft} findings={session.findings} notice={session.notice} feedbackSent={session.feedbackSent}
+          onChange={session.editDraft} onCopyBody={() => void session.copyBody()} onCopyPrompt={() => void session.copyPrompt()} onFeedback={session.sendFeedback} />
       )}
     </main>
   );
