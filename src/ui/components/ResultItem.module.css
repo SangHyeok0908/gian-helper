@@ -1,0 +1,7 @@
+.item { padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); cursor: pointer; display: flex; flex-direction: column; gap: var(--space-1); }
+.item:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.selected { border-color: var(--color-primary); }
+.title { font-size: var(--text-md); font-weight: 500; }
+.row { display: flex; justify-content: space-between; gap: var(--space-2); font-size: var(--text-xs); }
+.meta { color: var(--color-text-muted); }
+.similarity { color: var(--color-text); font-weight: 500; white-space: nowrap; }

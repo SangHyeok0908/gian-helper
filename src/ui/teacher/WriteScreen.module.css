@@ -1,0 +1,2 @@
+.screen { display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-6); }
+.columns { display: grid; grid-template-columns: 420px 1fr; gap: var(--space-5); align-items: start; }

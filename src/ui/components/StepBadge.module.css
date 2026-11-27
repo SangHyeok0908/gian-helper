@@ -1,0 +1,1 @@
+.badge { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: var(--radius-pill); background: var(--color-primary); color: var(--color-primary-text); font-size: var(--text-sm); font-weight: 700; flex: none; }

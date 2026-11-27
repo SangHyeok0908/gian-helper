@@ -1,0 +1,3 @@
+.highlight { padding: 1px 2px; border-radius: var(--radius-sm); }
+.field, .missing { background: var(--color-highlight-bg); color: var(--color-highlight-text); }
+.leftover { background: var(--color-leftover-bg); color: var(--color-leftover-text); }

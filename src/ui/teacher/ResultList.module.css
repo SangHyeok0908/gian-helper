@@ -1,0 +1,4 @@
+.card { align-self: start; }
+.list { display: flex; flex-direction: column; gap: var(--space-4); }
+.none { display: flex; flex-direction: column; gap: var(--space-3); }
+.message { margin: 0; font-size: var(--text-sm); }

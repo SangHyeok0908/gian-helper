@@ -1,0 +1,7 @@
+.titleLine { display: flex; gap: var(--space-2); font-size: var(--text-sm); font-weight: 500; line-height: 23px; }
+.label { color: var(--color-text-muted); }
+.box { background: var(--color-panel); border-radius: var(--radius-md); padding: var(--space-4); }
+.notice { display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--text-sm); }
+.notice p { margin: 0; }
+.docNumber { color: var(--color-text-muted); }
+.help { margin: 0; font-size: var(--text-xs); color: var(--color-text-faint); line-height: 20px; }
