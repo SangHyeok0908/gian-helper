@@ -26,7 +26,7 @@ export function WriteScreen({ data, embedder, now }: { data: AppData; embedder: 
         </div>
       )}
       {session.outcome && (
-        <ChangeInputs fields={content?.fields ?? []} hasBody={content?.body != null} hasSelection={selected !== null}
+        <ChangeInputs key={session.selectionKey} fields={content?.fields ?? []} hasBody={content?.body != null} hasSelection={selected !== null}
           values={session.values} subjectConfirmed={session.subjectConfirmed} schoolYear={session.schoolYear}
           onValueChange={session.setValue} onConfirmSubject={session.confirmSubject} onSchoolYearChange={session.setSchoolYear}
           onMakeDraft={session.makeDraft} />

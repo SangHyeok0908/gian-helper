@@ -101,6 +101,20 @@ test("학년도 칩을 누르면 숫자를 고칠 수 있다", async () => {
   expect(within(changeCard()).getByRole("button", { name: "2027학년도 자동 적용" })).toBeInTheDocument();
 });
 
+test("학년도를 고친 뒤 다른 기안을 고르면 자동 학년도로 돌아가고 열린 입력란이 남지 않는다", async () => {
+  renderWrite();
+  await search("AI 해커톤 운영 계획");
+  const items = await screen.findAllByTestId("result-item");
+  await user.click(within(changeCard()).getByRole("button", { name: "2026학년도 자동 적용" }));
+  const year = within(changeCard()).getByRole("spinbutton");
+  await user.clear(year);
+  await user.type(year, "2027");
+  expect(within(changeCard()).getByRole("button", { name: "2027학년도 자동 적용" })).toBeInTheDocument();
+  await user.click(items[1]);
+  expect(within(changeCard()).getByRole("button", { name: "2026학년도 자동 적용" })).toBeInTheDocument();
+  expect(within(changeCard()).queryByRole("spinbutton")).not.toBeInTheDocument();
+});
+
 test("찾지 못함 → 유형 선택 → 기본 서식", async () => {
   renderWrite();
   await search("급식실 방역 소독");

@@ -15,6 +15,8 @@ import type { AppData } from "./useDataFile";
 export type Selected = { kind: "doc"; doc: GianDocument } | { kind: "template"; type: DocType } | null;
 export interface WriteSession {
   query: string; outcome: SearchOutcome | null; searchedAt: number | null; selected: Selected;
+  /** Changes every time a document or template is chosen (even the same one again). */
+  selectionKey: number;
   values: Record<string, string>; subjectConfirmed: boolean; schoolYear: number;
   setQuery(q: string): void; search(): Promise<void>; select(docId: string): void; selectTemplate(typeId: string): void;
   draft: Draft | null; result: SubstituteResult | null; findings: Finding[]; notice: string | null;
@@ -44,6 +46,7 @@ export function useWriteSession(data: AppData, embedder: EmbedderClient, now: ()
   const [outcome, setOutcome] = useState<SearchOutcome | null>(null);
   const [searchedAt, setSearchedAt] = useState<number | null>(null);
   const [selected, setSelected] = useState<Selected>(null);
+  const [selectionKey, setSelectionKey] = useState(0);
   const [values, setValues] = useState<Record<string, string>>({});
   const [subjectConfirmed, setSubjectConfirmed] = useState(false);
   const [schoolYear, setSchoolYear] = useState(() => schoolYearOf(now()));
@@ -53,6 +56,7 @@ export function useWriteSession(data: AppData, embedder: EmbedderClient, now: ()
 
   const choose = useCallback((next: Selected) => {
     setSelected(next);
+    setSelectionKey((k) => k + 1);
     setValues(initialValues(fieldsOf(next)));
     setSubjectConfirmed(false);
     setSchoolYear(schoolYearOf(now()));
@@ -167,5 +171,5 @@ export function useWriteSession(data: AppData, embedder: EmbedderClient, now: ()
   }, [built, now]);
 
   return { draft: built?.draft ?? null, result: built?.result ?? null, findings, notice, feedbackSent: built?.feedbackSent ?? false,
-    makeDraft, editDraft, copyBody, copyPrompt, sendFeedback, query, outcome, searchedAt, selected, values, subjectConfirmed, schoolYear, setQuery, search, select, selectTemplate, setValue, confirmSubject, setSchoolYear };
+    makeDraft, editDraft, copyBody, copyPrompt, sendFeedback, query, outcome, searchedAt, selected, selectionKey, values, subjectConfirmed, schoolYear, setQuery, search, select, selectTemplate, setValue, confirmSubject, setSchoolYear };
 }
