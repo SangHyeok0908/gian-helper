@@ -1,0 +1,7 @@
+.row { display: flex; gap: var(--space-4); align-items: flex-end; }
+.inputs { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-4); min-width: 0; }
+.item { display: flex; flex-direction: column; gap: var(--space-1); align-items: flex-start; }
+.item > :first-child { align-self: stretch; }
+.confirm { height: 28px; }
+.year { display: flex; align-items: center; gap: var(--space-2); }
+.yearInput { width: 88px; height: 32px; padding: 0 var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-md); font: inherit; }

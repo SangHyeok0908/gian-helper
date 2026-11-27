@@ -1,8 +1,35 @@
 import type { EmbedderClient } from "../../ml/embedderClient";
+import { ChangeInputs } from "./ChangeInputs";
+import { RequestCard } from "./RequestCard";
+import { ResultList } from "./ResultList";
+import { SourceView } from "./SourceView";
 import type { AppData } from "./useDataFile";
+import { useEmbedderState } from "./useEmbedderState";
+import { useWriteSession } from "./useWriteSession";
 import styles from "./WriteScreen.module.css";
 
-// Placeholder: Task 12 fills in the search, source and input cards.
-export function WriteScreen(_props: { data: AppData; embedder: EmbedderClient; now?: () => Date }) {
-  return <main className={styles.screen} />;
+export function WriteScreen({ data, embedder, now }: { data: AppData; embedder: EmbedderClient; now?: () => Date }) {
+  const session = useWriteSession(data, embedder, now);
+  const embedderState = useEmbedderState(embedder);
+  const { selected } = session;
+  const content = selected === null ? null : selected.kind === "doc" ? selected.doc : selected.type.template;
+
+  return (
+    <main className={styles.screen}>
+      <RequestCard query={session.query} outcome={session.outcome} embedderState={embedderState} onQueryChange={session.setQuery} onSearch={() => void session.search()} />
+      {session.outcome && (
+        <div className={styles.columns}>
+          <ResultList outcome={session.outcome} documents={data.loaded.documents} docTypes={data.loaded.docTypes}
+            selectedId={selected?.kind === "doc" ? selected.doc.id : null} onSelect={session.select} onPickType={session.selectTemplate} />
+          <SourceView selected={selected} />
+        </div>
+      )}
+      {session.outcome && (
+        <ChangeInputs fields={content?.fields ?? []} hasBody={content?.body != null} hasSelection={selected !== null}
+          values={session.values} subjectConfirmed={session.subjectConfirmed} schoolYear={session.schoolYear}
+          onValueChange={session.setValue} onConfirmSubject={session.confirmSubject} onSchoolYearChange={session.setSchoolYear}
+          onMakeDraft={() => undefined /* wired in Task 13 */} />
+      )}
+    </main>
+  );
 }
