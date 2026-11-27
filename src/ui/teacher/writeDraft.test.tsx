@@ -275,3 +275,15 @@ test("기본 서식의 행사명은 비어 있고 과거 값으로 취급하지 
   expect(within(draftCard()).getByRole("button", { name: /^2026학년도\s*\[확인 필요\]\s*운영 계획$/ })).toBeInTheDocument();
   expect(within(draftCard()).queryByText(/○○ 행사/)).not.toBeInTheDocument();
 });
+
+test("초안을 고치면 이전 복사 안내가 사라진다", async () => {
+  await draftWithTwoFields();
+  await user.click(screen.getByRole("button", { name: "본문 복사" }));
+  expect(await screen.findByRole("status")).toHaveTextContent("확인이 필요한 부분이");
+  await user.click(within(draftCard()).getByRole("button", { name: /라\. 소요 예산/ }));
+  const area = within(draftCard()).getByRole("textbox", { name: "초안 문단 편집" });
+  await user.clear(area);
+  await user.type(area, "  라. 소요 예산: 1,500,000원");
+  await user.tab();
+  expect(screen.queryByRole("status")).not.toBeInTheDocument();
+});

@@ -130,7 +130,10 @@ export function useWriteSession(data: AppData, embedder: EmbedderClient, now: ()
     record({ type: "draft", at: now().toISOString(), docId, typeId, ...counts, autoApplied: 0, autoDiscarded: 0 });
   }, [selected, values, subjectConfirmed, schoolYear, now]);
 
-  const editDraft = useCallback((next: Draft) => setBuilt((b) => (b ? { ...b, draft: next } : b)), []);
+  const editDraft = useCallback((next: Draft) => {
+    setBuilt((b) => (b ? { ...b, draft: next } : b));
+    setNotice(null); // a copy notice describes the draft as it was copied
+  }, []);
 
   const recordCopy = useCallback((kind: "body" | "prompt") => {
     const elapsedMs = searchedAt === null ? null : now().getTime() - searchedAt;
