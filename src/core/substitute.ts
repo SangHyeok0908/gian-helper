@@ -1,7 +1,7 @@
-import { fixJosa } from "./josa";
+import { fixJosa, leadingJosa } from "./josa";
 import { MISSING } from "./types";
 import type { Block, Draft, Field, Loc } from "./types";
-import { getUnitText, setUnitText } from "./units";
+import { getUnitText, setUnitText, unitKey } from "./units";
 
 export interface DraftInput { values: Record<string, string>; subjectConfirmed: boolean; schoolYear: number }
 export interface SubstituteResult {
@@ -55,10 +55,17 @@ export function substitute(source: Source, input: DraftInput): SubstituteResult 
   const spans: { loc: Loc; value: string }[] = source.fields.flatMap((f) => f.spans.map((loc) => ({ loc, value: newValues.get(f.key)! })));
   spans.sort((a, b) => b.loc.start - a.loc.start);
 
-  let draft: Draft = { title: source.title, body: source.body };
+  // The particle after a span is read from the original text, and fixed only when it ends before the next
+  // span in the same unit: with adjacent spans the text that follows is another replaced value, not a particle.
+  const original: Draft = { title: source.title, body: source.body };
+  const nextStart = (loc: Loc) =>
+    Math.min(Infinity, ...spans.filter((o) => o.loc !== loc && unitKey(o.loc) === unitKey(loc) && o.loc.start >= loc.end).map((o) => o.loc.start));
+  let draft = original;
   for (const { loc, value } of spans) {
     const text = getUnitText(draft, loc);
-    const following = value === MISSING ? text.slice(loc.end) : fixJosa(value, text.slice(loc.end));
+    const particle = value === MISSING ? "" : leadingJosa(getUnitText(original, loc).slice(loc.end));
+    const fixable = particle !== "" && loc.end + particle.length <= nextStart(loc);
+    const following = fixable ? fixJosa(value, particle) + text.slice(loc.end + particle.length) : text.slice(loc.end);
     draft = setUnitText(draft, loc, text.slice(0, loc.start) + value + following);
   }
   return { draft, leftovers: [...leftovers], oldSubject, newSubject, subjectChanged, accepted: [...accepted] };

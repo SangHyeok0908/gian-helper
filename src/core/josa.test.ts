@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fixJosa } from "./josa";
+import { fixJosa, leadingJosa } from "./josa";
 
 describe("fixJosa", () => {
   it("fixes 을/를", () => {
@@ -36,5 +36,14 @@ describe("fixJosa", () => {
     expect(fixJosa("2026", "을 다음과")).toBe("을 다음과");
     expect(fixJosa("[확인 필요]", "을 ")).toBe("을 ");
     expect(fixJosa("", "을 ")).toBe("을 ");
+  });
+});
+
+describe("leadingJosa", () => {
+  it("returns the leading particle only when a boundary follows it", () => {
+    expect(leadingJosa("으로 진행")).toBe("으로");
+    expect(leadingJosa("가 구역")).toBe("가");
+    expect(leadingJosa("가정")).toBe("");
+    expect(leadingJosa("")).toBe("");
   });
 });

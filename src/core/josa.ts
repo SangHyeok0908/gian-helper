@@ -3,6 +3,11 @@ const HANGUL_FIRST = 0xac00;
 const HANGUL_LAST = 0xd7a3;
 const RIEUL_FINAL = 8;
 
+// following 앞머리에 있는 조사(없으면 "")
+export function leadingJosa(following: string): string {
+  return JOSA.exec(following)?.[1] ?? "";
+}
+
 // replacement의 마지막 글자에 맞게 following 앞머리의 조사를 고쳐 following 전체를 반환한다.
 export function fixJosa(replacement: string, following: string): string {
   const m = JOSA.exec(following);

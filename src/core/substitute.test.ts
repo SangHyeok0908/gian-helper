@@ -73,6 +73,19 @@ describe("substitute", () => {
     expect(src.title).toBe("2025학년도 2학기 AI 해커톤 운영 계획");
   });
 
+  it("fixes particles from the original text when spans are strictly adjacent", () => {
+    const adjacent: Source = {
+      title: "A을 진행", body: [{ type: "p", text: "AB" }],
+      fields: [
+        { key: "place", kind: "text", label: "장소", fill: "input", original: "A", spans: [{ in: "title", start: 0, end: 1 }, { in: "body", block: 0, start: 0, end: 1 }] },
+        { key: "zone", kind: "text", label: "구역", fill: "input", original: "B", spans: [{ in: "body", block: 0, start: 1, end: 2 }] },
+      ],
+    };
+    const r = substitute(adjacent, { values: { place: "강당", zone: "가 구역" }, subjectConfirmed: true, schoolYear: 2026 });
+    expect(r.draft.body[0]).toEqual({ type: "p", text: "강당가 구역" });
+    expect(r.draft.title).toBe("강당을 진행");
+  });
+
   it("reports the old school year when the document has no schoolYear field", () => {
     const plain: Source = { title: "제목", body: [{ type: "p", text: "본문" }], fields: [], schoolYear: 2025 };
     expect(substitute(plain, { values: {}, subjectConfirmed: true, schoolYear: 2026 }).leftovers).toEqual(["2025"]);
