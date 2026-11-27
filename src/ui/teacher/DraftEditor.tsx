@@ -10,9 +10,13 @@ import styles from "./DraftEditor.module.css";
 
 export interface DraftEditorProps { draft: Draft; findings: Finding[]; onChange(next: Draft): void }
 
-interface UnitProps { text: string; ranges: Range[]; label: string; editing: boolean; onStart(): void; onCommit(value: string): void; onCancel(): void }
+interface UnitProps {
+  text: string; ranges: Range[]; label: string; editing: boolean; onStart(): void; onCommit(value: string): void; onCancel(): void;
+  /** Enter finishes the edit instead of inserting a line break (the title). */
+  singleLine?: boolean;
+}
 
-function Unit({ text, ranges, label, editing, onStart, onCommit, onCancel }: UnitProps) {
+function Unit({ text, ranges, label, editing, onStart, onCommit, onCancel, singleLine = false }: UnitProps) {
   const area = useRef<HTMLTextAreaElement>(null);
   const cancelled = useRef(false);
 
@@ -34,7 +38,11 @@ function Unit({ text, ranges, label, editing, onStart, onCommit, onCancel }: Uni
       <textarea ref={(el) => { area.current = el; if (el) resize(el); }} className={styles.textarea} aria-label={label} defaultValue={text} rows={1}
         onInput={(e) => resize(e.currentTarget)}
         onBlur={(e) => { if (!cancelled.current) onCommit(e.currentTarget.value); }}
-        onKeyDown={(e) => { if (e.key === "Escape") { cancelled.current = true; onCancel(); } }} />
+        onKeyDown={(e) => {
+          if (e.nativeEvent.isComposing) return; // keys while composing Korean belong to the IME
+          if (e.key === "Escape") { cancelled.current = true; onCancel(); }
+          else if (e.key === "Enter" && singleLine) { e.preventDefault(); e.currentTarget.blur(); }
+        }} />
     );
   }
   return (
@@ -124,7 +132,7 @@ export function DraftEditor({ draft, findings, onChange }: DraftEditorProps) {
     <>
       <div className={styles.titleLine}>
         <span className={styles.label}>제목</span>
-        <Unit {...unitProps({ in: "title" }, "초안 제목 편집", draft.title, (v) => setUnitText(draft, { in: "title" }, v))} />
+        <Unit singleLine {...unitProps({ in: "title" }, "초안 제목 편집", draft.title, (v) => setUnitText(draft, { in: "title" }, v.replace(/[\r\n]+/g, " ")))} />
       </div>
       <div className={styles.box}>
         <div className={styles.body}>

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { parseDataFile } from "../../core/dataFile";
 import type { EmbedderClient } from "../../ml/embedderClient";
@@ -307,4 +307,28 @@ test("초안의 표에는 문서의 칸만 있고, 줄 도구는 표 밖에서 �
   del.focus();
   await user.keyboard("{Enter}");
   expect(within(draftCard()).getAllByRole("row")).toHaveLength(3);
+});
+
+test("한글 조합 중의 Esc는 편집을 취소하지 않는다", async () => {
+  await draftWithTwoFields();
+  await user.click(within(draftCard()).getByRole("button", { name: /다\. 장소/ }));
+  const area = within(draftCard()).getByRole("textbox", { name: "초안 문단 편집" });
+  await user.type(area, " 2층");
+  fireEvent.keyDown(area, { key: "Escape", isComposing: true });
+  expect(within(draftCard()).getByRole("textbox", { name: "초안 문단 편집" })).toBe(area);
+  await user.tab();
+  expect(within(draftCard()).getByText(/다\. 장소: .* 2층/)).toBeInTheDocument();
+});
+
+test("제목에서 Enter는 줄을 바꾸지 않고 편집을 마친다 (조합 중 Enter는 제외)", async () => {
+  await draftWithTwoFields();
+  await user.click(within(draftCard()).getByRole("button", { name: /^2026학년도 2학기\s*AI 해커톤\s*운영 계획$/ }));
+  const title = within(draftCard()).getByRole("textbox", { name: "초안 제목 편집" });
+  await user.clear(title);
+  await user.type(title, "새 제목");
+  fireEvent.keyDown(title, { key: "Enter", isComposing: true });
+  expect(within(draftCard()).getByRole("textbox", { name: "초안 제목 편집" })).toBe(title);
+  await user.type(title, "{Enter}");
+  expect(within(draftCard()).queryByRole("textbox", { name: "초안 제목 편집" })).not.toBeInTheDocument();
+  expect(within(draftCard()).getByRole("button", { name: "새 제목" })).toBeInTheDocument();
 });
