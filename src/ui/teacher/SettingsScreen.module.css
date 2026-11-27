@@ -4,3 +4,4 @@
 .info { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-1) var(--space-4); margin: 0; font-size: var(--text-sm); }
 .info dt { color: var(--color-text-muted); }
 .info dd { margin: 0; }
+.error { margin: 0; font-size: var(--text-sm); color: var(--color-error-text); }

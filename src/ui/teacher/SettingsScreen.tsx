@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { formatDataVersion } from "../../core/dataFile";
 import type { EmbedderClient } from "../../ml/embedderClient";
 import { exportUsage } from "../../storage/teacherDb";
@@ -26,6 +27,11 @@ export function SettingsScreen({ data, embedder, onReplace }: { data: AppData; e
   const { meta } = data.loaded;
   const model = useEmbedderState(embedder);
   const percent = model.total > 0 ? Math.floor((model.loaded / model.total) * 100) : 0;
+  const [exportFailed, setExportFailed] = useState(false);
+  const exportUsageFile = () => {
+    setExportFailed(false);
+    downloadUsage().catch(() => setExportFailed(true));
+  };
   return (
     <main className={styles.screen}>
       <a href="#/" className={styles.back}>기안 작성 화면으로</a>
@@ -51,7 +57,8 @@ export function SettingsScreen({ data, embedder, onReplace }: { data: AppData; e
       </Card>
       <Card title="사용 기록">
         <p className={styles.text}>검색과 복사 횟수 같은 사용 기록은 이 컴퓨터에만 저장되며, 요청 내용이나 초안 내용은 포함되지 않습니다.</p>
-        <div><Button variant="secondary" onClick={() => void downloadUsage()}>사용 기록 내보내기</Button></div>
+        <div><Button variant="secondary" onClick={exportUsageFile}>사용 기록 내보내기</Button></div>
+        {exportFailed && <p role="alert" className={styles.error}>사용 기록을 내보내지 못했습니다.</p>}
       </Card>
     </main>
   );

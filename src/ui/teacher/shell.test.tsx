@@ -141,3 +141,11 @@ test("데이터 파일을 교체하면 작성 중인 내용이 새로 시작된�
   await waitFor(() => expect(screen.getByRole("textbox", { name: "검색어" })).toHaveValue(""));
   expect(screen.queryAllByTestId("result-item")).toHaveLength(0);
 });
+
+test("사용 기록을 내보내지 못하면 알린다", async () => {
+  const { user } = await loadSample();
+  window.location.hash = "#/settings";
+  Object.assign(URL, { createObjectURL: vi.fn(() => { throw new Error("blocked"); }), revokeObjectURL: vi.fn() });
+  await user.click(await screen.findByRole("button", { name: "사용 기록 내보내기" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("사용 기록을 내보내지 못했습니다.");
+});
