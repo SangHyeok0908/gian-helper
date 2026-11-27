@@ -1,0 +1,3 @@
+.tag { display: inline-flex; align-items: center; height: 32px; padding: 0 var(--space-2); border-radius: var(--radius-md); font-size: var(--text-md); white-space: nowrap; }
+.neutral { background: var(--color-tag-bg); color: var(--color-text); }
+.success { background: var(--color-success-bg); color: var(--color-success-text); }

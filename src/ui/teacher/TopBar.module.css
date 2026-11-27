@@ -1,0 +1,8 @@
+.bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; min-height: 65px; padding: var(--space-3) var(--space-6); background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
+.name { display: flex; align-items: baseline; gap: var(--space-3); }
+.service { margin: 0; font-size: var(--text-lg); font-weight: 700; }
+.service a { color: var(--color-text); text-decoration: none; }
+.school { font-size: var(--text-sm); color: var(--color-text-muted); }
+.status { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.notice { font-size: var(--text-sm); color: var(--color-error-text); }
+.link { font-size: var(--text-sm); color: var(--color-text); padding: 0 var(--space-2); }

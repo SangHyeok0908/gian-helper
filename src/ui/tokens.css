@@ -1,0 +1,53 @@
+/* Values measured from the exported design image (write-screen-3-333.png), not read from Figma. */
+:root {
+  --font-sans: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+
+  --color-bg: #f5f5f5;
+  --color-surface: #ffffff;
+  --color-border: #e4e4e7;
+  --color-text: #18181b;
+  --color-text-muted: #71717a;
+  --color-text-faint: #a1a1aa;
+  --color-primary: #232323;
+  --color-primary-text: #ffffff;
+  --color-secondary-bg: #e5e5e5;
+  --color-secondary-border: #a3a3a3;
+  --color-panel: #f5f5f5;
+  --color-tag-bg: #f4f4f5;
+  --color-success-bg: #c8f5d8;
+  --color-success-text: #14532d;
+  --color-highlight-bg: #fff6dc;
+  --color-highlight-text: #5c3d00;
+  --color-leftover-bg: #ffd9b3;
+  --color-leftover-text: #8a3b00;
+  --color-error-bg: #fef2f2;
+  --color-error-border: #fca5a5;
+  --color-error-text: #991b1b;
+
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --card-padding: 24px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  color: var(--color-text);
+  background: var(--color-bg);
+}
