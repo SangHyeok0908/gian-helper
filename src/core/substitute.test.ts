@@ -41,6 +41,11 @@ describe("substitute", () => {
     expect(r.subjectChanged).toBe(false);
   });
 
+  it("lists the accepted new values, not missing or unchanged ones", () => {
+    const r = substitute(src, { values: base, subjectConfirmed: false, schoolYear: 2026 });
+    expect([...r.accepted].sort()).toEqual(["1~2학년 희망 학생 48명", "2026", "2026. 12. 11.(금) 13:00~17:00"].sort());
+  });
+
   it("flags an unconfirmed unchanged subject", () => {
     const r = substitute(src, { values: base, subjectConfirmed: false, schoolYear: 2026 });
     expect(r.leftovers).toContain("AI 해커톤");

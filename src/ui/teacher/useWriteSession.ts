@@ -102,7 +102,7 @@ export function useWriteSession(data: AppData, embedder: EmbedderClient, now: ()
   const confirmSubject = useCallback(() => setSubjectConfirmed(true), []);
 
   // Highlight ranges are always derived from the current draft text; they are never stored.
-  const findings = useMemo(() => (built ? review(built.draft, built.result.leftovers) : []), [built]);
+  const findings = useMemo(() => (built ? review(built.draft, built.result.leftovers, built.result.accepted) : []), [built]);
 
   const makeDraft = useCallback(() => {
     if (selected === null) return;
@@ -121,7 +121,7 @@ export function useWriteSession(data: AppData, embedder: EmbedderClient, now: ()
       docId = `template:${typeId}`;
     }
     const result = substitute(source, { values, subjectConfirmed, schoolYear });
-    const counts = summarize(review(result.draft, result.leftovers));
+    const counts = summarize(review(result.draft, result.leftovers, result.accepted));
     setBuilt({ draft: result.draft, result, docId, feedbackSent: false });
     setNotice(null);
     record({ type: "draft", at: now().toISOString(), docId, typeId, ...counts, autoApplied: 0, autoDiscarded: 0 });

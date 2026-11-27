@@ -4,7 +4,11 @@ import type { Block, Draft, Field, Loc } from "./types";
 import { getUnitText, setUnitText } from "./units";
 
 export interface DraftInput { values: Record<string, string>; subjectConfirmed: boolean; schoolYear: number }
-export interface SubstituteResult { draft: Draft; leftovers: string[]; oldSubject: string | null; newSubject: string | null; subjectChanged: boolean }
+export interface SubstituteResult {
+  draft: Draft; leftovers: string[]; oldSubject: string | null; newSubject: string | null; subjectChanged: boolean;
+  /** New values written into the draft that differ from the past document's (for `review`). */
+  accepted: string[];
+}
 export type Source = { title: string; body: Block[]; fields: Field[]; schoolYear?: number };
 
 export function initialValues(fields: Field[]): Record<string, string> {
@@ -22,6 +26,7 @@ function sanitize(value: string): string {
 
 export function substitute(source: Source, input: DraftInput): SubstituteResult {
   const leftovers = new Set<string>();
+  const accepted = new Set<string>();
   const newValues = new Map<string, string>();
   let oldSubject: string | null = null;
   let newSubject: string | null = null;
@@ -31,7 +36,10 @@ export function substitute(source: Source, input: DraftInput): SubstituteResult 
     const typed = f.kind === "schoolYear" && f.fill === "auto" ? String(input.schoolYear) : sanitize(input.values[f.key] ?? "");
     const value = typed === "" ? MISSING : typed;
     newValues.set(f.key, value);
-    if (value !== f.original) leftovers.add(f.original);
+    if (value !== f.original) {
+      leftovers.add(f.original);
+      if (value !== MISSING) accepted.add(value);
+    }
     if (f.kind === "subject") {
       oldSubject = f.original;
       newSubject = typed === "" ? null : typed;
@@ -53,5 +61,5 @@ export function substitute(source: Source, input: DraftInput): SubstituteResult 
     const following = value === MISSING ? text.slice(loc.end) : fixJosa(value, text.slice(loc.end));
     draft = setUnitText(draft, loc, text.slice(0, loc.start) + value + following);
   }
-  return { draft, leftovers: [...leftovers], oldSubject, newSubject, subjectChanged };
+  return { draft, leftovers: [...leftovers], oldSubject, newSubject, subjectChanged, accepted: [...accepted] };
 }

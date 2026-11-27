@@ -29,6 +29,16 @@ describe("review", () => {
     expect(review(edited, r.leftovers).map((x) => x.kind)).toEqual(["leftover"]);
   });
 
+  it("does not flag a past value that lies inside a newly entered value", () => {
+    const s = substitute(src, { values: { ...base, subject: "겨울 AI 해커톤", budget: "11,200,000원" }, subjectConfirmed: true, schoolYear: 2026 });
+    expect(s.accepted).toEqual(expect.arrayContaining(["겨울 AI 해커톤", "11,200,000원", "2026"]));
+    expect(s.leftovers).toEqual(expect.arrayContaining(["AI 해커톤", "1,200,000원"]));
+    expect(review(s.draft, s.leftovers, s.accepted).filter((f) => f.kind === "leftover")).toEqual([]);
+    const edited = { ...s.draft, body: [...s.draft.body, { type: "p", text: "예산 1,200,000원, AI 해커톤 진행" } as Block] };
+    const left = review(edited, s.leftovers, s.accepted).filter((f) => f.kind === "leftover");
+    expect(left.map((f) => [f.unit, f.text])).toEqual([[{ in: "body", block: s.draft.body.length }, "1,200,000원"], [{ in: "body", block: s.draft.body.length }, "AI 해커톤"]]);
+  });
+
   it("uses UTF-16 positions after an emoji", () => {
     expect(review({ title: "🎉 [확인 필요]", body: [] }, [])[0]).toMatchObject({ start: 3, end: 10 });
   });
