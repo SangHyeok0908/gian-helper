@@ -35,6 +35,13 @@ describe("synthetic documents", () => {
     }
   });
 
+  it("mentions the subject exactly once in every title", () => {
+    for (const d of documents) {
+      const subject = d.fields.find((x) => x.kind === "subject")!;
+      expect(d.title.split(subject.original).length - 1, d.title).toBe(1);
+    }
+  });
+
   it("masks instructor-fee names, accounts and phones, and never names the school", () => {
     for (const d of documents.filter((d) => d.typeId === "instructor-fee" && d.body)) {
       const cats = new Set((d.masks ?? []).map((m) => m.category));
