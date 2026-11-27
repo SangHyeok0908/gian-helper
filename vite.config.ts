@@ -21,10 +21,24 @@ function cspPlugin(): Plugin {
   };
 }
 
+// onnxruntime-web의 wasm은 실행할 때 페이지와 같은 출처의 ort/에서 읽으므로(wasmPaths),
+// 번들러가 assets/에 내보내는 사본은 쓰이지 않는다. 메인 번들과 워커 번들 모두에서 제거한다.
+function dropBundledOrtWasm(): Plugin {
+  return {
+    name: "drop-bundled-ort-wasm",
+    apply: "build",
+    generateBundle(_options, bundle) {
+      for (const name of Object.keys(bundle)) {
+        if (/(^|\/)ort-wasm-[^/]*\.wasm$/.test(name)) delete bundle[name];
+      }
+    },
+  };
+}
+
 export default defineConfig({
   base: "./",
-  plugins: [react(), cspPlugin()],
-  worker: { format: "es" },
+  plugins: [react(), cspPlugin(), dropBundledOrtWasm()],
+  worker: { format: "es", plugins: () => [dropBundledOrtWasm()] },
   test: {
     globals: true,
     environment: "node",
