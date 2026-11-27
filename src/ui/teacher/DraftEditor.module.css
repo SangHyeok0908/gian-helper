@@ -10,6 +10,8 @@
 .table { border-collapse: collapse; font-size: var(--text-sm); }
 .cell { border: 1px solid var(--color-border); padding: var(--space-1) var(--space-2); text-align: left; white-space: pre-wrap; vertical-align: top; }
 th.cell { background: var(--color-tag-bg); font-weight: 500; }
-.rowTools { padding-left: var(--space-2); white-space: nowrap; }
+.tableWrap { display: flex; align-items: flex-start; gap: var(--space-2); }
+.rowTools { flex: none; display: flex; flex-direction: column; white-space: nowrap; user-select: none; }
+.rowToolsRow { display: flex; align-items: center; gap: var(--space-1); box-sizing: border-box; }
 .rowButton { height: 24px; padding: 0 var(--space-2); font-size: var(--text-xs); }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

@@ -294,3 +294,17 @@ test("'치환 초안' 표지는 중립 색조를 쓴다 (성공 색조는 자동
   expect(tag.className).toMatch(/neutral/);
   expect(tag.className).not.toMatch(/success/);
 });
+
+test("초안의 표에는 문서의 칸만 있고, 줄 도구는 표 밖에서 이름과 키보드로 쓸 수 있다", async () => {
+  await draftWithTwoFields();
+  const table = within(draftCard()).getByRole("table");
+  expect(table.querySelectorAll("button")).toHaveLength(0);
+  const source = sample.loaded.documents.find((d) => d.id === "d-0001")!.body!.find((b) => b.type === "table")!;
+  if (source.type !== "table") throw new Error("table expected");
+  expect(Array.from(table.querySelectorAll("tr"), (tr) => tr.children.length)).toEqual(source.rows.map((r) => r.length));
+  const del = within(draftCard()).getByRole("button", { name: "4번째 줄 삭제" });
+  expect(table.contains(del)).toBe(false);
+  del.focus();
+  await user.keyboard("{Enter}");
+  expect(within(draftCard()).getAllByRole("row")).toHaveLength(3);
+});
