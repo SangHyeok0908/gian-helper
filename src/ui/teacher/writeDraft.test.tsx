@@ -260,3 +260,18 @@ test("SENGPT_URL이 비어 있으면 [senGPT 열기]를 표시하지 않는다",
   await screen.findByRole("status");
   expect(screen.queryByRole("link", { name: "senGPT 열기" })).not.toBeInTheDocument();
 });
+
+test("기본 서식의 행사명은 비어 있고 과거 값으로 취급하지 않는다", async () => {
+  renderWrite();
+  await user.type(screen.getByRole("textbox", { name: "검색어" }), "급식실 방역 소독{Enter}");
+  await screen.findByText("유사한 기안을 찾지 못했습니다");
+  await user.click(screen.getByRole("button", { name: "운영 계획" }));
+  const subject = within(changeCard()).getByRole("textbox", { name: "행사명" });
+  expect(subject).toHaveValue("");
+  expect(subject).toHaveAttribute("placeholder", "비워 두면 [확인 필요]로 표시됩니다");
+  expect(within(changeCard()).queryByText("과거 기안과 같음")).not.toBeInTheDocument();
+  expect(within(changeCard()).queryByRole("button", { name: "그대로 사용" })).not.toBeInTheDocument();
+  await makeDraft();
+  expect(within(draftCard()).getByRole("button", { name: /^2026학년도\s*\[확인 필요\]\s*운영 계획$/ })).toBeInTheDocument();
+  expect(within(draftCard()).queryByText(/○○ 행사/)).not.toBeInTheDocument();
+});

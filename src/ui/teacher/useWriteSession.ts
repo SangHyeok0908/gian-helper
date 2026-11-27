@@ -57,7 +57,10 @@ export function useWriteSession(data: AppData, embedder: EmbedderClient, now: ()
   const choose = useCallback((next: Selected) => {
     setSelected(next);
     setSelectionKey((k) => k + 1);
-    setValues(initialValues(fieldsOf(next)));
+    const start = initialValues(fieldsOf(next));
+    // A template's subject ("○○ 행사") is a placeholder, not a past value: start it empty so the draft shows [확인 필요].
+    if (next?.kind === "template") for (const f of fieldsOf(next)) if (f.kind === "subject") start[f.key] = "";
+    setValues(start);
     setSubjectConfirmed(false);
     setSchoolYear(schoolYearOf(now()));
     setBuilt(null);

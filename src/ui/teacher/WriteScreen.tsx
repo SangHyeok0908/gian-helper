@@ -27,6 +27,7 @@ export function WriteScreen({ data, embedder, now }: { data: AppData; embedder: 
       )}
       {session.outcome && (
         <ChangeInputs key={session.selectionKey} fields={content?.fields ?? []} hasBody={content?.body != null} hasSelection={selected !== null}
+          fromTemplate={selected?.kind === "template"}
           values={session.values} subjectConfirmed={session.subjectConfirmed} schoolYear={session.schoolYear}
           onValueChange={session.setValue} onConfirmSubject={session.confirmSubject} onSchoolYearChange={session.setSchoolYear}
           onMakeDraft={session.makeDraft} />

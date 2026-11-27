@@ -7,12 +7,14 @@ import styles from "./ChangeInputs.module.css";
 
 export interface ChangeInputsProps {
   fields: Field[]; hasBody: boolean; hasSelection: boolean;
+  /** The fields come from a document type's template, so there is no past value to keep. */
+  fromTemplate?: boolean;
   values: Record<string, string>; subjectConfirmed: boolean; schoolYear: number;
   onValueChange(key: string, value: string): void; onConfirmSubject(): void; onSchoolYearChange(y: number): void;
   onMakeDraft(): void;
 }
 
-export function ChangeInputs({ fields, hasBody, hasSelection, values, subjectConfirmed, schoolYear, onValueChange, onConfirmSubject, onSchoolYearChange, onMakeDraft }: ChangeInputsProps) {
+export function ChangeInputs({ fields, hasBody, hasSelection, fromTemplate = false, values, subjectConfirmed, schoolYear, onValueChange, onConfirmSubject, onSchoolYearChange, onMakeDraft }: ChangeInputsProps) {
   const [editingYear, setEditingYear] = useState(false);
   const [yearDraft, setYearDraft] = useState("");
   const subject = fields.find((f) => f.kind === "subject");
@@ -34,11 +36,12 @@ export function ChangeInputs({ fields, hasBody, hasSelection, values, subjectCon
       <div className={styles.row}>
         <div className={styles.inputs}>
           {inputs.map((f) => {
-            const same = f.kind === "subject" && !subjectConfirmed && (values[f.key] ?? "") === f.original;
+            const pastSubject = f.kind === "subject" && !fromTemplate;
+            const same = pastSubject && !subjectConfirmed && (values[f.key] ?? "") === f.original;
             return (
               <div key={f.key} className={styles.item}>
                 <InputField label={f.label} value={values[f.key] ?? ""} disabled={!enabled} onChange={(v) => onValueChange(f.key, v)}
-                  placeholder={f.kind === "subject" ? undefined : "비워 두면 [확인 필요]로 표시됩니다"} hint={same ? "과거 기안과 같음" : undefined} />
+                  placeholder={pastSubject ? undefined : "비워 두면 [확인 필요]로 표시됩니다"} hint={same ? "과거 기안과 같음" : undefined} />
                 {same && enabled && <Button variant="secondary" className={styles.confirm} onClick={onConfirmSubject}>그대로 사용</Button>}
               </div>
             );
