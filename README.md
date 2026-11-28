@@ -21,6 +21,7 @@ npm test               # 단위·화면 시험
 npm run build          # 정적 파일을 dist/에 만듭니다
 npm run fixture:build  # 가상 데이터 파일 재생성
 npm run eval:search    # 검색 적중률 측정
+npm run eval:embeddings  # 임베딩 모델 후보 비교(후보 모델 약 3GB를 내려받습니다)
 ```
 
 `npm run dev`와 `npm run build`는 먼저 ONNX 런타임 파일을 `public/ort/`로 복사합니다. 의미 검색 모델은 데이터 파일을 불러오면 바로 내려받기 시작하므로, 이때 `huggingface.co`에 접속할 수 있어야 합니다.
@@ -36,6 +37,8 @@ npm run eval:search    # 검색 적중률 측정
 semantic  hit@3: 27/30 (90.0%)   no-match: 5/5
 keyword   hit@3: 26/30 (86.7%)   no-match: 5/5
 ```
+
+의미 검색에 쓰는 모델(`Xenova/multilingual-e5-small`)을 다른 후보 9개와 같은 조건으로 비교한 결과는 [임베딩 모델 비교 측정](docs/embedding-model-comparison.md)에 정리했습니다. 같은 용량대에서 뚜렷하게 더 나은 후보가 없어서 지금의 모델을 유지합니다.
 
 검색 결과는 아래 순서로 정해집니다(`src/core/search/rank.ts`). 1위 점수가 medium보다 낮으면 결과를 하나도 보여 주지 않으며, 결과를 최소 3건 채우는 과정에서 medium보다 낮은 결과도 "유사도 보통"으로 표시될 수 있습니다.
 

@@ -34,6 +34,7 @@
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
     "fixture:build": "tsx scripts/build-fixture.ts",
-    "eval:search": "tsx scripts/eval-search.ts"
+    "eval:search": "tsx scripts/eval-search.ts",
+    "eval:embeddings": "tsx scripts/compare-embeddings.ts"
   }
 }
