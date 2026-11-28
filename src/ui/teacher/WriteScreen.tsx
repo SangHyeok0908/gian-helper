@@ -21,7 +21,9 @@ export function WriteScreen({ data, embedder, now }: { data: AppData; embedder: 
       {session.outcome && (
         <div className={styles.columns}>
           <ResultList outcome={session.outcome} documents={data.loaded.documents} docTypes={data.loaded.docTypes}
-            selectedId={selected?.kind === "doc" ? selected.doc.id : null} onSelect={session.select} onPickType={session.selectTemplate} />
+            selectedId={selected === null ? null : selected.kind === "doc" ? selected.doc.id : `template:${selected.type.id}`}
+            pickedType={session.pickedType} typeDocs={session.typeDocs}
+            onSelect={session.select} onPickType={session.pickType} onSelectTemplate={session.selectTemplate} />
           <SourceView selected={selected} />
         </div>
       )}
@@ -33,7 +35,7 @@ export function WriteScreen({ data, embedder, now }: { data: AppData; embedder: 
           onMakeDraft={session.makeDraft} />
       )}
       {session.draft && (
-        <DraftCard draft={session.draft} findings={session.findings} notice={session.notice} feedbackSent={session.feedbackSent}
+        <DraftCard draft={session.draft} findings={session.findings} recheckTables={session.recheckTables} notice={session.notice} feedbackSent={session.feedbackSent}
           onChange={session.editDraft} onCopyBody={() => void session.copyBody()} onCopyPrompt={() => void session.copyPrompt()} onFeedback={session.sendFeedback} />
       )}
     </main>

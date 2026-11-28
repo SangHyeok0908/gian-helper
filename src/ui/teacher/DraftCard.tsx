@@ -8,11 +8,11 @@ import { DraftEditor } from "./DraftEditor";
 import styles from "./DraftCard.module.css";
 
 export interface DraftCardProps {
-  draft: Draft; findings: Finding[]; notice: string | null; feedbackSent: boolean;
+  draft: Draft; findings: Finding[]; recheckTables: number[]; notice: string | null; feedbackSent: boolean;
   onChange(next: Draft): void; onCopyBody(): void; onCopyPrompt(): void; onFeedback(helpful: boolean): void;
 }
 
-export function DraftCard({ draft, findings, notice, feedbackSent, onChange, onCopyBody, onCopyPrompt, onFeedback }: DraftCardProps) {
+export function DraftCard({ draft, findings, recheckTables, notice, feedbackSent, onChange, onCopyBody, onCopyPrompt, onFeedback }: DraftCardProps) {
   const { missing, leftover } = summarize(findings);
   return (
     <Card step={5} title={<>초안<Tag>치환 초안</Tag><span className={styles.summary}>{`미입력 ${missing}곳 · 과거 값 ${leftover}곳`}</span></>}
@@ -22,7 +22,7 @@ export function DraftCard({ draft, findings, notice, feedbackSent, onChange, onC
           <Button className={styles.small} onClick={onCopyBody}>본문 복사</Button>
         </div>
       }>
-      <DraftEditor draft={draft} findings={findings} onChange={onChange} />
+      <DraftEditor draft={draft} findings={findings} recheckTables={recheckTables} onChange={onChange} />
       {notice && (
         <div className={styles.noticeRow}>
           <p role="status" className={styles.notice}>{notice}</p>

@@ -82,16 +82,34 @@ test("초안 카드는 [초안 만들기]를 누르기 전에는 없다", async 
 test("초안 만들기: 표지, 요약, 치환된 본문, 미입력 강조", async () => {
   await draftWithTwoFields();
   expect(within(draftCard()).getByText("치환 초안")).toBeInTheDocument();
-  expect(within(draftCard()).getByText(summary(3, 2))).toBeInTheDocument(); // 행사명을 확정하지 않음
+  // 과거 값 3곳: 확정하지 않은 행사명 2곳, 대상이 바뀌었는데 표에 남은 "40명" 1곳
+  expect(within(draftCard()).getByText(summary(3, 3))).toBeInTheDocument();
   expect(within(draftCard()).getByText(/가\. 일시: 2026\. 12\. 11\.\(금\) 13:00~17:00/)).toBeInTheDocument();
   expect(within(draftCard()).getAllByTestId("highlight-missing")).toHaveLength(3);
-  expect(within(draftCard()).getAllByTestId("highlight-leftover")).toHaveLength(2);
+  expect(within(draftCard()).getAllByTestId("highlight-leftover")).toHaveLength(3);
   expect(within(draftCard()).getByText("제목")).toBeInTheDocument();
-  expect(usage()).toContainEqual(expect.objectContaining({ type: "draft", docId: "d-0001", typeId: "event-plan", missing: 3, leftover: 2, autoApplied: 0, autoDiscarded: 0 }));
+  expect(usage()).toContainEqual(expect.objectContaining({ type: "draft", docId: "d-0001", typeId: "event-plan", missing: 3, leftover: 3, autoApplied: 0, autoDiscarded: 0 }));
 
   await user.click(screen.getByRole("button", { name: "그대로 사용" }));
   await makeDraft();
-  expect(within(draftCard()).getByText(summary(3, 0))).toBeInTheDocument();
+  expect(within(draftCard()).getByText(summary(3, 1))).toBeInTheDocument();
+});
+
+test("대상이 바뀌면 표에 남은 과거 인원을 표시하고, 표 위에 확인 알림을 띄운다", async () => {
+  await draftWithTwoFields();
+  const table = within(draftCard()).getByRole("table");
+  const left = within(table).getAllByTestId("highlight-leftover");
+  expect(left.map((el) => el.textContent)).toEqual(["40명"]);
+  expect(within(draftCard()).getAllByRole("note").map((el) => el.textContent)).toEqual(["표의 금액과 수량이 바뀐 내용과 맞는지 확인해 주세요"]);
+  expect(within(table).queryByText(/확인해 주세요/)).not.toBeInTheDocument();
+});
+
+test("대상과 예산이 그대로면 표 알림을 띄우지 않는다", async () => {
+  await searchAndSelectHackathon();
+  await fill("대상", "1~2학년 희망 학생 40명");
+  await fill("소요 예산", "1,200,000원");
+  await makeDraft();
+  expect(within(draftCard()).queryByRole("note")).not.toBeInTheDocument();
 });
 
 test("문단을 눌러 고치면 미입력이 줄고, 포커스를 잃을 때 반영된다", async () => {
@@ -103,11 +121,11 @@ test("문단을 눌러 고치면 미입력이 줄고, 포커스를 잃을 때 �
   expect(area).toHaveValue("  라. 소요 예산: [확인 필요]");
   await user.clear(area);
   await user.type(area, "  라. 소요 예산: 1,500,000원");
-  expect(within(draftCard()).getByText(summary(3, 0))).toBeInTheDocument(); // 아직 반영 전
+  expect(within(draftCard()).getByText(summary(3, 1))).toBeInTheDocument(); // 아직 반영 전, 과거 값은 표의 "40명"
   await user.tab();
   expect(within(draftCard()).queryByRole("textbox", { name: "초안 문단 편집" })).not.toBeInTheDocument();
   expect(within(draftCard()).getByText(/라\. 소요 예산: 1,500,000원/)).toBeInTheDocument();
-  expect(within(draftCard()).getByText(summary(2, 0))).toBeInTheDocument();
+  expect(within(draftCard()).getByText(summary(2, 1))).toBeInTheDocument();
 });
 
 test("Esc는 편집을 취소하고, 줄바꿈은 문단을 나누며, 빈 값은 문단을 지운다", async () => {
@@ -155,11 +173,11 @@ test("표 줄 삭제와 줄 추가", async () => {
   await makeDraft();
   const rows = () => within(draftCard()).getAllByRole("row").length;
   expect(rows()).toBe(4);
-  expect(within(draftCard()).getByText(summary(3, 0))).toBeInTheDocument();
+  expect(within(draftCard()).getByText(summary(3, 1))).toBeInTheDocument();
 
   await user.click(within(draftCard()).getByRole("button", { name: "4번째 줄 삭제" }));
   expect(rows()).toBe(3);
-  expect(within(draftCard()).getByText(summary(2, 0))).toBeInTheDocument();
+  expect(within(draftCard()).getByText(summary(2, 1))).toBeInTheDocument();
 
   await user.click(within(draftCard()).getByRole("button", { name: "2번째 줄 추가" }));
   expect(rows()).toBe(4);
@@ -185,8 +203,8 @@ test("본문 복사: text/html과 text/plain을 함께 쓰고 남은 항목을 �
   expect(html).not.toContain("새 제목");
   expect(plain).toContain("간식비\t5,000원 × 40명\t200,000원");
   expect(plain).not.toContain("2026학년도 2학기 AI 해커톤 운영 계획\n");
-  expect(await screen.findByRole("status")).toHaveTextContent("확인이 필요한 부분이 1곳 남아 있습니다");
-  expect(appendUsage).toHaveBeenCalledWith(expect.objectContaining({ type: "copy", kind: "body", missing: 1, leftover: 0 }));
+  expect(await screen.findByRole("status")).toHaveTextContent("확인이 필요한 부분이 2곳 남아 있습니다");
+  expect(appendUsage).toHaveBeenCalledWith(expect.objectContaining({ type: "copy", kind: "body", missing: 1, leftover: 1 }));
   const copy = usage().find((u) => u.type === "copy");
   expect(copy && "elapsedMs" in copy && typeof copy.elapsedMs).toBe("number");
 });
@@ -201,6 +219,11 @@ test("남은 항목이 없으면 '본문을 복사했습니다'", async () => {
     await user.tab();
   }
   await user.click(within(draftCard()).getByRole("button", { name: "4번째 줄 삭제" }));
+  await user.click(within(draftCard()).getByRole("button", { name: /5,000원 ×\s*40명/ }));
+  const cell = within(draftCard()).getByRole("textbox", { name: "초안 칸 편집" });
+  await user.clear(cell);
+  await user.type(cell, "5,000원 × 48명");
+  await user.tab();
   expect(within(draftCard()).getByText(summary(0, 0))).toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "본문 복사" }));
   expect(await screen.findByRole("status")).toHaveTextContent("본문을 복사했습니다");

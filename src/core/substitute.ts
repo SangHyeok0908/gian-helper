@@ -1,4 +1,5 @@
 import { fixJosa, leadingJosa } from "./josa";
+import { numberTokens } from "./numbers";
 import { MISSING } from "./types";
 import type { Block, Draft, Field, Loc } from "./types";
 import { getUnitText, setUnitText, unitKey } from "./units";
@@ -8,6 +9,8 @@ export interface SubstituteResult {
   draft: Draft; leftovers: string[]; oldSubject: string | null; newSubject: string | null; subjectChanged: boolean;
   /** New values written into the draft that differ from the past document's (for `review`). */
   accepted: string[];
+  /** Numbers with 원 or 명 from changed values' originals that the new values no longer contain (spec 9.2). */
+  staleNumbers: string[];
 }
 export type Source = { title: string; body: Block[]; fields: Field[]; schoolYear?: number };
 
@@ -27,6 +30,7 @@ function sanitize(value: string): string {
 export function substitute(source: Source, input: DraftInput): SubstituteResult {
   const leftovers = new Set<string>();
   const accepted = new Set<string>();
+  const staleNumbers = new Set<string>();
   const newValues = new Map<string, string>();
   let oldSubject: string | null = null;
   let newSubject: string | null = null;
@@ -39,6 +43,8 @@ export function substitute(source: Source, input: DraftInput): SubstituteResult 
     if (value !== f.original) {
       leftovers.add(f.original);
       if (value !== MISSING) accepted.add(value);
+      const kept = numberTokens(value);
+      for (const n of numberTokens(f.original)) if (!kept.includes(n)) staleNumbers.add(n);
     }
     if (f.kind === "subject") {
       oldSubject = f.original;
@@ -68,5 +74,5 @@ export function substitute(source: Source, input: DraftInput): SubstituteResult 
     const following = fixable ? fixJosa(value, particle) + text.slice(loc.end + particle.length) : text.slice(loc.end);
     draft = setUnitText(draft, loc, text.slice(0, loc.start) + value + following);
   }
-  return { draft, leftovers: [...leftovers], oldSubject, newSubject, subjectChanged, accepted: [...accepted] };
+  return { draft, leftovers: [...leftovers], oldSubject, newSubject, subjectChanged, accepted: [...accepted], staleNumbers: [...staleNumbers] };
 }

@@ -124,6 +124,43 @@ test("찾지 못함 → 유형 선택 → 기본 서식", async () => {
   expect(within(changeCard()).getAllByRole("textbox").length).toBeGreaterThan(0);
 });
 
+test("찾지 못함 → 유형 선택: 기본 서식과 그 유형의 최근 기안 10건을 유사도 표지 없이 보여 준다", async () => {
+  renderWrite();
+  await search("급식실 방역 소독");
+  await screen.findByText("유사한 기안을 찾지 못했습니다");
+  await user.click(screen.getByRole("button", { name: "운영 계획" }));
+  expect(screen.getByRole("button", { name: "운영 계획" })).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByText("이 유형의 최근 기안")).toBeInTheDocument();
+  const list = screen.getByRole("listbox", { name: "이 유형의 최근 기안" });
+  const options = within(list).getAllByRole("option");
+  expect(options).toHaveLength(11);
+  expect(options[0]).toHaveTextContent("기본 서식");
+  expect(options[0]).toHaveAttribute("aria-selected", "true");
+  const ids = ["d-0010", "d-0007", "d-0001", "d-0003", "d-0013", "d-0005", "d-0011", "d-0009", "d-0008", "d-0006"];
+  const titles = ids.map((id) => sample.loaded.documents.find((d) => d.id === id)!.title);
+  expect(options.slice(1).map((o) => within(o).getByText(/운영 계획$/).textContent)).toEqual(titles);
+  expect(list).not.toHaveTextContent("유사도");
+
+  await user.click(options[3]); // d-0001
+  expect(within(screen.getByRole("listbox", { name: "이 유형의 최근 기안" })).getAllByRole("option")[3]).toHaveAttribute("aria-selected", "true");
+  expect(sourceCard()).toHaveTextContent(titles[2]); // the title is split by highlighted fields
+  expect(within(changeCard()).getByRole("button", { name: "그대로 사용" })).toBeInTheDocument();
+
+  await search("AI 해커톤 운영 계획");
+  await screen.findAllByTestId("result-item");
+  expect(screen.queryByText("이 유형의 최근 기안")).not.toBeInTheDocument();
+});
+
+test("찾지 못한 뒤에 고른 유형만 기록하고 검색어는 기록하지 않는다", async () => {
+  renderWrite();
+  await search("급식실 방역 소독");
+  await screen.findByText("유사한 기안을 찾지 못했습니다");
+  await user.click(screen.getByRole("button", { name: "결과 보고" }));
+  const calls = vi.mocked(appendUsage).mock.calls.map((c) => c[0]);
+  expect(calls).toContainEqual({ type: "typePick", at: expect.any(String), typeId: "result-report" });
+  expect(JSON.stringify(calls)).not.toContain("급식실");
+});
+
 test("목록만 있는 기안을 선택하면 안내를 표시하고 입력과 [초안 만들기]를 막는다", async () => {
   renderWrite();
   await search("AI 해커톤 운영 계획");

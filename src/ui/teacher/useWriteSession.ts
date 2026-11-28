@@ -4,12 +4,14 @@ import { buildIndex, rankDocuments, type SearchOutcome } from "../../core/search
 import { normalize } from "../../core/search/keyword";
 import { bodyToHtml, bodyToPlain } from "../../core/clipboardFormat";
 import { buildSenGptPrompt } from "../../core/prompt";
-import { review, summarize, type Finding } from "../../core/review";
+import { review, summarize, tablesToRecheck, type Finding } from "../../core/review";
 import { initialValues, substitute, type Source, type SubstituteResult } from "../../core/substitute";
 import type { DocType, Draft, GianDocument } from "../../core/types";
 import type { UsageEvent } from "../../core/usage";
 import type { EmbedderClient } from "../../ml/embedderClient";
 import { appendUsage } from "../../storage/teacherDb";
+import { SEARCH } from "../../config";
+import { recentOfType } from "../../core/search/byType";
 import type { AppData } from "./useDataFile";
 
 export type Selected = { kind: "doc"; doc: GianDocument } | { kind: "template"; type: DocType } | null;
@@ -19,7 +21,11 @@ export interface WriteSession {
   selectionKey: number;
   values: Record<string, string>; subjectConfirmed: boolean; schoolYear: number;
   setQuery(q: string): void; search(): Promise<void>; select(docId: string): void; selectTemplate(typeId: string): void;
+  /** The type chosen after a search found nothing, and that type's most recent documents (spec 7.3). */
+  pickedType: string | null; typeDocs: GianDocument[]; pickType(typeId: string): void;
   draft: Draft | null; result: SubstituteResult | null; findings: Finding[]; notice: string | null;
+  /** Body indices of tables to mark "check the amounts and quantities". */
+  recheckTables: number[];
   feedbackSent: boolean;
   makeDraft(): void; editDraft(next: Draft): void; copyBody(): Promise<void>; copyPrompt(): Promise<void>; sendFeedback(helpful: boolean): void;
   setValue(key: string, value: string): void; confirmSubject(): void; setSchoolYear(y: number): void;
@@ -52,6 +58,7 @@ export function useWriteSession(data: AppData, embedder: EmbedderClient, now: ()
   const [schoolYear, setSchoolYear] = useState(() => schoolYearOf(now()));
   const [built, setBuilt] = useState<Built | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [pickedType, setPickedType] = useState<string | null>(null);
   const latestSearch = useRef(0);
 
   const choose = useCallback((next: Selected) => {
@@ -81,6 +88,7 @@ export function useWriteSession(data: AppData, embedder: EmbedderClient, now: ()
     if (run !== latestSearch.current) return;
     const result = rankDocuments({ query, queryVector, index });
     setOutcome(result);
+    setPickedType(null);
     setSearchedAt(now().getTime());
     const first = result.hits[0] && documents.find((d) => d.id === result.hits[0].docId);
     choose(first ? { kind: "doc", doc: first } : null);
@@ -97,6 +105,15 @@ export function useWriteSession(data: AppData, embedder: EmbedderClient, now: ()
     if (type) choose({ kind: "template", type });
   }, [docTypes, choose]);
 
+  const pickType = useCallback((typeId: string) => {
+    if (!docTypes.some((t) => t.id === typeId)) return;
+    setPickedType(typeId);
+    selectTemplate(typeId);
+    record({ type: "typePick", at: now().toISOString(), typeId });
+  }, [docTypes, selectTemplate, now]);
+
+  const typeDocs = useMemo(() => (pickedType === null ? [] : recentOfType(documents, pickedType, SEARCH.typeListMax)), [documents, pickedType]);
+
   const setValue = useCallback((key: string, value: string) => {
     setValues((v) => ({ ...v, [key]: value }));
     if (fieldsOf(selected).some((f) => f.key === key && f.kind === "subject")) setSubjectConfirmed(true);
@@ -105,7 +122,8 @@ export function useWriteSession(data: AppData, embedder: EmbedderClient, now: ()
   const confirmSubject = useCallback(() => setSubjectConfirmed(true), []);
 
   // Highlight ranges are always derived from the current draft text; they are never stored.
-  const findings = useMemo(() => (built ? review(built.draft, built.result.leftovers, built.result.accepted) : []), [built]);
+  const findings = useMemo(() => (built ? review(built.draft, built.result.leftovers, built.result.accepted, built.result.staleNumbers) : []), [built]);
+  const recheckTables = useMemo(() => (built ? tablesToRecheck(built.draft, built.result.staleNumbers) : []), [built]);
 
   const makeDraft = useCallback(() => {
     if (selected === null) return;
@@ -124,7 +142,7 @@ export function useWriteSession(data: AppData, embedder: EmbedderClient, now: ()
       docId = `template:${typeId}`;
     }
     const result = substitute(source, { values, subjectConfirmed, schoolYear });
-    const counts = summarize(review(result.draft, result.leftovers, result.accepted));
+    const counts = summarize(review(result.draft, result.leftovers, result.accepted, result.staleNumbers));
     setBuilt({ draft: result.draft, result, docId, feedbackSent: false });
     setNotice(null);
     record({ type: "draft", at: now().toISOString(), docId, typeId, ...counts, autoApplied: 0, autoDiscarded: 0 });
@@ -176,6 +194,6 @@ export function useWriteSession(data: AppData, embedder: EmbedderClient, now: ()
     record({ type: "feedback", at: now().toISOString(), docId: built.docId, helpful });
   }, [built, now]);
 
-  return { draft: built?.draft ?? null, result: built?.result ?? null, findings, notice, feedbackSent: built?.feedbackSent ?? false,
-    makeDraft, editDraft, copyBody, copyPrompt, sendFeedback, query, outcome, searchedAt, selected, selectionKey, values, subjectConfirmed, schoolYear, setQuery, search, select, selectTemplate, setValue, confirmSubject, setSchoolYear };
+  return { draft: built?.draft ?? null, result: built?.result ?? null, findings, recheckTables, notice, feedbackSent: built?.feedbackSent ?? false,
+    makeDraft, editDraft, copyBody, copyPrompt, sendFeedback, query, outcome, searchedAt, selected, selectionKey, pickedType, typeDocs, pickType, values, subjectConfirmed, schoolYear, setQuery, search, select, selectTemplate, setValue, confirmSubject, setSchoolYear };
 }

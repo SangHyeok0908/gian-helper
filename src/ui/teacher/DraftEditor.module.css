@@ -15,3 +15,5 @@ th.cell { background: var(--color-tag-bg); font-weight: 500; }
 .rowToolsRow { display: flex; align-items: center; gap: var(--space-1); box-sizing: border-box; }
 .rowButton { height: 24px; padding: 0 var(--space-2); font-size: var(--text-xs); }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tableBlock { display: flex; flex-direction: column; gap: var(--space-1); }
+.tableNotice { margin: 0; font-size: var(--text-xs); line-height: 18px; color: var(--color-leftover-text); }

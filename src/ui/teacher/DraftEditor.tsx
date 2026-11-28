@@ -8,7 +8,9 @@ import { Button } from "../components/Button";
 import { SegmentedText } from "./BlockView";
 import styles from "./DraftEditor.module.css";
 
-export interface DraftEditorProps { draft: Draft; findings: Finding[]; onChange(next: Draft): void }
+export interface DraftEditorProps { draft: Draft; findings: Finding[]; recheckTables?: number[]; onChange(next: Draft): void }
+
+const RECHECK_TABLE = "표의 금액과 수량이 바뀐 내용과 맞는지 확인해 주세요";
 
 interface UnitProps {
   text: string; ranges: Range[]; label: string; editing: boolean; onStart(): void; onCommit(value: string): void; onCancel(): void;
@@ -116,7 +118,7 @@ function TableEditor({ block, renderCell, onInsertAfter, onDelete }: TableEditor
   );
 }
 
-export function DraftEditor({ draft, findings, onChange }: DraftEditorProps) {
+export function DraftEditor({ draft, findings, recheckTables = [], onChange }: DraftEditorProps) {
   const [editing, setEditing] = useState<string | null>(null);
   const rangesFor = (ref: UnitRef): Range[] =>
     findings.filter((f) => unitKey(f.unit) === unitKey(ref)).map((f): Range => ({ start: f.start, end: f.end, kind: f.kind }));
@@ -145,12 +147,15 @@ export function DraftEditor({ draft, findings, onChange }: DraftEditorProps) {
               );
             }
             return (
-              <TableEditor key={b} block={block}
-                renderCell={(r, c) => (
-                  <Unit {...unitProps({ in: "body", block: b, cell: [r, c] }, "초안 칸 편집", block.rows[r][c].text, (v) => ({ ...draft, body: setCellText(draft.body, b, [r, c], v) }))} />
-                )}
-                onInsertAfter={(r) => commit({ ...draft, body: insertRowAfter(draft.body, b, r) })}
-                onDelete={(r) => commit({ ...draft, body: deleteRow(draft.body, b, r) })} />
+              <div key={b} className={styles.tableBlock}>
+                {recheckTables.includes(b) && <p role="note" className={styles.tableNotice}>{RECHECK_TABLE}</p>}
+                <TableEditor block={block}
+                  renderCell={(r, c) => (
+                    <Unit {...unitProps({ in: "body", block: b, cell: [r, c] }, "초안 칸 편집", block.rows[r][c].text, (v) => ({ ...draft, body: setCellText(draft.body, b, [r, c], v) }))} />
+                  )}
+                  onInsertAfter={(r) => commit({ ...draft, body: insertRowAfter(draft.body, b, r) })}
+                  onDelete={(r) => commit({ ...draft, body: deleteRow(draft.body, b, r) })} />
+              </div>
             );
           })}
         </div>

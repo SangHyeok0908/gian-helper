@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { hackathon } from "../../fixtures/authoring/reference";
 import { buildDocument } from "../../fixtures/lib/markup";
-import { review, summarize } from "./review";
+import { review, summarize, tablesToRecheck } from "./review";
 import { initialValues, substitute, type Source } from "./substitute";
 import type { Block } from "./types";
 
@@ -61,6 +61,53 @@ describe("review", () => {
   it("keeps missing when it overlaps a leftover", () => {
     const f = review({ title: "가 [확인 필요]", body: [] }, ["확인"]);
     expect(f.map((x) => x.kind)).toEqual(["missing"]);
+  });
+
+  describe("numbers computed from a changed value", () => {
+    const values = { ...base, budget: "1,200,000원" };
+    const s = substitute(src, { values, subjectConfirmed: true, schoolYear: 2026 });
+
+    it("collects numbers with 원 or 명 from changed values that the new value lacks", () => {
+      expect(s.staleNumbers).toEqual(["40명"]);
+      expect(r.staleNumbers).toEqual(expect.arrayContaining(["40명", "1,200,000원"]));
+    });
+
+    it("keeps a number that the new value still contains", () => {
+      const same = substitute(src, { values: { ...values, audience: "1~2학년 학생 40명" }, subjectConfirmed: true, schoolYear: 2026 });
+      expect(same.staleNumbers).toEqual([]);
+    });
+
+    it("counts an emptied value as changed", () => {
+      const empty = substitute(src, { values: { ...values, audience: "" }, subjectConfirmed: true, schoolYear: 2026 });
+      expect(empty.staleNumbers).toEqual(["40명"]);
+    });
+
+    it("flags the number in a table cell that is not a field", () => {
+      const left = review(s.draft, s.leftovers, s.accepted, s.staleNumbers).filter((f) => f.kind === "leftover");
+      expect(left).toEqual([{ kind: "leftover", unit: { in: "body", block: 6, cell: [1, 1] }, start: 9, end: 12, text: "40명" }]);
+    });
+
+    it("does not flag a longer number that ends with the same digits", () => {
+      const text = "140명, 1,140명, 40명의";
+      expect(review({ title: text, body: [] }, [], [], ["40명"]).map((f) => f.start)).toEqual([text.indexOf("40명의")]);
+      expect(review({ title: "11,200,000원", body: [] }, [], [], ["1,200,000원"])).toEqual([]);
+    });
+  });
+
+  describe("tablesToRecheck", () => {
+    const draft = { title: "", body: [
+      { type: "p", text: "30명" },
+      { type: "table", rows: [[{ text: "간식비" }, { text: "5,000원 × 30명" }]] },
+      { type: "table", rows: [[{ text: "일정" }, { text: "09:00~10:00" }]] },
+    ] as Block[] };
+
+    it("lists tables holding a number with 원 or 명 when a number went stale", () => {
+      expect(tablesToRecheck(draft, ["30명"])).toEqual([1]);
+    });
+
+    it("lists nothing when no number went stale", () => {
+      expect(tablesToRecheck(draft, [])).toEqual([]);
+    });
   });
 
   it("orders findings by unit then start", () => {
