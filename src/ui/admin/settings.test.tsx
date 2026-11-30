@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { App } from "../../App";
+import { ADMIN } from "../../config";
 import type { DataFile } from "../../core/types";
 import type { EmbedderClient, EmbedderState } from "../../ml/embedderClient";
 import { loadAdmin } from "../../storage/adminDb";
@@ -61,8 +62,10 @@ test("학교 이름과 데이터 버전 저장, 버전 형식 검사", async () 
   const version = info.getByLabelText("데이터 버전");
   await user.clear(version);
   await user.type(version, "2026/11");
+  const stored = (await loadAdmin()).settings.dataVersion;
   await user.click(info.getByRole("button", { name: "저장" }));
   expect(await screen.findByText("데이터 버전은 2026-11처럼 연도와 월로 입력해 주세요.")).toBeInTheDocument();
+  expect((await loadAdmin()).settings.dataVersion).toBe(stored);
   await user.clear(version);
   await user.type(version, "2026-11");
   await user.clear(info.getByLabelText("학교 이름"));
@@ -110,4 +113,17 @@ test("작업 내용 모두 삭제: 취소하면 그대로, 확인하면 목록�
   expect((await loadData())?.meta.dataVersion).toBe("v1");
   await goto(user, "목록");
   expect(await screen.findByText("목록 0건 · 선택 0건 · 본문 입력 0건 · 검수 완료 0건")).toBeInTheDocument();
+});
+
+test("작업 내용을 지운 뒤에는 민감 단어 입력란이 기본 단어를 보여 주고, 저장해도 기본 단어가 유지됨", async () => {
+  const user = await openSettings();
+  await goto(user, "작업 설정");
+  vi.spyOn(window, "confirm").mockReturnValue(true);
+  await user.click(section("작업 내용 삭제").getByRole("button", { name: "작업 내용 모두 삭제" }));
+  await screen.findByText("작업 내용을 모두 삭제했습니다.");
+  const words = section("민감한 업무 영역의 단어");
+  expect(words.getByLabelText("민감한 업무 영역의 단어")).toHaveValue(ADMIN.sensitiveWords.join("\n"));
+  await user.click(words.getByRole("button", { name: "저장" }));
+  await screen.findByText("저장했습니다.");
+  expect((await loadAdmin()).settings.sensitiveWords).toEqual([...ADMIN.sensitiveWords]);
 });

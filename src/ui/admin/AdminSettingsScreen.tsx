@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { defaultAdminSettings } from "../../storage/adminDb";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
 import { InputField } from "../components/InputField";
@@ -59,7 +60,9 @@ export function AdminSettingsScreen() {
     if (!window.confirm(MSG.confirmClear)) return;
     void run(MSG.cleared, async () => {
       await store.clearAll();
-      setSchool(""); setVersion(""); setNames(""); setWords("");
+      // The store is back to its defaults; show those, so a later 저장 does not store an empty list.
+      const fresh = defaultAdminSettings();
+      setSchool(fresh.school); setVersion(fresh.dataVersion); setNames(fresh.names.join("\n")); setWords(fresh.sensitiveWords.join("\n"));
     });
   };
 
