@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { assembleDataFile, exportDocument, recheckPii } from "../../core/admin/exportDoc";
 import type { WorkDoc } from "../../core/admin/types";
 import { candidateKey } from "../../core/admin/workDoc";
@@ -22,6 +22,7 @@ const MSG = {
   needInfo: "작업 설정에서 학교 이름과 데이터 버전을 입력해 주세요.",
   needTypes: "기안 유형을 하나 이상 만들어 주세요.",
   modelFailed: "검색 모델을 내려받지 못했습니다. 네트워크를 확인한 뒤 다시 시도해 주세요.",
+  changed: "내보내는 동안 기안이나 설정이 바뀌어 멈췄습니다. 다시 내보내 주세요.",
   done: "데이터 파일을 내려받았습니다. 원문이 이 PC에 남아 있으므로, 데이터 파일을 교내 공유 드라이브에 올린 뒤 작업 내용을 삭제해 주세요.",
 };
 const toReview = (doc: WorkDoc) => `#/admin/doc/${encodeURIComponent(doc.id)}`;
@@ -87,7 +88,16 @@ function localIso(d: Date): string {
 }
 
 type Phase = { kind: "idle" } | { kind: "model" } | { kind: "vectors"; done: number; total: number }
-  | { kind: "model-failed" } | { kind: "invalid"; messages: string[] } | { kind: "done" } | { kind: "cleared" };
+  | { kind: "model-failed" } | { kind: "changed" } | { kind: "invalid"; messages: string[] } | { kind: "done" } | { kind: "cleared" };
+
+/** True when what an export captured at its click is no longer what the store holds. */
+function changedSince(at: AdminSnapshot, captured: Exportable[], now: AdminSnapshot): boolean {
+  if (now.settings !== at.settings || now.docTypes !== at.docTypes) return true;
+  // The store replaces a doc object on every save, so a reference check catches any edit, un-review or deletion.
+  const current = exportChecks(now);
+  return current.blocked || current.exportable.length !== captured.length
+    || current.exportable.some((e, i) => e.work !== captured[i].work);
+}
 
 export function ExportScreen({ embedder, download }: { embedder: EmbedderClient; download: Download }) {
   const store = useAdmin();
@@ -100,6 +110,14 @@ export function ExportScreen({ embedder, download }: { embedder: EmbedderClient;
   const [saving, setSaving] = useState(false);
   const [storageFailed, setStorageFailed] = useState(false);
   const running = phase.kind === "model" || phase.kind === "vectors";
+  // An export awaits the model for minutes; it must not download after the screen is gone or the data changed.
+  const mounted = useRef(true);
+  const latest = useRef(snapshot);
+  useLayoutEffect(() => { latest.current = snapshot; }, [snapshot]);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
 
   const guard = async (action: () => Promise<void>) => {
     setStorageFailed(false);
@@ -127,6 +145,16 @@ export function ExportScreen({ embedder, download }: { embedder: EmbedderClient;
   const runExport = async () => {
     if (checks.blocked || running) return;
     const { exportable } = checks;
+    const at = snapshot;
+    /** False (and the screen back to a clickable state) when this export must stop. */
+    const stillValid = (): boolean => {
+      if (!mounted.current) return false;
+      if (changedSince(at, exportable, latest.current)) {
+        setPhase({ kind: "changed" });
+        return false;
+      }
+      return true;
+    };
     const { school, dataVersion, importedEmbedding } = settings;
     const reuse = importedEmbedding !== undefined && embeddingMatches(importedEmbedding);
     const vectors = new Map<string, string>();
@@ -139,18 +167,20 @@ export function ExportScreen({ embedder, download }: { embedder: EmbedderClient;
       try {
         setPhase({ kind: "model" });
         await whenReady(embedder);
+        if (!stillValid()) return;
         setPhase({ kind: "vectors", done: 0, total: todo.length });
         // Only the masked title and body are sent to the model.
         const computed = await embedder.embedPassages(todo.map((e) => ({ title: e.doc.title, body: e.doc.body })),
           (done, total) => setPhase({ kind: "vectors", done, total }));
         todo.forEach((e, i) => { if (computed[i]) vectors.set(e.doc.id, encodeVector(computed[i])); });
       } catch {
-        setPhase({ kind: "model-failed" });
+        if (mounted.current) setPhase({ kind: "model-failed" });
         return;
       }
+      if (!stillValid()) return;
     }
     const file = assembleDataFile({
-      school, dataVersion, createdAt: localIso(new Date()), docTypes: snapshot.docTypes,
+      school, dataVersion, createdAt: localIso(new Date()), docTypes: at.docTypes,
       documents: exportable.map((e) => ({ ...e.doc, vector: vectors.get(e.doc.id) ?? "" })),
     });
     const parsed = parseDataFile(JSON.parse(JSON.stringify(file)));
@@ -217,6 +247,7 @@ export function ExportScreen({ embedder, download }: { embedder: EmbedderClient;
             <div><Button variant="secondary" onClick={() => void runExport()} disabled={checks.blocked}>다시 시도</Button></div>
           </div>
         )}
+        {phase.kind === "changed" && <p role="alert" className={styles.problem}>{MSG.changed}</p>}
         {phase.kind === "invalid" && <ErrorAlert errors={phase.messages.map((message) => ({ message }))} />}
         {phase.kind === "done" && (
           <div className={styles.fields}>

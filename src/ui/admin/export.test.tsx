@@ -12,6 +12,8 @@ import type { EmbedderClient, EmbedderState } from "../../ml/embedderClient";
 import { defaultAdminSettings, loadAdmin, putDoc, putDocTypes, putSettings } from "../../storage/adminDb";
 import { useHashRoute } from "../useHashRoute";
 import { AdminApp } from "./AdminApp";
+import { ExportScreen } from "./ExportScreen";
+import { AdminContext, useAdminStore, type AdminStore } from "./useAdminStore";
 import sampleJson from "../../../fixtures/dist/gian-sample-2026-11.json";
 
 const sample = sampleJson as unknown as DataFile;
@@ -77,6 +79,13 @@ function reviewedFee(): WorkDoc {
     d = c.text === "010-9999-0000" ? dismiss(d, candidateKey(c)) : ok(addMask(d, c.loc, c.category));
   }
   return { ...d, typeId: docType.id, reviewed: true };
+}
+
+/** reviewedFee with 010-9999-0000 masked too, so the recheck finds nothing. */
+function cleanFee(id: string): WorkDoc {
+  const d = { ...reviewedFee(), id, dismissed: [] };
+  const phone = candidates(d, NAMES).pii.find((c) => c.text === "010-9999-0000")!;
+  return { ...ok(addMask(d, phone.loc, "phone")), reviewed: true };
 }
 
 function importedDocs(): WorkDoc[] {
@@ -266,4 +275,58 @@ test("조립한 파일이 검증을 통과하지 못하면 그 문구를 보이�
   await user.click(exportButton());
   expect(await screen.findByText(`「${first.title}」의 검색용 벡터가 올바르지 않거나 길이가 384와 다릅니다.`)).toBeInTheDocument();
   expect(download).not.toHaveBeenCalled();
+});
+
+test("모델을 내려받는 동안 화면을 떠나면 내려받지 않음", async () => {
+  await putDocTypes([docType]);
+  await putDoc(cleanFee("d-0001"));
+  await putSettings(settings({ school: "가상고등학교", dataVersion: "2026-11" }));
+  const fake = fakeEmbedder();
+  const { user, download } = await open(fake.embedder);
+
+  await user.click(exportButton());
+  expect(await screen.findByText("검색 모델을 내려받는 중 40%")).toBeInTheDocument();
+  await goto(user, "목록");
+  await screen.findByRole("button", { name: "문서등록대장 CSV 불러오기" });
+  fake.finishLoad();
+  await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
+  expect(fake.embedder.embedPassages).not.toHaveBeenCalled();
+  expect(download).not.toHaveBeenCalled();
+});
+
+/** The export screen on its own, with the store handed to the test so it can change a doc mid-export. */
+function StoreHarness({ embedder, download, onStore }: { embedder: EmbedderClient; download: (name: string, text: string) => void; onStore: (s: AdminStore) => void }) {
+  const store = useAdminStore();
+  onStore(store);
+  return <AdminContext.Provider value={store}>{store.status === "ready" && <ExportScreen embedder={embedder} download={download} />}</AdminContext.Provider>;
+}
+
+test("모델을 기다리는 동안 내보낼 기안이 바뀌면 내려받지 않고 다시 누를 수 있게 됨", async () => {
+  await putDocTypes([docType]);
+  await putDoc(cleanFee("d-0001"));
+  await putDoc(cleanFee("d-0002"));
+  await putSettings(settings({ school: "가상고등학교", dataVersion: "2026-11" }));
+  const fake = fakeEmbedder();
+  const download = vi.fn();
+  let store: AdminStore | null = null;
+  const user = userEvent.setup();
+  render(<StoreHarness embedder={fake.embedder} download={download} onStore={(s) => { store = s; }} />);
+  await screen.findByText("내보낼 기안 2건");
+
+  await user.click(exportButton());
+  expect(await screen.findByText("검색 모델을 내려받는 중 40%")).toBeInTheDocument();
+  const target = store!.snapshot.docs.find((d) => d.id === "d-0002")!;
+  await act(() => store!.saveDoc(target)); // 검수 완료가 풀린다
+  expect(screen.getByText("내보낼 기안 1건")).toBeInTheDocument();
+  fake.finishLoad();
+  await waitFor(() => expect(exportButton()).toBeEnabled());
+  expect(screen.getByRole("alert")).toHaveTextContent("내보내는 동안 기안이나 설정이 바뀌어 멈췄습니다. 다시 내보내 주세요.");
+  expect(screen.queryByText(/벡터 계산 중/)).not.toBeInTheDocument();
+  expect(fake.embedder.embedPassages).not.toHaveBeenCalled();
+  expect(download).not.toHaveBeenCalled();
+
+  await user.click(exportButton()); // 다시 누르면 바뀐 내용으로 내보낸다
+  await waitFor(() => expect(download).toHaveBeenCalledTimes(1));
+  const parsed = parseDataFile(JSON.parse(download.mock.calls[0][1] as string));
+  expect(parsed.ok && parsed.data.documents.map((d) => d.id)).toEqual(["d-0001"]);
 });
