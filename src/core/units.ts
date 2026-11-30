@@ -48,3 +48,11 @@ export function setUnitText<T extends UnitContent>(content: T, ref: UnitRef, tex
   });
   return { ...content, body };
 }
+
+export function parseUnitKey(key: string): UnitRef {
+  if (key === "title") return { in: "title" };
+  const m = /^b(\d+)(?::(\d+):(\d+))?$/.exec(key);
+  if (!m) throw new RangeError(`글자 단위 키 형식이 올바르지 않습니다: ${key}`);
+  const block = Number(m[1]);
+  return m[2] === undefined ? { in: "body", block } : { in: "body", block, cell: [Number(m[2]), Number(m[3])] };
+}
