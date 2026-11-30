@@ -234,9 +234,9 @@ test("저장소를 열 수 없으면 안내를 표시", async () => {
 });
 
 test("관리자의 다른 쪽은 경로만 연결되어 있음", async () => {
-  window.location.hash = "#/admin/settings";
+  window.location.hash = "#/admin/types";
   render(<App embedder={fakeEmbedder()} />);
-  expect(await screen.findByRole("heading", { name: "작업 설정" })).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { name: "기본 서식" })).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "데이터 파일 선택" })).not.toBeInTheDocument();
 });
 

@@ -1,0 +1,113 @@
+// @vitest-environment jsdom
+import "fake-indexeddb/auto";
+import { IDBFactory } from "fake-indexeddb";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { cleanup, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { App } from "../../App";
+import type { DataFile } from "../../core/types";
+import type { EmbedderClient, EmbedderState } from "../../ml/embedderClient";
+import { loadAdmin } from "../../storage/adminDb";
+import { loadData, replaceData } from "../../storage/teacherDb";
+
+function fakeEmbedder(): EmbedderClient {
+  const state: EmbedderState = { status: "idle", loaded: 0, total: 0 };
+  return { getState: () => state, subscribe: () => () => undefined, load: vi.fn(), embedQuery: vi.fn(), embedPassages: vi.fn() };
+}
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../..");
+const registerCsv = () => new File([readFileSync(join(ROOT, "fixtures/admin/register-2026-11.csv"))], "register-2026-11.csv", { type: "text/csv" });
+const CLEAR_CONFIRM = "작업 내용을 모두 삭제합니다. 가려지지 않은 원문, 이름 목록, 목록, 기본 서식이 이 PC에서 지워지며 되돌릴 수 없습니다.";
+const REAPPLY_CONFIRM = "모든 행의 선택을 처음 선택 규칙으로 다시 정합니다. 직접 바꾼 선택은 사라집니다.";
+const flagCount = () => screen.queryAllByText("민감 업무", { selector: "span" }).length;
+
+beforeEach(() => {
+  globalThis.indexedDB = new IDBFactory();
+  window.location.hash = "#/admin";
+});
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+async function openSettings() {
+  const user = userEvent.setup();
+  render(<App embedder={fakeEmbedder()} />);
+  await screen.findByRole("button", { name: "문서등록대장 CSV 불러오기" });
+  await user.upload(screen.getByLabelText("문서등록대장 CSV 불러오기 입력"), registerCsv());
+  await screen.findByText("기안 47건을 목록에 추가했습니다.");
+  return user;
+}
+const goto = async (user: ReturnType<typeof userEvent.setup>, name: string) => user.click(within(screen.getByRole("navigation")).getByRole("link", { name }));
+const section = (name: string) => within(screen.getByRole("heading", { name }).closest("section") as HTMLElement);
+
+test("이름 목록은 빈 줄과 앞뒤 공백, 중복을 없애고 저장", async () => {
+  const user = await openSettings();
+  await goto(user, "작업 설정");
+  const names = section("이름 목록");
+  await user.type(names.getByLabelText("이름 목록"), "김가상{enter}{enter} 이가상 {enter}김가상");
+  await user.click(names.getByRole("button", { name: "저장" }));
+  await screen.findByText("저장했습니다.");
+  expect((await loadAdmin()).settings.names).toEqual(["김가상", "이가상"]);
+});
+
+test("학교 이름과 데이터 버전 저장, 버전 형식 검사", async () => {
+  const user = await openSettings();
+  await goto(user, "작업 설정");
+  const info = section("데이터 파일 정보");
+  expect(info.getByText("예: 2026-11")).toBeInTheDocument();
+  const version = info.getByLabelText("데이터 버전");
+  await user.clear(version);
+  await user.type(version, "2026/11");
+  await user.click(info.getByRole("button", { name: "저장" }));
+  expect(await screen.findByText("데이터 버전은 2026-11처럼 연도와 월로 입력해 주세요.")).toBeInTheDocument();
+  await user.clear(version);
+  await user.type(version, "2026-11");
+  await user.clear(info.getByLabelText("학교 이름"));
+  await user.type(info.getByLabelText("학교 이름"), "새가상고등학교");
+  await user.click(info.getByRole("button", { name: "저장" }));
+  await screen.findByText("저장했습니다.");
+  const { settings } = await loadAdmin();
+  expect([settings.school, settings.dataVersion]).toEqual(["새가상고등학교", "2026-11"]);
+});
+
+test("민감 단어를 저장하면 표지가 늘고, 처음 선택 다시 적용으로 선택 30건", async () => {
+  const user = await openSettings();
+  const before = (await screen.findAllByText("민감 업무", { selector: "span" })).length;
+  await goto(user, "작업 설정");
+  const words = section("민감한 업무 영역의 단어");
+  await user.type(words.getByLabelText("민감한 업무 영역의 단어"), "{enter}코딩");
+  await user.click(words.getByRole("button", { name: "저장" }));
+  await screen.findByText("저장했습니다.");
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+  await user.click(words.getByRole("button", { name: "처음 선택 다시 적용" }));
+  expect(confirm).toHaveBeenCalledWith(REAPPLY_CONFIRM);
+  await goto(user, "목록");
+  expect(await screen.findByText(/목록 47건 · 선택 30건/)).toBeInTheDocument();
+  expect(flagCount() - before).toBe(7);
+});
+
+test("작업 내용 모두 삭제: 취소하면 그대로, 확인하면 목록이 비고 선생님용 저장소는 그대로", async () => {
+  const data: DataFile = {
+    format: "gian-data", formatVersion: 1, dataVersion: "v1", school: "가상고", createdAt: "2026-11-01T00:00:00Z",
+    embedding: { model: "m", dtype: "q8", dim: 2, encoding: "base64-float32le", textRule: "r" }, docTypes: [], documents: [],
+  };
+  await replaceData(data);
+  const user = await openSettings();
+  await goto(user, "작업 설정");
+  const clear = section("작업 내용 삭제");
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  await user.click(clear.getByRole("button", { name: "작업 내용 모두 삭제" }));
+  expect(confirm).toHaveBeenCalledWith(CLEAR_CONFIRM);
+  expect((await loadAdmin()).rows).toHaveLength(47);
+
+  confirm.mockReturnValue(true);
+  await user.click(clear.getByRole("button", { name: "작업 내용 모두 삭제" }));
+  await screen.findByText("작업 내용을 모두 삭제했습니다.");
+  expect((await loadAdmin()).rows).toHaveLength(0);
+  expect((await loadData())?.meta.dataVersion).toBe("v1");
+  await goto(user, "목록");
+  expect(await screen.findByText("목록 0건 · 선택 0건 · 본문 입력 0건 · 검수 완료 0건")).toBeInTheDocument();
+});
