@@ -236,7 +236,37 @@ test("불러온 기안은 본문과 가린 부분을 고칠 수 없음", async (
   expect(screen.queryByRole("button", { name: "가리기" })).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "글자 줄로 바꾸기" })).not.toBeInTheDocument();
   expect(screen.getByLabelText("기안 유형")).toHaveDisplayValue("운영 계획");
-  void user;
+
+  // 항목을 고치면 검수 완료가 풀리고, 목록에서도 다시 검수할 기안(본문 입력됨)으로 보인다.
+  const name = section("지정한 항목").getAllByLabelText(/」 항목 이름$/)[0];
+  await user.clear(name);
+  await user.type(name, "새 이름{enter}");
+  expect(statusTag()).toHaveTextContent("본문 입력됨");
+  await vi.waitFor(async () => expect((await loadAdmin()).docs.find((d) => d.id === "d-0001")?.reviewed).toBe(false));
+  window.location.hash = "#/admin";
+  const others = await screen.findByRole("table", { name: "목록에 없는 기안" });
+  const row = within(others).getByRole("link", { name: "2025학년도 2학기 AI 해커톤 운영 계획" }).closest("tr") as HTMLElement;
+  expect(within(row).getByText("본문 입력됨")).toBeInTheDocument();
+  expect(within(others).getAllByText("불러온 기안")).toHaveLength(35);
+});
+
+test("본문을 바꾸면 이전 선택은 버려지고, 그 위치를 가릴 수 없음", async () => {
+  const user = await renderAdmin();
+  await openRow(user, "2025학년도 2학기 AI 해커톤 운영 계획");
+  await user.upload(screen.getByLabelText(BODY_INPUT), bodyFile("가상고등학교-10001"));
+  await vi.waitFor(() => expect(document.querySelectorAll("p[data-unit]")).toHaveLength(8));
+  selectText(unitElement("b5"), "소요 예산");
+  expect(screen.getByText("선택한 글자: 「소요 예산」")).toBeInTheDocument();
+
+  vi.spyOn(window, "confirm").mockReturnValue(true);
+  await user.upload(screen.getByLabelText(BODY_INPUT), bodyFile(N15));
+  await vi.waitFor(() => expect(unitElement("b5").textContent).toBe("  라. 지급액: 230,000원"));
+  expect(screen.getByText("본문에서 글자를 선택해 주세요.")).toBeInTheDocument();
+  const mask = section("본문").getByRole("button", { name: "가리기" });
+  expect(mask).toBeDisabled();
+  await user.click(mask);
+  expect(document.querySelector('[title^="가림:"]')).toBeNull();
+  await vi.waitFor(async () => expect((await loadAdmin()).docs.find((d) => d.docNumber === "가상고등학교-10001")?.masks).toEqual([]));
 });
 
 test("없는 기안", async () => {

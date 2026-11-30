@@ -5,7 +5,8 @@ import {
   addField, addMask, addSpan, candidateKey, candidates, defaultFill, deleteBlock, dismiss, removeMask, removeSpan, setBody,
   subjectSuggestions, tableToLines, updateField, type EditResult,
 } from "../../core/admin/workDoc";
-import type { Block } from "../../core/types";
+import type { Block, Loc } from "../../core/types";
+import { getUnitText } from "../../core/units";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
 import { InputField } from "../components/InputField";
@@ -83,6 +84,8 @@ function DocReview({ initial }: { initial: WorkDoc }) {
   /** Saves `next` (검수 완료 only when asked); resolves false when storage failed. */
   const persist = async (next: WorkDoc, reviewed = false): Promise<boolean> => {
     const out = { ...next, reviewed };
+    // Offsets of a selection made in the old body point at other text now.
+    if (out.body !== latest.current.body) setSelection(NO_SELECTION);
     latest.current = out;
     setDoc(out);
     setNotice(null);
@@ -109,6 +112,23 @@ function DocReview({ initial }: { initial: WorkDoc }) {
     return message;
   };
   const report = (outcome: EditOutcome) => { if (outcome !== null) setProblems([outcome]); };
+  /** The current selection, only while its offsets still hold the selected text in the working copy. */
+  const selectedLoc = (): Loc | null => {
+    if (!selection.ok) return null;
+    let text: string;
+    try {
+      text = getUnitText(latest.current, selection.loc);
+    } catch {
+      text = "";
+    }
+    if (text.slice(selection.loc.start, selection.loc.end) === selection.text) return selection.loc;
+    setSelection(NO_SELECTION);
+    return null;
+  };
+  const onToolbar = (edit: (loc: Loc) => EditResult<WorkDoc>): EditOutcome => {
+    const loc = selectedLoc();
+    return loc ? onSelected(apply(edit(loc))) : null;
+  };
   // A toolbar edit that went through consumes the selection.
   const onSelected = (outcome: EditOutcome): EditOutcome => {
     if (outcome === null) {
@@ -203,9 +223,9 @@ function DocReview({ initial }: { initial: WorkDoc }) {
             selection={selection}
             fields={doc.fields}
             allowMasks={!locked}
-            onMask={(category) => (selection.ok ? onSelected(apply(addMask(latest.current, selection.loc, category))) : null)}
-            onAddField={(def) => (selection.ok ? onSelected(apply(addField(latest.current, selection.loc, def))) : null)}
-            onAddSpan={(key) => (selection.ok ? onSelected(apply(addSpan(latest.current, key, selection.loc))) : null)}
+            onMask={(category) => onToolbar((loc) => addMask(latest.current, loc, category))}
+            onAddField={(def) => onToolbar((loc) => addField(latest.current, loc, def))}
+            onAddSpan={(key) => onToolbar((loc) => addSpan(latest.current, key, loc))}
           />
           <MarkedSourceView
             content={doc}

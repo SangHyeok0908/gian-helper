@@ -21,7 +21,8 @@ const docHref = (id: string) => `#/admin/doc/${encodeURIComponent(id)}`;
 
 export function docStatus(doc: WorkDoc | undefined): string {
   if (!doc) return "본문 없음";
-  if (doc.origin === "imported") return "불러온 기안";
+  // An imported doc that was edited is un-reviewed and needs review like any other.
+  if (doc.origin === "imported" && doc.reviewed) return "불러온 기안";
   if (doc.reviewed) return "검수 완료";
   return doc.body === null ? "본문 없음" : "본문 입력됨";
 }
