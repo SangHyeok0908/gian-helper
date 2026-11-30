@@ -1,2 +1,15 @@
 export const REGISTER_COLUMNS = ["문서번호", "결재유형", "제목", "기안(접수)자", "결재권자", "등록일자", "연계유형", "공개구분", "공개제한근거", "수신(발신)자", "처리상태", "게시여부", "공람여부", "최초발송일자"] as const;
 export type RegisterColumn = (typeof REGISTER_COLUMNS)[number];
+export const REQUIRED_COLUMNS: RegisterColumn[] = ["제목", "문서번호", "등록일자"];
+export type ColumnMapping = Partial<Record<RegisterColumn, number>>; // 열 이름 → 파일 머리글의 순서
+export interface RegisterRowData {
+  docNumber: string;
+  title: string;
+  producedOn: string;
+  schoolYear: number;
+  cols: Record<RegisterColumn, string>;
+}
+export interface RegisterRow extends RegisterRowData {
+  selected: boolean;
+  order: number;
+}
