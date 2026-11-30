@@ -2,10 +2,12 @@ import { useRef } from "react";
 import { Button, type ButtonProps } from "../components/Button";
 import styles from "./FilePickButton.module.css";
 
-export interface FilePickButtonProps { label: string; onPick: (file: File) => void; variant?: ButtonProps["variant"] }
+export const DATA_FILE_ACCEPT = ".json,application/json";
+
+export interface FilePickButtonProps { label: string; onPick: (files: File[]) => void; accept?: string; multiple?: boolean; variant?: ButtonProps["variant"] }
 
 // A button that opens the file dialog of a visually hidden input; the input stays reachable by its label.
-export function FilePickButton({ label, onPick, variant = "ghost" }: FilePickButtonProps) {
+export function FilePickButton({ label, onPick, accept, multiple = false, variant = "ghost" }: FilePickButtonProps) {
   const input = useRef<HTMLInputElement>(null);
   return (
     <>
@@ -13,14 +15,15 @@ export function FilePickButton({ label, onPick, variant = "ghost" }: FilePickBut
       <input
         ref={input}
         type="file"
-        accept=".json,application/json"
+        accept={accept}
+        multiple={multiple}
         aria-label={`${label} 입력`}
         className={styles.hidden}
         tabIndex={-1}
         onChange={(e) => {
-          const file = e.target.files?.[0];
+          const files = Array.from(e.target.files ?? []);
           e.target.value = "";
-          if (file) onPick(file);
+          if (files.length > 0) onPick(files);
         }}
       />
     </>

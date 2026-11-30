@@ -5,7 +5,7 @@ import { loadData, replaceData, type LoadedData } from "../../storage/teacherDb"
 export interface AppData { loaded: LoadedData; vectorsUsable: boolean }
 export type DataState = "loading" | "empty" | "ready" | "storage-error";
 
-const UNREADABLE = "데이터 파일을 읽을 수 없습니다. 교내 공유 드라이브에서 받은 파일인지 확인해 주세요.";
+export const UNREADABLE = "데이터 파일을 읽을 수 없습니다. 교내 공유 드라이브에서 받은 파일인지 확인해 주세요.";
 const STORAGE_ERROR = "이 브라우저에서는 데이터를 저장할 수 없습니다. 일반 창에서 다시 열어 주세요.";
 
 export { STORAGE_ERROR };
