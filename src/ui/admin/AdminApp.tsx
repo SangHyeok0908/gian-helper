@@ -6,12 +6,14 @@ import { AdminNav } from "./AdminNav";
 import { DocReviewScreen } from "./DocReviewScreen";
 import { downloadText, type Download } from "./download";
 import { ListScreen } from "./ListScreen";
+import { TemplateEditor } from "./TemplateEditor";
+import { TypesScreen } from "./TypesScreen";
 import { AdminContext, useAdminStore } from "./useAdminStore";
 import styles from "./AdminApp.module.css";
 
 // Headings of the pages that later tasks fill in; the routes already resolve to them.
-const PLACEHOLDERS: Record<Exclude<AdminPage["page"], "list" | "settings" | "doc">, string> = {
-  types: "기본 서식", type: "기본 서식", export: "내보내기",
+const PLACEHOLDERS: Record<Exclude<AdminPage["page"], "list" | "settings" | "doc" | "types" | "type">, string> = {
+  export: "내보내기",
 };
 
 export function AdminApp({ page, embedder, download = downloadText }: { page: AdminPage; embedder: EmbedderClient; download?: Download }) {
@@ -36,6 +38,8 @@ function AdminPageView({ page }: { page: AdminPage }) {
     case "list": return <ListScreen />;
     case "settings": return <AdminSettingsScreen />;
     case "doc": return <DocReviewScreen id={page.id} />;
+    case "types": return <TypesScreen />;
+    case "type": return <TemplateEditor id={page.id} />;
     default: return <h2 className={styles.heading}>{PLACEHOLDERS[page.page]}</h2>;
   }
 }
