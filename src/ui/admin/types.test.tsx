@@ -46,7 +46,8 @@ test("유형을 추가하면 type-01 편집 링크가 생기고, 빈 이름은 �
 
   await user.type(screen.getByLabelText("유형 이름"), "운영 계획");
   await user.click(screen.getByRole("button", { name: "유형 추가" }));
-  const links = await screen.findAllByRole("link", { name: "편집" });
+  await screen.findByText("유형을 추가했습니다.");
+  const links = screen.getAllByRole("link", { name: "편집" });
   expect(links.map((l) => l.getAttribute("href"))).toEqual(["#/admin/types/type-02", "#/admin/types/type-01"]);
   expect((await loadAdmin()).docTypes.map((t) => [t.id, t.name])).toEqual([["type-02", "기존 유형"], ["type-01", "운영 계획"]]);
 });
