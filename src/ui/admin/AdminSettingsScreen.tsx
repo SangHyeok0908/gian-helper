@@ -8,14 +8,16 @@ import { STORAGE_ERROR } from "../teacher/useDataFile";
 import { StorageError, useAdmin } from "./useAdminStore";
 import styles from "./AdminSettingsScreen.module.css";
 
-const VERSION_PATTERN = /^\d{4}-\d{2}$/;
+export const VERSION_PATTERN = /^\d{4}-\d{2}$/;
+/** The confirm text before 작업 내용 모두 삭제, and the notice after it (also used by the export screen). */
+export const CLEAR_CONFIRM = "작업 내용을 모두 삭제합니다. 가려지지 않은 원문, 이름 목록, 목록, 기본 서식이 이 PC에서 지워지며 되돌릴 수 없습니다.";
+export const CLEARED = "작업 내용을 모두 삭제했습니다.";
 const MSG = {
   badVersion: "데이터 버전은 2026-11처럼 연도와 월로 입력해 주세요.",
   saved: "저장했습니다.",
-  cleared: "작업 내용을 모두 삭제했습니다.",
+  cleared: CLEARED,
   reapplied: "처음 선택 규칙으로 다시 정했습니다.",
   confirmReapply: "모든 행의 선택을 처음 선택 규칙으로 다시 정합니다. 직접 바꾼 선택은 사라집니다.",
-  confirmClear: "작업 내용을 모두 삭제합니다. 가려지지 않은 원문, 이름 목록, 목록, 기본 서식이 이 PC에서 지워지며 되돌릴 수 없습니다.",
 };
 
 /** One entry per line: trimmed, blanks dropped, repeats dropped (first one stays). */
@@ -57,7 +59,7 @@ export function AdminSettingsScreen() {
     if (window.confirm(MSG.confirmReapply)) void run(MSG.reapplied, () => store.reapplySelection());
   };
   const clearAll = () => {
-    if (!window.confirm(MSG.confirmClear)) return;
+    if (!window.confirm(CLEAR_CONFIRM)) return;
     void run(MSG.cleared, async () => {
       await store.clearAll();
       // The store is back to its defaults; show those, so a later 저장 does not store an empty list.
