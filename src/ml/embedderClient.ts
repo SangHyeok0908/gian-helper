@@ -1,10 +1,15 @@
-import { queryText } from "../core/search/docText";
+import { ADMIN } from "../config";
+import { passageText, queryText } from "../core/search/docText";
+import type { Block } from "../core/types";
 import type { EmbedRequest, EmbedResponse } from "./embedderCore";
 import workerAssetUrl from "./embedder.worker.ts?worker&url";
 
 export type EmbedderStatus = "idle" | "loading" | "ready" | "failed";
 export interface EmbedderState { status: EmbedderStatus; loaded: number; total: number }
-export interface EmbedderClient { getState(): EmbedderState; subscribe(fn: (s: EmbedderState) => void): () => void; load(): void; embedQuery(query: string): Promise<Float32Array> }
+export interface EmbedderClient { getState(): EmbedderState; subscribe(fn: (s: EmbedderState) => void): () => void; load(): void; embedQuery(query: string): Promise<Float32Array>;
+  /** passageText로 만든 글자를 ADMIN.embedBatch건씩 보내고, 묶음이 끝날 때마다 onProgress(끝난 건수, 전체 건수)를 부른다. */
+  embedPassages(docs: { title: string; body: Block[] | null }[], onProgress?: (done: number, total: number) => void): Promise<Float32Array[]>;
+}
 
 // A worker loaded from its own network URL takes its CSP from that response's headers, which a
 // <meta> tag cannot supply. A blob worker inherits the page's policy instead, so the worker starts
@@ -23,7 +28,7 @@ export function createEmbedderClient(makeWorker: () => Worker = defaultMakeWorke
   let worker: Worker | null = null;
   let nextId = 1;
   const listeners = new Set<(s: EmbedderState) => void>();
-  const pending = new Map<number, { resolve: (v: Float32Array) => void; reject: (e: Error) => void }>();
+  const pending = new Map<number, { resolve: (v: Float32Array[]) => void; reject: (e: Error) => void }>();
 
   const setState = (next: EmbedderState) => {
     state = next;
@@ -46,7 +51,7 @@ export function createEmbedderClient(makeWorker: () => Worker = defaultMakeWorke
       case "result": {
         const p = pending.get(msg.id);
         pending.delete(msg.id);
-        p?.resolve(msg.vectors[0]);
+        p?.resolve(msg.vectors);
         break;
       }
       case "error": {
@@ -56,6 +61,16 @@ export function createEmbedderClient(makeWorker: () => Worker = defaultMakeWorke
         break;
       }
     }
+  };
+
+  const embedTexts = (texts: string[]): Promise<Float32Array[]> => {
+    if (state.status !== "ready" || !worker) return Promise.reject(new Error("embedder-not-ready"));
+    const id = nextId++;
+    const req: EmbedRequest = { type: "embed", id, texts };
+    return new Promise<Float32Array[]>((resolve, reject) => {
+      pending.set(id, { resolve, reject });
+      worker!.postMessage(req);
+    });
   };
 
   return {
@@ -81,13 +96,17 @@ export function createEmbedderClient(makeWorker: () => Worker = defaultMakeWorke
       }
     },
     embedQuery(query) {
-      if (state.status !== "ready" || !worker) return Promise.reject(new Error("embedder-not-ready"));
-      const id = nextId++;
-      const req: EmbedRequest = { type: "embed", id, texts: [queryText(query)] };
-      return new Promise<Float32Array>((resolve, reject) => {
-        pending.set(id, { resolve, reject });
-        worker!.postMessage(req);
-      });
+      return embedTexts([queryText(query)]).then((vectors) => vectors[0]);
+    },
+    async embedPassages(docs, onProgress) {
+      if (state.status !== "ready" || !worker) throw new Error("embedder-not-ready");
+      const out: Float32Array[] = [];
+      for (let i = 0; i < docs.length; i += ADMIN.embedBatch) {
+        const batch = await embedTexts(docs.slice(i, i + ADMIN.embedBatch).map(passageText));
+        out.push(...batch);
+        onProgress?.(out.length, docs.length);
+      }
+      return out;
     },
   };
 }
