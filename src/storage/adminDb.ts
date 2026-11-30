@@ -37,12 +37,17 @@ async function withDb<T>(fn: (db: IDBPDatabase) => Promise<T>): Promise<T> {
   }
 }
 
-// Runs the writes in one transaction; any failure aborts it so nothing is half-written.
-function write(stores: (typeof STORES)[number][], fn: (tx: IDBPTransaction<unknown, string[], "readwrite">) => Promise<unknown>[]): Promise<void> {
+type WriteTx = IDBPTransaction<unknown, string[], "readwrite">;
+
+// Runs the writes in one transaction; any failure aborts it so nothing is half-written. `fn` yields its requests
+// one at a time, so if issuing one throws (an uncloneable value) the requests issued before it are still known
+// and are aborted with the rest instead of committing.
+function write(stores: (typeof STORES)[number][], fn: (tx: WriteTx) => Iterable<Promise<unknown>>): Promise<void> {
   return withDb(async (db) => {
     const tx = db.transaction(stores, "readwrite");
-    const writes = fn(tx);
+    const writes: Promise<unknown>[] = [];
     try {
+      for (const w of fn(tx)) writes.push(w);
       await Promise.all(writes);
       await tx.done;
     } catch (e) {
@@ -69,7 +74,9 @@ export function loadAdmin(): Promise<AdminSnapshot> {
 }
 
 export function putRows(rows: RegisterRow[]): Promise<void> {
-  return write(["rows"], (tx) => rows.map((r) => tx.objectStore("rows").put(r)));
+  return write(["rows"], function* (tx) {
+    for (const r of rows) yield tx.objectStore("rows").put(r);
+  });
 }
 
 export function putDoc(doc: WorkDoc): Promise<void> {
@@ -81,9 +88,10 @@ export function deleteDoc(id: string): Promise<void> {
 }
 
 export function putDocTypes(types: DocType[]): Promise<void> {
-  return write(["docTypes"], (tx) => {
+  return write(["docTypes"], function* (tx) {
     const store = tx.objectStore("docTypes");
-    return [store.clear(), ...types.map((t, i) => store.put(t, i))];
+    yield store.clear();
+    for (const [i, t] of types.entries()) yield store.put(t, i);
   });
 }
 
@@ -108,6 +116,21 @@ export function allocateDocIds(count: number, knownIds: string[]): Promise<strin
       await tx.done.catch(() => undefined);
       throw e;
     }
+  });
+}
+
+export interface ImportSnapshot { docs: WorkDoc[]; deleteIds?: string[]; docTypes: DocType[]; settings: AdminSettings }
+
+// One transaction for everything a data-file import changes: removals first, then docs, doc types and settings.
+export function importSnapshot({ docs, deleteIds = [], docTypes, settings }: ImportSnapshot): Promise<void> {
+  return write(["docs", "docTypes", "settings"], function* (tx) {
+    const docStore = tx.objectStore("docs");
+    const typeStore = tx.objectStore("docTypes");
+    for (const id of deleteIds) yield docStore.delete(id);
+    for (const d of docs) yield docStore.put(d);
+    yield typeStore.clear();
+    for (const [i, t] of docTypes.entries()) yield typeStore.put(t, i);
+    yield tx.objectStore("settings").put(settings, SETTINGS_KEY);
   });
 }
 

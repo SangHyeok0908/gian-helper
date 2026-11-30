@@ -3,7 +3,7 @@ import { IDBFactory } from "fake-indexeddb";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { RegisterRow, WorkDoc } from "../core/admin/types";
 import type { DataFile } from "../core/types";
-import { allocateDocIds, clearAdmin, defaultAdminSettings, deleteDoc, loadAdmin, putDoc, putDocTypes, putRows, putSettings } from "./adminDb";
+import { allocateDocIds, clearAdmin, defaultAdminSettings, deleteDoc, importSnapshot, loadAdmin, putDoc, putDocTypes, putRows, putSettings } from "./adminDb";
 import { loadData, replaceData } from "./teacherDb";
 
 function doc(id: string): WorkDoc {
@@ -61,5 +61,31 @@ describe("adminDb", () => {
     await clearAdmin();
     expect(await loadAdmin()).toEqual(empty());
     expect((await loadData())?.meta.dataVersion).toBe("v1");
+  });
+
+  it("importSnapshot writes docs, removals, doc types and settings together", async () => {
+    const t = (id: string) => ({ id, name: id, template: { title: "t", body: [], fields: [] } });
+    await putDoc(doc("d-0001"));
+    await putDocTypes([t("old")]);
+    const settings = { ...defaultAdminSettings(), school: "가상고", lastDocSerial: 37 };
+    await importSnapshot({ docs: [{ ...doc("d-0037"), title: "moved" }, { ...doc("d-0001"), origin: "imported" }], deleteIds: ["d-0001"], docTypes: [t("new")], settings });
+    const snap = await loadAdmin();
+    expect(snap.docs.map((d) => [d.id, d.origin, d.title])).toEqual([["d-0001", "imported", "d-0001"], ["d-0037", "manual", "moved"]]);
+    expect(snap.docTypes.map((x) => x.id)).toEqual(["new"]);
+    expect(snap.settings).toEqual(settings);
+  });
+
+  it("importSnapshot leaves nothing written when one write fails", async () => {
+    const t = (id: string) => ({ id, name: id, template: { title: "t", body: [], fields: [] } });
+    await putDoc(doc("d-0001"));
+    await putDocTypes([t("old")]);
+    const uncloneable = { ...doc("d-0003"), extra: () => undefined } as unknown as WorkDoc;
+    await expect(importSnapshot({
+      docs: [doc("d-0002"), uncloneable], deleteIds: ["d-0001"], docTypes: [t("new")], settings: { ...defaultAdminSettings(), school: "가상고" },
+    })).rejects.toThrow();
+    const snap = await loadAdmin();
+    expect(snap.docs.map((d) => d.id)).toEqual(["d-0001"]);
+    expect(snap.docTypes.map((x) => x.id)).toEqual(["old"]);
+    expect(snap.settings).toEqual(defaultAdminSettings());
   });
 });

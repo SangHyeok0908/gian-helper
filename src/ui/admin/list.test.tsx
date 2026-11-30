@@ -9,7 +9,7 @@ import userEvent from "@testing-library/user-event";
 import { App } from "../../App";
 import { REGISTER_COLUMNS } from "../../core/admin/types";
 import type { EmbedderClient, EmbedderState } from "../../ml/embedderClient";
-import { STORAGE_ERROR } from "../teacher/useDataFile";
+import { STORAGE_ERROR, UNREADABLE } from "../teacher/useDataFile";
 import { sourcePath } from "../../../fixtures/admin/sources";
 import { buildOdt } from "../../../fixtures/lib/odt";
 import sampleFile from "../../../fixtures/dist/gian-sample-2026-11.json";
@@ -238,4 +238,51 @@ test("관리자의 다른 쪽은 경로만 연결되어 있음", async () => {
   render(<App embedder={fakeEmbedder()} />);
   expect(await screen.findByRole("heading", { name: "작업 설정" })).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "데이터 파일 선택" })).not.toBeInTheDocument();
+});
+
+test("불러온 파일의 id가 직접 만든 작업 문서와 같으면 작업 문서를 새 id로 옮기고 덮어쓰지 않음", async () => {
+  const user = await renderAdmin();
+  await user.type(screen.getByLabelText("제목"), "2026학년도 신규 행사 운영 계획");
+  await user.type(screen.getByLabelText("등록일자"), "2026-03-02");
+  await user.click(screen.getByRole("button", { name: "추가" }));
+  await vi.waitFor(() => expect(window.location.hash).toBe("#/admin/doc/d-0001"));
+  window.location.hash = "#/admin";
+  await user.upload(await screen.findByLabelText(DATA_INPUT), jsonFile(sampleFile));
+
+  const fileDoc = sampleFile.documents.find((d) => d.id === "d-0001")!;
+  const check = async () => {
+    const others = await screen.findByRole("table", { name: "목록에 없는 기안" });
+    await vi.waitFor(() => expect(within(others).getAllByRole("row")).toHaveLength(38));
+    expect(within(others).getByRole("link", { name: "2026학년도 신규 행사 운영 계획" })).toHaveAttribute("href", "#/admin/doc/d-0037");
+    expect(within(others).getByRole("link", { name: fileDoc.title })).toHaveAttribute("href", "#/admin/doc/d-0001");
+  };
+  await check();
+  cleanup();
+  await renderAdmin(); // 저장소에도 같은 결과가 남는다
+  await check();
+});
+
+test("읽을 수 없는 파일은 저장소 안내가 아니라 파일의 문제를 알림", async () => {
+  const user = await renderAdmin();
+  const unreadable = (file: File) => {
+    Object.defineProperty(file, "text", { value: () => Promise.reject(new Error("io")) });
+    Object.defineProperty(file, "arrayBuffer", { value: () => Promise.reject(new Error("io")) });
+    return file;
+  };
+  await user.upload(screen.getByLabelText(DATA_INPUT), unreadable(jsonFile(sampleFile)));
+  const alert = await screen.findByRole("alert");
+  expect(alert).toHaveTextContent(UNREADABLE);
+  expect(alert).not.toHaveTextContent(STORAGE_ERROR);
+
+  await user.upload(screen.getByLabelText(CSV_INPUT), unreadable(registerCsv()));
+  await vi.waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("register-2026-11.csv: 파일을 읽을 수 없습니다."));
+  expect(screen.getByRole("alert")).not.toHaveTextContent(STORAGE_ERROR);
+});
+
+test("작업 중에 저장소에 쓸 수 없으면 저장소 안내를 표시", async () => {
+  const user = await renderAdmin();
+  vi.spyOn(indexedDB, "open").mockImplementation(() => { throw new Error("blocked"); });
+  await user.upload(screen.getByLabelText(CSV_INPUT), registerCsv());
+  expect(await screen.findByRole("alert")).toHaveTextContent(STORAGE_ERROR);
+  expect(screen.getByText("목록 0건 · 선택 0건 · 본문 입력 0건 · 검수 완료 0건")).toBeInTheDocument();
 });

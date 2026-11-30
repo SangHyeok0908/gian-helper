@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { ADMIN } from "../../config";
-import { defaultSchool, maxDocSerial } from "../../core/admin/exportDoc";
+import { defaultSchool, formatDocId, maxDocSerial } from "../../core/admin/exportDoc";
 import { decodeText, mergeRows, missingRequired, parseCsv, readRegister, schoolYearFromTitle, suggestMapping } from "../../core/admin/register";
 import { initialPicks, type SelectionRules } from "../../core/admin/selection";
 import type { AdminSettings, ColumnMapping, RegisterRow, WorkDoc } from "../../core/admin/types";
@@ -8,7 +8,7 @@ import { setBody } from "../../core/admin/workDoc";
 import { parseDataFile } from "../../core/dataFile";
 import type { DocType } from "../../core/types";
 import { isBodyFileName, readBodyFile } from "../../input/readBodyFile";
-import * as db from "../../storage/adminDb";
+import * as adminDb from "../../storage/adminDb";
 import { defaultAdminSettings, type AdminSnapshot } from "../../storage/adminDb";
 import { UNREADABLE } from "../teacher/useDataFile";
 
@@ -32,9 +32,31 @@ export interface AdminStore {
   clearAll(): Promise<void>;
 }
 
+/** An IndexedDB failure, as opposed to a problem with a file's content (which actions report as messages). */
+export class StorageError extends Error {
+  constructor(cause: unknown) {
+    super("admin storage failed", { cause });
+    this.name = "StorageError";
+  }
+}
+
+const guarded = <A extends unknown[], R>(fn: (...args: A) => Promise<R>) => async (...args: A): Promise<R> => {
+  try {
+    return await fn(...args);
+  } catch (e) {
+    throw new StorageError(e);
+  }
+};
+const db = {
+  loadAdmin: guarded(adminDb.loadAdmin), putRows: guarded(adminDb.putRows), putDoc: guarded(adminDb.putDoc),
+  deleteDoc: guarded(adminDb.deleteDoc), putDocTypes: guarded(adminDb.putDocTypes), putSettings: guarded(adminDb.putSettings),
+  allocateDocIds: guarded(adminDb.allocateDocIds), importSnapshot: guarded(adminDb.importSnapshot), clearAdmin: guarded(adminDb.clearAdmin),
+};
+
 const MSG = {
   headerMismatch: "함께 불러온 파일들의 열 이름이 서로 다릅니다. 파일을 하나씩 불러와 주세요.",
   emptyFile: "열 이름이 없는 빈 파일입니다.",
+  unreadableCsv: "파일을 읽을 수 없습니다. 문서등록대장 CSV 파일인지 확인해 주세요.",
   notListed: "목록에 없는 기안입니다. 문서등록대장을 먼저 불러오거나 기안 직접 추가로 만든 뒤 검수 화면에서 넣어 주세요.",
   hasBody: "이미 본문이 있습니다. 바꾸려면 검수 화면에서 넣어 주세요.",
   imported: "불러온 기안은 본문을 바꿀 수 없습니다.",
@@ -98,7 +120,15 @@ export function useAdminStore(): AdminStore {
 
     async function importRegister(files: File[], mapping?: ColumnMapping): Promise<RegisterImport> {
       const records: string[][][] = [];
-      for (const file of files) records.push(parseCsv(decodeText(new Uint8Array(await file.arrayBuffer()))));
+      const unreadable: string[] = [];
+      for (const file of files) {
+        try {
+          records.push(parseCsv(decodeText(new Uint8Array(await file.arrayBuffer()))));
+        } catch {
+          unreadable.push(`${file.name}: ${MSG.unreadableCsv}`);
+        }
+      }
+      if (unreadable.length > 0) return { status: "failed", errors: unreadable };
       const empty = files.filter((_, i) => records[i].length === 0);
       if (empty.length > 0) return { status: "failed", errors: empty.map((f) => `${f.name}: ${MSG.emptyFile}`) };
       const header = records[0][0];
@@ -153,20 +183,22 @@ export function useAdminStore(): AdminStore {
       const data = result.data;
       const cur = current.current;
       if (cur.docTypes.length > 0 && !window.confirm(MSG.replaceTypes)) return [];
-      const docs: WorkDoc[] = data.documents.map((d) => ({
+      const imported: WorkDoc[] = data.documents.map((d) => ({
         id: d.id, origin: "imported", docNumber: d.docNumber, producedOn: d.producedOn, schoolYear: d.schoolYear,
         department: d.department, typeId: d.typeId, title: d.title, body: d.body, fields: d.fields, masks: d.masks ?? [],
         dismissed: [], piiCleared: [], reviewed: true, vector: d.vector,
       }));
-      for (const doc of docs) await db.putDoc(doc);
-      await db.putDocTypes(data.docTypes);
+      // A file document replaces an earlier imported one with its id, but never a register or manual work doc:
+      // that doc moves to a fresh id issued after every id in use or in the file.
+      const fileIds = new Set(imported.map((d) => d.id));
+      let serial = Math.max(cur.settings.lastDocSerial, maxDocSerial(cur.docs.map((d) => d.id)), maxDocSerial(fileIds));
+      const moved = new Map(cur.docs.filter((d) => fileIds.has(d.id) && d.origin !== "imported").map((d) => [d.id, { ...d, id: formatDocId(++serial) }]));
       const settings: AdminSettings = {
-        ...cur.settings, school: data.school, dataVersion: data.dataVersion, importedEmbedding: data.embedding,
-        lastDocSerial: Math.max(cur.settings.lastDocSerial, maxDocSerial(docs.map((d) => d.id))),
+        ...cur.settings, school: data.school, dataVersion: data.dataVersion, importedEmbedding: data.embedding, lastDocSerial: serial,
       };
-      await db.putSettings(settings);
-      const ids = new Set(docs.map((d) => d.id));
-      commit({ docs: [...cur.docs.filter((d) => !ids.has(d.id)), ...docs], docTypes: data.docTypes, settings });
+      await db.importSnapshot({ docs: [...moved.values(), ...imported], deleteIds: [...moved.keys()], docTypes: data.docTypes, settings });
+      const kept = cur.docs.map((d) => moved.get(d.id) ?? d).filter((d) => !fileIds.has(d.id));
+      commit({ docs: [...kept, ...imported], docTypes: data.docTypes, settings });
       return [];
     }
 

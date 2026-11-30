@@ -10,7 +10,7 @@ import { ErrorAlert } from "../teacher/ErrorAlert";
 import { DATA_FILE_ACCEPT, FilePickButton } from "../teacher/FilePickButton";
 import { STORAGE_ERROR } from "../teacher/useDataFile";
 import { ColumnMappingForm } from "./ColumnMappingForm";
-import { useAdmin } from "./useAdminStore";
+import { StorageError, useAdmin } from "./useAdminStore";
 import styles from "./ListScreen.module.css";
 
 const FILTER_COLUMNS = ["결재유형", "연계유형", "공개구분", "처리상태"] as const;
@@ -33,13 +33,15 @@ export function ListScreen() {
   const [problems, setProblems] = useState<string[]>([]);
   const [mapping, setMapping] = useState<{ files: File[]; header: string[]; suggested: ColumnMapping } | null>(null);
 
-  // Clears the previous outcome, then shows the storage notice if the action could not be saved.
+  // Clears the previous outcome, then shows the storage notice if the action could not be saved. File problems
+  // arrive as messages, not errors; anything else thrown is a bug and is not disguised as a storage failure.
   const run = async (action: () => Promise<void>) => {
     setNotice(null);
     setProblems([]);
     try {
       await action();
-    } catch {
+    } catch (e) {
+      if (!(e instanceof StorageError)) throw e;
       setProblems([STORAGE_ERROR]);
     }
   };
