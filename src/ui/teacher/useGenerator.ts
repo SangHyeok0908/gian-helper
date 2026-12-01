@@ -76,11 +76,23 @@ export function useGenerator(client: GeneratorClient | null, gpu: GPU | undefine
     return () => { cancelled = true; };
   }, [client, checkRun]);
 
-  // 엔진이 준비되었는데 속도를 모르면 한 번 재서 상태를 다시 정한다.
+  // 엔진이 준비되면 내려받은 것으로 보고 상태를 바로 고치고, 불러오기 실패 표시를 지운다.
+  useEffect(() => {
+    if (!client || engine.status !== "ready" || !capability) return;
+    const probe = probeRef.current;
+    if (!probe?.ok || capability.status === "unavailable") return;
+    if (capability.status !== "not-downloaded" && capability.reason !== "load-failed") return;
+    const next = buildCapability(client.modelId, probe, true, capability.decodeTokensPerSec);
+    setCapability(next);
+    void saveGeneratorSettings({ capability: next }).catch(() => undefined);
+  }, [client, engine.status, capability]);
+
+  // 상태가 정리된 뒤에도 속도를 모르면 한 번 재서 ready·slow로 다듬는다.
+  const settledNoSpeed = capability !== null && usable(capability) && capability.reason !== "load-failed" && capability.decodeTokensPerSec === undefined;
   useEffect(() => {
     if (!client || engine.status !== "ready") { measuredRef.current = false; return; }
     const probe = probeRef.current;
-    if (!capability || !probe?.ok || capability.status === "unavailable" || capability.decodeTokensPerSec !== undefined || measuredRef.current) return;
+    if (!settledNoSpeed || !probe?.ok || measuredRef.current) return;
     measuredRef.current = true;
     let cancelled = false;
     void (async () => {
@@ -92,7 +104,7 @@ export function useGenerator(client: GeneratorClient | null, gpu: GPU | undefine
       await saveGeneratorSettings({ capability: next }).catch(() => undefined);
     })();
     return () => { cancelled = true; };
-  }, [client, engine.status, capability]);
+  }, [client, engine.status, settledNoSpeed]);
 
   // 엔진을 불러오다 실패하면 사유를 남긴다.
   useEffect(() => {

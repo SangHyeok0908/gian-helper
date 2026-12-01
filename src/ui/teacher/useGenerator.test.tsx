@@ -161,4 +161,37 @@ describe("useGenerator", () => {
     await new Promise((r) => setTimeout(r, 30));
     expect((await loadGeneratorSettings()).capability).toBeNull();
   });
+
+  it("load-failed 뒤에 다시 불러와 준비되면 자동 교체가 돌아오고 실패 표시가 지워진다", async () => {
+    await saveGeneratorSettings({ autoReplace: true, capability: cap("ready", 6) });
+    const client = fakeClient({ cached: true });
+    const { result } = renderHook(() => useGenerator(asClient(client), goodGpu()));
+    await waitFor(() => expect(client.load).toHaveBeenCalledTimes(1));
+    act(() => client.setState({ status: "failed", progress: 0, text: "" }));
+    await waitFor(() => expect(result.current.capability?.reason).toBe("load-failed"));
+    expect(result.current.autoReplace).toBe(false);
+    act(() => result.current.setAutoReplace(true));
+    expect(client.load).toHaveBeenCalledTimes(2);
+    act(() => client.setState(ready));
+    await waitFor(() => expect(result.current.autoReplace).toBe(true));
+    expect(result.current.capability?.reason).toBeUndefined();
+    await waitFor(async () => expect((await loadGeneratorSettings()).capability?.reason).toBeUndefined());
+  });
+
+  it("내려받은 직후 속도를 재는 동안에도 준비됨이고, 측정이 실패해도 그대로다", async () => {
+    const client = fakeClient({ cached: false });
+    let fail!: (e: Error) => void;
+    client.measureSpeed.mockReturnValue(new Promise<number>((_, rej) => { fail = rej; }));
+    const { result } = renderHook(() => useGenerator(asClient(client), goodGpu()));
+    await waitFor(() => expect(result.current.offerPending).toBe(true));
+    act(() => result.current.download());
+    act(() => client.setState(ready));
+    await waitFor(() => expect(client.measureSpeed).toHaveBeenCalled());
+    expect(result.current.capability?.status).toBe("ready");
+    expect(result.current.offerPending).toBe(false);
+    await act(async () => { fail(new Error("x")); });
+    expect(result.current.capability?.status).toBe("ready");
+    expect(result.current.capability?.decodeTokensPerSec).toBeUndefined();
+    expect(result.current.offerPending).toBe(false);
+  });
 });
