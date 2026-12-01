@@ -276,6 +276,17 @@ it("실행 중에 화면이 사라지면 interrupt하고 한 번만 0/0으로 �
   }
 });
 
+it("선생님이 원래와 같은 값을 입력해도 그 값 안은 바꾸지 않는다", async () => {
+  propose.mockResolvedValue(edits(["희망 학생", "참가 학생"]));
+  await searchAndSelectHackathon();
+  await user.type(within(changeCard()).getByRole("textbox", { name: "대상" }), "1~2학년 희망 학생 40명");
+  await setTopic("코딩 캠프");
+  await makeDraft();
+  expect(await within(draftCard()).findByText("자동으로 바꿀 표현을 찾지 못했습니다")).toBeInTheDocument();
+  expect(within(draftCard()).getByText(/나\. 대상: 1~2학년 희망 학생 40명/)).toBeInTheDocument();
+  expect(drafts()).toEqual([expect.objectContaining({ autoApplied: 0, autoDiscarded: 1 })]);
+});
+
 it("결과가 오기 전에 초안을 고쳤으면 고친 초안으로 검증한다", async () => {
   const d = deferred<string>();
   propose.mockReturnValue(d.promise);

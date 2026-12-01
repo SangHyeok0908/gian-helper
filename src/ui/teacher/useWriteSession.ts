@@ -219,7 +219,7 @@ export function useWriteSession(data: AppData, embedder: EmbedderClient, now: ()
         const parsedEdits = parseEdits(raw);
         if (parsedEdits === null) return finish({ applied: [], discarded: 0 });
         // The only path by which the model changes the draft: validated edits applied to the draft as it is now.
-        const out = applyEdits(current.draft, parsedEdits.edits, current.result.accepted);
+        const out = applyEdits(current.draft, parsedEdits.edits, current.result.written);
         finish({ draft: out.draft, applied: out.applied, discarded: out.discarded.length + parsedEdits.invalid });
       })
       // timeout, worker-error, not-ready: the substituted draft stays as it is. "interrupted" after stopAuto is already settled.

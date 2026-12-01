@@ -132,6 +132,6 @@ async function measure(c: GeneratorClient, { c: ec, doc }: Job, modelId: string,
   if (stopped.current) return null;
   const parsed = parseEdits(raw);
   if (!parsed) return failed(ms, "not-json");
-  const out = applyEdits(result.draft, parsed.edits, result.accepted);
+  const out = applyEdits(result.draft, parsed.edits, result.written);
   return { ...base, leftoverAfter: countTerms(out.draft, ec.oldTerms), applied: out.applied, discarded: out.discarded.length + parsed.invalid, ms };
 }
