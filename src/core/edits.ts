@@ -1,5 +1,5 @@
 import { GENERATOR } from "../config";
-import { MASK_TOKENS, MISSING, type Draft } from "./types";
+import { MASK_TOKENS, MISSING, type Draft, type UnitRef } from "./types";
 import { getUnitText, listUnits, parseUnitKey, setUnitText, unitKey } from "./units";
 import { occurrences } from "./review";
 import type { SubstituteResult } from "./substitute";
@@ -12,7 +12,7 @@ export const EDITS_JSON_SCHEMA = JSON.stringify({
 
 export interface ProposedEdit { find: string; replace: string }
 export type DiscardReason = "not-found" | "protected" | "newline" | "too-long" | "format-marker" | "no-change" | "duplicate" | "empty-replace" | "replace-exists" | "over-limit"
-  | "number-change" | "too-short";
+  | "number-change" | "too-short" | "label";
 export interface AppliedEdit { id: number; find: string; replace: string; units: string[] }
 export interface EditOutcome { draft: Draft; applied: AppliedEdit[]; discarded: { edit: ProposedEdit; reason: DiscardReason }[] }
 
@@ -44,6 +44,17 @@ const KEPT_TOKENS = [MISSING, ...Object.values(MASK_TOKENS)];
 /** 글자 단위 안의 서식 표지("마.", "(1)", "끝.") 자리. 앞의 공백은 표지에 넣지 않는다. */
 function markerSpans(text: string): [number, number][] {
   return [...text.matchAll(new RegExp(MARKER_SOURCE, "g"))].map((m) => [m.index + (m[1]?.length ?? 0), m.index + m[0].length]);
+}
+/** 줄 앞의 항목 이름("다. 수강 대상:", "주요 성과:")이 차지하는 자리. 쌍점까지 넣는다. */
+const LABEL = new RegExp(`^(\\s*(?:${ITEM}[.)]\\s+|\\(${ITEM}\\)\\s*)?)([^:：\\n]{1,20}?\\s*[:：])`, "gm");
+function labelSpans(text: string): [number, number][] {
+  return [...text.matchAll(LABEL)].filter((m) => /\p{L}/u.test(m[2])).map((m) => [m.index + m[1].length, m.index + m[0].length]);
+}
+/** 두 줄 이상인 표의 첫 줄은 항목 이름 줄로 본다. */
+function isHeaderCell(draft: Draft, ref: UnitRef): boolean {
+  if (ref.in !== "body" || !ref.cell || ref.cell[0] !== 0) return false;
+  const block = draft.body[ref.block];
+  return block?.type === "table" && block.rows.length >= 2;
 }
 /** 숫자 묶음("30", "200,000")을 나온 차례대로. 끝에 붙은 쉼표는 문장 부호로 본다. */
 const numbersIn = (s: string) => (s.match(/\d[\d,]*/g) ?? []).map((n) => n.replace(/,+$/, "")).join("|");
@@ -88,6 +99,8 @@ export function applyEdits(
     if (find.trim().length < 2 || !/[\p{L}\p{N}]/u.test(find)) return discard("too-short");
     // 숫자가 바뀌면 지난 값 경고(주황)가 사라지므로, 숫자는 선생님이 직접 고친다.
     if (numbersIn(find) !== numbersIn(replace)) return discard("number-change");
+    // 양식의 항목 이름을 바꾸면 서식이 달라지므로, 항목 이름 뒤의 내용만 바꾼다.
+    if (hits.some((u) => isHeaderCell(current, u)) || texts.some((text) => overlapsAny(text, find, labelSpans(text)))) return discard("label");
     // 교체한 결과의 앞뒤 글자가 이어져 표지가 새로 생기는지("완료." → "끝.") 센다.
     const nexts = texts.map((text) => text.split(find).join(replace));
     const count = (text: string, needle: string) => occurrences(text, needle).length;

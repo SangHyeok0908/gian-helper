@@ -175,6 +175,51 @@ describe("applyEdits", () => {
     expect(out.draft).toEqual(p);
   });
 
+  describe("양식의 항목 이름은 바꾸지 않는다", () => {
+    const form: Draft = {
+      title: "2026학년도 해커톤 강사 수당 지급 품의",
+      body: [
+        { type: "p", text: "  다. 수강 대상: 해커톤 참가 학생" },
+        { type: "p", text: "  마. 주요 성과: 학생 57명이 해커톤에 참가하였음." },
+        { type: "p", text: "주요 활동: 해커톤 결선" },
+        { type: "p", text: "위와 관련하여 지난해 해커톤 운영 결과를 다음과 같이 보고합니다: 요약" },
+        { type: "table", rows: [[{ text: "항목" }, { text: "해커톤 예산" }], [{ text: "해커톤 간식비" }, { text: "200,000원" }]] },
+      ],
+    };
+    it.each<ProposedEdit>([
+      { find: "수강 대상", replace: "참가 대상" },
+      { find: "주요 성과: 학생 57명이", replace: "참여 학부모 57명이" },
+      { find: "성과: 학생", replace: "결과: 학생" },
+      { find: "주요 활동", replace: "주요 내용" },
+      { find: "해커톤 예산", replace: "코딩 캠프 예산" },
+    ])("쌍점 앞의 항목 이름이나 표의 첫 줄과 겹치면 label로 버린다: %o", (edit) => {
+      const out = applyEdits(form, [edit], []);
+      expect(out.discarded).toEqual([{ edit, reason: "label" }]);
+      expect(out.draft).toEqual(form);
+    });
+
+    it("항목 이름 뒤의 내용과 표의 둘째 줄부터는 바꾼다", () => {
+      const edits = [
+        { find: "해커톤 참가 학생", replace: "코딩 캠프 참가 학생" },
+        { find: "해커톤에 참가하였음", replace: "코딩 캠프에 참가하였음" },
+        { find: "해커톤 결선", replace: "코딩 캠프 발표" },
+        { find: "지난해 해커톤 운영", replace: "지난해 코딩 캠프 운영" },
+        { find: "해커톤 간식비", replace: "코딩 캠프 간식비" },
+      ];
+      const out = applyEdits(form, edits, []);
+      expect(out.discarded).toEqual([]);
+      expect(out.applied).toHaveLength(5);
+      expect(getUnitText(out.draft, { in: "body", block: 0 })).toBe("  다. 수강 대상: 코딩 캠프 참가 학생");
+      expect(getUnitText(out.draft, { in: "body", block: 4, cell: [0, 1] })).toBe("해커톤 예산");
+    });
+
+    it("한 줄짜리 표는 첫 줄도 바꾼다", () => {
+      const one: Draft = { title: "제목", body: [{ type: "table", rows: [[{ text: "해커톤 잔액 반납" }, { text: "27,000원" }]] }] };
+      const out = applyEdits(one, [{ find: "해커톤 잔액", replace: "캠프 잔액" }], []);
+      expect(out.applied).toHaveLength(1);
+    });
+  });
+
   it("상한을 넘는 교체는 버리고, 앞 교체가 없앤 find는 not-found", () => {
     const many = Array.from({ length: 9 }, (_, i) => ({ find: `없음${i}`, replace: "x" }));
     expect(applyEdits(draft, many, []).discarded.filter((d) => d.reason === "over-limit")).toHaveLength(1);
