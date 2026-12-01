@@ -3,13 +3,15 @@ import "fake-indexeddb/auto";
 import { IDBFactory } from "fake-indexeddb";
 import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { maskContent } from "../../core/admin/exportDoc";
+import { templateFromDocument } from "../../core/admin/template";
 import { rawFee, ok, p, work } from "../../core/admin/testHelpers";
-import type { AdminSettings, WorkDoc } from "../../core/admin/types";
+import type { AdminSettings, RegisterRow, WorkDoc } from "../../core/admin/types";
 import { addMask, candidateKey, candidates, dismiss } from "../../core/admin/workDoc";
 import { encodeVector, parseDataFile } from "../../core/dataFile";
 import type { DataFile, DocType } from "../../core/types";
 import type { EmbedderClient, EmbedderState } from "../../ml/embedderClient";
-import { defaultAdminSettings, loadAdmin, putDoc, putDocTypes, putSettings } from "../../storage/adminDb";
+import { defaultAdminSettings, loadAdmin, putDoc, putDocTypes, putRows, putSettings } from "../../storage/adminDb";
 import { useHashRoute } from "../useHashRoute";
 import { AdminApp } from "./AdminApp";
 import { ExportScreen } from "./ExportScreen";
@@ -183,6 +185,55 @@ test("학교 정보와 개인정보 재검사를 통과해야 내보내고, 파�
   const after = await loadAdmin();
   expect(after.docs).toEqual([]);
   expect(after.settings.names).toEqual([]);
+});
+
+test("기본 서식에 남은 개인정보도 내보내기 직전에 다시 검사해 막고, 서식에서 고치면 풀림", async () => {
+  // 010-9999-0000을 무시한 채 검수한 기안으로 서식을 만든 뒤, 기안에서만 그 번호를 가렸다.
+  const masked = maskContent(reviewedFee());
+  if (!masked.ok) throw new Error(masked.messages.join());
+  await putDocTypes([{ ...docType, template: templateFromDocument(masked.content) }]);
+  await putDoc(cleanFee("d-0001"));
+  await putSettings(settings({ school: "가상고등학교", dataVersion: "2026-11" }));
+  const fake = fakeEmbedder({ autoReady: true });
+  const { user, download } = await open(fake.embedder);
+
+  expect(exportButton()).toBeDisabled();
+  const recheck = section("개인정보 재검사");
+  expect(recheck.getByText("기본 서식에 개인정보로 보이는 글자가 1건 남아 있습니다. 서식에서 고쳐 주세요.")).toBeInTheDocument();
+  expect(recheck.queryByText(/가려진 뒤의 본문에/)).not.toBeInTheDocument();
+  expect(recheck.getByText("기본 서식 「강사 수당」 전화번호: 010-9999-0000")).toBeInTheDocument();
+  expect(recheck.queryByRole("button", { name: "개인정보 아님" })).not.toBeInTheDocument();
+  const link = recheck.getByRole("link", { name: "서식 화면으로" });
+  expect(link).toHaveAttribute("href", "#/admin/types/type-01");
+
+  await user.click(link);
+  const units = section("글자 고치기 목록");
+  const row = (await units.findByText(/010-9999-0000/)).closest("li") as HTMLElement;
+  await user.click(within(row).getByRole("button", { name: "글자 고치기" }));
+  const box = within(row).getByRole("textbox");
+  await user.clear(box);
+  await user.type(box, "담당: ○○○, 문의 교무실");
+  await user.click(within(row).getByRole("button", { name: "적용" }));
+  await user.click(screen.getByRole("button", { name: "저장" }));
+  await screen.findByText("서식을 저장했습니다.");
+
+  await goto(user, "내보내기");
+  await waitFor(() => expect(exportButton()).toBeEnabled());
+  expect(screen.queryByRole("heading", { name: "개인정보 재검사" })).not.toBeInTheDocument();
+  await user.click(exportButton());
+  await waitFor(() => expect(download).toHaveBeenCalledTimes(1));
+  expect(download.mock.calls[0][1]).not.toContain("010-9999-0000");
+});
+
+test("목록의 결재권자 이름이 기본 서식에 남아 있어도 막음", async () => {
+  await putDocTypes([{ ...docType, template: { title: "강사 수당 지급 품의", body: [p("결재: 최가상")], fields: [] } }]);
+  await putDoc(cleanFee("d-0001"));
+  await putRows([{ docNumber: "가상고등학교-10015", title: "t", producedOn: "2024-05-20", schoolYear: 2024, selected: false, order: 0,
+    cols: { 결재권자: "최가상", "기안(접수)자": "" } as RegisterRow["cols"] }]);
+  await putSettings(settings({ school: "가상고등학교", dataVersion: "2026-11" }));
+  await open(fakeEmbedder().embedder);
+  expect(exportButton()).toBeDisabled();
+  expect(section("개인정보 재검사").getByText("기본 서식 「강사 수당」 이름: 최가상")).toBeInTheDocument();
 });
 
 test("불러온 기안만 있으면 모델 없이 기존 vector를 그대로 씀", async () => {

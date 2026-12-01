@@ -3,8 +3,8 @@ import { assembleDataFile, exportDocument, recheckPii } from "../../core/admin/e
 import type { WorkDoc } from "../../core/admin/types";
 import { candidateKey } from "../../core/admin/workDoc";
 import { embeddingMatches, encodeVector, formatDataVersion, parseDataFile } from "../../core/dataFile";
-import type { PiiCandidate } from "../../core/detect/pii";
-import type { GianDocument } from "../../core/types";
+import { detectPii, type PiiCandidate } from "../../core/detect/pii";
+import type { DocType, GianDocument } from "../../core/types";
 import type { EmbedderClient, EmbedderState } from "../../ml/embedderClient";
 import type { AdminSnapshot } from "../../storage/adminDb";
 import { Button } from "../components/Button";
@@ -26,6 +26,7 @@ const MSG = {
   done: "데이터 파일을 내려받았습니다. 원문이 이 PC에 남아 있으므로, 데이터 파일을 교내 공유 드라이브에 올린 뒤 작업 내용을 삭제해 주세요.",
 };
 const toReview = (doc: WorkDoc) => `#/admin/doc/${encodeURIComponent(doc.id)}`;
+const toTemplate = (type: DocType) => `#/admin/types/${encodeURIComponent(type.id)}`;
 
 type Exportable = { work: WorkDoc; doc: Omit<GianDocument, "vector"> };
 export interface ExportChecks {
@@ -36,6 +37,8 @@ export interface ExportChecks {
   failures: { work: WorkDoc; messages: string[] }[];
   exportable: Exportable[];
   pii: { work: WorkDoc; title: string; candidate: PiiCandidate }[];
+  /** Hits in the doc types' templates. A template has no masks and no 개인정보 아님, so each is fixed in the template. */
+  templatePii: { type: DocType; candidate: PiiCandidate }[];
   blocked: boolean;
 }
 
@@ -57,8 +60,10 @@ export function exportChecks({ rows, docs, docTypes, settings }: AdminSnapshot):
   const pii = exportable.flatMap(({ work, doc }) =>
     recheckPii(work, { title: doc.title, body: doc.body, fields: doc.fields, masks: doc.masks }, names)
       .map((candidate) => ({ work, title: doc.title, candidate })));
-  const blocked = !infoOk || !typesOk || reviewed.length === 0 || failures.length > 0 || pii.length > 0;
-  return { infoOk, typesOk, reviewed: reviewed.length, pending: docs.length - reviewed.length, failures, exportable, pii, blocked };
+  // The templates go into the file too, and a template built from a doc keeps whatever that doc left unmasked.
+  const templatePii = docTypes.flatMap((type) => detectPii(type.template, names).map((candidate) => ({ type, candidate })));
+  const blocked = !infoOk || !typesOk || reviewed.length === 0 || failures.length > 0 || pii.length > 0 || templatePii.length > 0;
+  return { infoOk, typesOk, reviewed: reviewed.length, pending: docs.length - reviewed.length, failures, exportable, pii, templatePii, blocked };
 }
 
 class ModelFailed extends Error {}
@@ -222,15 +227,26 @@ export function ExportScreen({ embedder, download }: { embedder: EmbedderClient;
           </ul>
         </Card>
       )}
-      {checks.pii.length > 0 && (
+      {(checks.pii.length > 0 || checks.templatePii.length > 0) && (
         <Card title="개인정보 재검사">
-          <p className={styles.problem}>{`가려진 뒤의 본문에 개인정보로 보이는 글자가 ${checks.pii.length}건 남아 있습니다. 건별로 확인해 주세요.`}</p>
+          {checks.pii.length > 0 && (
+            <p className={styles.problem}>{`가려진 뒤의 본문에 개인정보로 보이는 글자가 ${checks.pii.length}건 남아 있습니다. 건별로 확인해 주세요.`}</p>
+          )}
+          {checks.templatePii.length > 0 && (
+            <p className={styles.problem}>{`기본 서식에 개인정보로 보이는 글자가 ${checks.templatePii.length}건 남아 있습니다. 서식에서 고쳐 주세요.`}</p>
+          )}
           <ul className={styles.list}>
             {checks.pii.map(({ work, title, candidate }) => (
               <li key={`${work.id} ${candidateKey(candidate)}`} className={styles.item}>
                 <span className={styles.grow}>{`「${title}」 ${MASK_LABELS[candidate.category]}: ${candidate.text}`}</span>
                 <Button variant="secondary" disabled={saving || running} onClick={() => clearPii(work, candidate)}>개인정보 아님</Button>
                 <a href={toReview(work)} className={styles.link}>검수 화면으로</a>
+              </li>
+            ))}
+            {checks.templatePii.map(({ type, candidate }) => (
+              <li key={`${type.id} ${candidateKey(candidate)}`} className={styles.item}>
+                <span className={styles.grow}>{`기본 서식 「${type.name}」 ${MASK_LABELS[candidate.category]}: ${candidate.text}`}</span>
+                <a href={toTemplate(type)} className={styles.link}>서식 화면으로</a>
               </li>
             ))}
           </ul>
