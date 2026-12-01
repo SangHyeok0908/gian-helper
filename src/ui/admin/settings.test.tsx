@@ -115,6 +115,27 @@ test("작업 내용 모두 삭제: 취소하면 그대로, 확인하면 목록�
   expect(await screen.findByText("목록 0건 · 선택 0건 · 본문 입력 0건 · 검수 완료 0건")).toBeInTheDocument();
 });
 
+test("작업 내용을 지운 뒤에도 문서 번호는 이어서 발급하고, 설정을 저장해도 되돌아가지 않음", async () => {
+  const user = await openSettings();
+  const table = () => screen.getByRole("table", { name: "문서등록대장 목록" });
+  await user.click(within(table()).getAllByRole("button")[0]);
+  await vi.waitFor(() => expect(window.location.hash).toBe("#/admin/doc/d-0001"));
+  await goto(user, "작업 설정");
+  vi.spyOn(window, "confirm").mockReturnValue(true);
+  await user.click(section("작업 내용 삭제").getByRole("button", { name: "작업 내용 모두 삭제" }));
+  await screen.findByText("작업 내용을 모두 삭제했습니다.");
+  expect((await loadAdmin()).docs).toEqual([]);
+  await user.click(section("민감한 업무 영역의 단어").getByRole("button", { name: "저장" }));
+  await screen.findByText("저장했습니다.");
+  expect((await loadAdmin()).settings.lastDocSerial).toBe(1);
+
+  await goto(user, "목록");
+  await user.upload(screen.getByLabelText("문서등록대장 CSV 불러오기 입력"), registerCsv());
+  await screen.findByText("기안 47건을 목록에 추가했습니다.");
+  await user.click(within(table()).getAllByRole("button")[0]);
+  await vi.waitFor(() => expect(window.location.hash).toBe("#/admin/doc/d-0002"));
+});
+
 test("작업 내용을 지운 뒤에는 민감 단어 입력란이 기본 단어를 보여 주고, 저장해도 기본 단어가 유지됨", async () => {
   const user = await openSettings();
   await goto(user, "작업 설정");

@@ -259,9 +259,10 @@ export function useAdminStore(): AdminStore {
       commit({ settings });
     }
 
+    // The stored id counter survives the clear; mirror it so a later putSettings does not roll it back.
     async function clearAll(): Promise<void> {
-      await db.clearAdmin();
-      commit(emptySnapshot());
+      const lastDocSerial = await db.clearAdmin();
+      commit({ ...emptySnapshot(), settings: { ...defaultAdminSettings(), lastDocSerial } });
     }
 
     return {

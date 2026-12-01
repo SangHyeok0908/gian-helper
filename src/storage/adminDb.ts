@@ -134,6 +134,23 @@ export function importSnapshot({ docs, deleteIds = [], docTypes, settings }: Imp
   });
 }
 
-export function clearAdmin(): Promise<void> {
-  return write([...STORES], (tx) => STORES.map((s) => tx.objectStore(s).clear()));
+// Wipes everything but the id counter, which is not sensitive: a later round that starts from scratch must not reuse
+// an id that usage logs may still point at. Returns the counter it kept.
+export function clearAdmin(): Promise<number> {
+  return withDb(async (db) => {
+    const tx = db.transaction([...STORES], "readwrite");
+    try {
+      const settings = (await tx.objectStore("settings").get(SETTINGS_KEY)) as AdminSettings | undefined;
+      const ids = (await tx.objectStore("docs").getAllKeys()) as string[];
+      const lastDocSerial = Math.max(settings?.lastDocSerial ?? 0, maxDocSerial(ids));
+      await Promise.all(STORES.map((s) => tx.objectStore(s).clear()));
+      await tx.objectStore("settings").put({ ...defaultAdminSettings(), lastDocSerial }, SETTINGS_KEY);
+      await tx.done;
+      return lastDocSerial;
+    } catch (e) {
+      try { tx.abort(); } catch { /* already finished */ }
+      await tx.done.catch(() => undefined);
+      throw e;
+    }
+  });
 }

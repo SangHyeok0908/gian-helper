@@ -59,8 +59,18 @@ describe("adminDb", () => {
     await putDoc(doc("d-0001"));
     await allocateDocIds(1, []);
     await clearAdmin();
-    expect(await loadAdmin()).toEqual(empty());
+    // Only the id counter is kept, so a later round never reuses an id.
+    expect(await loadAdmin()).toEqual({ ...empty(), settings: { ...defaultAdminSettings(), lastDocSerial: 1 } });
     expect((await loadData())?.meta.dataVersion).toBe("v1");
+  });
+
+  it("allocateDocIds after clearAdmin continues past the largest id issued or stored before", async () => {
+    await allocateDocIds(2, []);
+    await putDoc(doc("d-0040"));
+    await putSettings({ ...defaultAdminSettings(), names: ["김가상"], school: "가상고", lastDocSerial: 2 });
+    expect(await clearAdmin()).toBe(40);
+    expect((await loadAdmin()).settings).toEqual({ ...defaultAdminSettings(), lastDocSerial: 40 });
+    expect(await allocateDocIds(1, [])).toEqual(["d-0041"]);
   });
 
   it("importSnapshot writes docs, removals, doc types and settings together", async () => {
