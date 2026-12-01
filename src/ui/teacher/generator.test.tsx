@@ -6,7 +6,14 @@ import { GeneratorCard } from "./GeneratorCard";
 import { GeneratorOffer } from "./GeneratorOffer";
 import type { GeneratorView } from "./useGenerator";
 
-afterEach(cleanup);
+// The write-screen offer exists only when auto-replace is on by default (I5); these offer tests run with it on.
+const flags = vi.hoisted(() => ({ defaultOn: true }));
+vi.mock("../../config", async (importOriginal) => {
+  const real = await importOriginal<typeof import("../../config")>();
+  return { ...real, GENERATOR: { ...real.GENERATOR, get defaultOn() { return flags.defaultOn; } } };
+});
+
+afterEach(() => { cleanup(); flags.defaultOn = true; });
 
 function view(over: Partial<GeneratorView> = {}, status: Capability["status"] | null = "ready", modelId = "Qwen3.5-2B-q4f16_1-MLC"): GeneratorView {
   return {
@@ -102,4 +109,15 @@ test("제안의 내려받기는 download와 dismissOffer, 나중에는 dismissOf
   await user.click(screen.getByRole("button", { name: "내려받기" }));
   expect(g.download).toHaveBeenCalledTimes(1);
   expect(g.dismissOffer).toHaveBeenCalledTimes(2);
+});
+
+test("자동 교체 기본값이 꺼짐이면 제안하지 않는다", () => {
+  flags.defaultOn = false;
+  const { container } = render(<GeneratorOffer generator={view({ offerPending: true }, "not-downloaded")} />);
+  expect(container).toBeEmptyDOMElement();
+});
+
+test.each(["loading", "ready"] as const)("엔진이 %s이면 제안하지 않는다", (status) => {
+  const { container } = render(<GeneratorOffer generator={view({ offerPending: true, engine: { status, progress: 0.5, text: "" } }, "not-downloaded")} />);
+  expect(container).toBeEmptyDOMElement();
 });
