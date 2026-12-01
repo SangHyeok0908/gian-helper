@@ -1,7 +1,8 @@
 import type { AppConfig, ChatCompletionRequestNonStreaming } from "@mlc-ai/web-llm";
 import { EDITS_JSON_SCHEMA } from "../core/edits";
+import type { ChatMessages } from "../core/prompt";
 
-export interface ChatMessages { system: string; user: string }
+export type { ChatMessages };
 
 const DEFAULT_WEIGHTS_HOST = "https://huggingface.co/";
 const DEFAULT_LIB_HOST = "https://raw.githubusercontent.com/";

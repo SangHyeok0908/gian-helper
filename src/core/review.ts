@@ -1,8 +1,9 @@
+import type { AppliedEdit } from "./edits";
 import { findNumbers } from "./numbers";
-import { getUnitText, listUnits } from "./units";
+import { getUnitText, listUnits, unitKey } from "./units";
 import { MASK_TOKENS, MISSING, type Draft, type UnitRef } from "./types";
 
-export type FindingKind = "missing" | "leftover";
+export type FindingKind = "missing" | "leftover" | "auto";
 export interface Finding { kind: FindingKind; unit: UnitRef; start: number; end: number; text: string }
 
 const MISSING_TOKENS = [MISSING, ...Object.values(MASK_TOKENS)];
@@ -17,7 +18,7 @@ type Span = { start: number; end: number };
 const overlaps = (a: Span, b: Span) => a.start < b.end && b.start < a.end;
 const within = (inner: Span, outer: Span) => outer.start <= inner.start && inner.end <= outer.end;
 
-function scan(text: string, unit: UnitRef, leftovers: string[], accepted: string[], numbers: Set<string>): Finding[] {
+function scan(text: string, unit: UnitRef, leftovers: string[], accepted: string[], numbers: Set<string>, autoReplaces: string[]): Finding[] {
   const make = (kind: FindingKind, s: string, start: number): Finding => ({ kind, unit, start, end: start + s.length, text: s });
   const kept: Finding[] = MISSING_TOKENS.flatMap((t) => occurrences(text, t).map((i) => make("missing", t, i)));
   // A past value that is part of a newly entered value ("AI 해커톤" in "겨울 AI 해커톤") is not a leftover.
@@ -33,12 +34,21 @@ function scan(text: string, unit: UnitRef, leftovers: string[], accepted: string
     .filter((c) => !fresh.some((a) => within(c, a)))
     .sort((a, b) => b.end - b.start - (a.end - a.start) || a.start - b.start);
   for (const c of candidates) if (!kept.some((k) => overlaps(k, c))) kept.push(c);
+  const autos = [...new Set(autoReplaces)]
+    .filter((s) => s !== "")
+    .flatMap((s) => occurrences(text, s).map((i) => make("auto", s, i)))
+    .sort((a, b) => b.end - b.start - (a.end - a.start) || a.start - b.start);
+  for (const c of autos) if (!kept.some((k) => overlaps(k, c))) kept.push(c);
   return kept.sort((a, b) => a.start - b.start);
 }
 
-export function review(draft: Draft, leftovers: string[], accepted: string[] = [], staleNumbers: string[] = []): Finding[] {
+export function review(draft: Draft, leftovers: string[], accepted: string[] = [], staleNumbers: string[] = [], autoEdits: AppliedEdit[] = []): Finding[] {
   const numbers = new Set(staleNumbers);
-  return listUnits(draft).flatMap((unit) => scan(getUnitText(draft, unit), unit, leftovers, accepted, numbers));
+  return listUnits(draft).flatMap((unit) => {
+    const key = unitKey(unit);
+    const autoReplaces = autoEdits.filter((e) => e.units.includes(key)).map((e) => e.replace);
+    return scan(getUnitText(draft, unit), unit, leftovers, accepted, numbers, autoReplaces);
+  });
 }
 
 /** Tables to mark "check the amounts and quantities" once any past number went stale (spec 9.2). */
