@@ -71,7 +71,9 @@ export function useGenerator(client: GeneratorClient | null, gpu: GPU | undefine
       setCapability(next);
       await saveGeneratorSettings({ capability: next }).catch(() => undefined);
       if (cancelled) return;
-      if (usable(next) && saved.autoReplace === true) client.load();
+      // 화면에 보이는 autoReplace와 같은 규칙: 고르지 않았으면 준비된 PC에서 GENERATOR.defaultOn을 따른다.
+      const wants = saved.autoReplace ?? (next.status === "ready" && GENERATOR.defaultOn);
+      if (usable(next) && wants) client.load();
     })();
     return () => { cancelled = true; };
   }, [client, checkRun]);

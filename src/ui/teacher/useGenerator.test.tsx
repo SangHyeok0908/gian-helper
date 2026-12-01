@@ -8,6 +8,12 @@ import type { GeneratorClient, GeneratorState } from "../../ml/generatorClient";
 import { loadGeneratorSettings, saveGeneratorSettings } from "../../storage/generatorSettings";
 import { useGenerator } from "./useGenerator";
 
+const flags = vi.hoisted(() => ({ defaultOn: false }));
+vi.mock("../../config", async (importOriginal) => {
+  const real = await importOriginal<typeof import("../../config")>();
+  return { ...real, GENERATOR: { ...real.GENERATOR, get defaultOn() { return flags.defaultOn; } } };
+});
+
 const MODEL = "test-model";
 const idle: GeneratorState = { status: "idle", progress: 0, text: "" };
 const goodGpu = () => gpuWith(["shader-f16"], { maxStorageBufferBindingSize: 2 ** 30, maxBufferSize: 2 ** 30 });
@@ -35,7 +41,7 @@ const cap = (status: "ready" | "slow" | "not-downloaded", decodeTokensPerSec?: n
   ({ status, modelId, checkedAt: "2026-12-01T00:00:00Z", decodeTokensPerSec });
 
 beforeEach(async () => { await deleteDB("gian-helper"); });
-afterEach(cleanup);
+afterEach(() => { cleanup(); flags.defaultOn = false; });
 
 describe("useGenerator", () => {
   it("WebGPU가 없으면 unavailable로 저장하고 엔진을 건드리지 않는다", async () => {
@@ -109,6 +115,30 @@ describe("useGenerator", () => {
     expect(result.current.autoReplace).toBe(true);
     act(() => client.setState(ready));
     expect(client.measureSpeed).not.toHaveBeenCalled();
+  });
+
+  it("기본값이 켜짐이면, 고른 적이 없어도 준비된 PC에서는 열자마자 엔진을 불러온다", async () => {
+    flags.defaultOn = true;
+    await saveGeneratorSettings({ capability: cap("ready", 6) });
+    const client = fakeClient({ cached: true });
+    const { result } = renderHook(() => useGenerator(asClient(client), goodGpu()));
+    await waitFor(() => expect(client.load).toHaveBeenCalledTimes(1));
+    expect(result.current.autoReplace).toBe(true);
+  });
+
+  it("기본값이 켜짐이어도 느린 PC나 끈 선생님의 PC에서는 엔진을 불러오지 않는다", async () => {
+    flags.defaultOn = true;
+    for (const saved of [{ capability: cap("slow", 2) }, { autoReplace: false, capability: cap("ready", 6) }]) {
+      await deleteDB("gian-helper");
+      await saveGeneratorSettings(saved);
+      const client = fakeClient({ cached: true });
+      const { result, unmount } = renderHook(() => useGenerator(asClient(client), goodGpu()));
+      await waitFor(() => expect(result.current.capability?.status).toBe(saved.capability.status));
+      await new Promise((r) => setTimeout(r, 20));
+      expect(client.load).not.toHaveBeenCalled();
+      expect(result.current.autoReplace).toBe(false);
+      unmount();
+    }
   });
 
   it("다른 모델로 잰 저장 속도는 쓰지 않는다", async () => {
