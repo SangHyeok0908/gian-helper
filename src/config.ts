@@ -16,8 +16,16 @@ export const ADMIN = {
 // Hugging Face 저장소의 파일 크기 합계 + model_lib(wasm)의 content-length를 MB(1,000,000바이트) 단위로 올림.
 export const GENERATOR = {
   modelId: "gemma3-1b-it-q4f16_1-MLC",
-  candidates: ["gemma3-1b-it-q4f16_1-MLC", "Qwen3-1.7B-q4f16_1-MLC", "Qwen3.5-2B-q4f16_1-MLC"],
-  downloadMB: { "gemma3-1b-it-q4f16_1-MLC": 609, "Qwen3-1.7B-q4f16_1-MLC": 991, "Qwen3.5-2B-q4f16_1-MLC": 1090 } as Record<string, number>,
+  candidates: [
+    "gemma3-1b-it-q4f16_1-MLC", "Qwen3-1.7B-q4f16_1-MLC", "Qwen3.5-2B-q4f16_1-MLC",
+    "gemma-4-E2B-it-q4f16_1-MLC", "Qwen3.5-4B-q4f16_1-MLC", "Qwen3-4B-q4f16_1-MLC",
+    "Ministral-3-3B-Instruct-2512-BF16-q4f16_1-MLC", "MiniCPM5-2B-q4f16_1-MLC", "LFM2.5-1.2B-Instruct-q4f16_1-MLC",
+  ],
+  downloadMB: {
+    "gemma3-1b-it-q4f16_1-MLC": 609, "Qwen3-1.7B-q4f16_1-MLC": 991, "Qwen3.5-2B-q4f16_1-MLC": 1090,
+    "gemma-4-E2B-it-q4f16_1-MLC": 2831, "Qwen3.5-4B-q4f16_1-MLC": 2390, "Qwen3-4B-q4f16_1-MLC": 2279,
+    "Ministral-3-3B-Instruct-2512-BF16-q4f16_1-MLC": 1946, "MiniCPM5-2B-q4f16_1-MLC": 1426, "LFM2.5-1.2B-Instruct-q4f16_1-MLC": 663,
+  } as Record<string, number>,
   defaultOn: false,
   weightsHost: "https://huggingface.co/",
   libHost: "https://raw.githubusercontent.com/",
