@@ -12,3 +12,15 @@ export const ADMIN = {
   pageSize: 100, // 목록 화면 한 쪽의 행 수
   embedBatch: 8,
 } as const;
+// 초안 보조(브라우저 안의 모델). downloadMB는 2026-12-01에 잰 값이다:
+// Hugging Face 저장소의 파일 크기 합계 + model_lib(wasm)의 content-length를 MB(1,000,000바이트) 단위로 올림.
+export const GENERATOR = {
+  modelId: "gemma3-1b-it-q4f16_1-MLC",
+  candidates: ["gemma3-1b-it-q4f16_1-MLC", "Qwen3-1.7B-q4f16_1-MLC", "Qwen3.5-2B-q4f16_1-MLC"],
+  downloadMB: { "gemma3-1b-it-q4f16_1-MLC": 609, "Qwen3-1.7B-q4f16_1-MLC": 991, "Qwen3.5-2B-q4f16_1-MLC": 1090 } as Record<string, number>,
+  defaultOn: false,
+  weightsHost: "https://huggingface.co/",
+  libHost: "https://raw.githubusercontent.com/",
+  maxEdits: 8, maxReplaceChars: 40, maxTokens: 512,
+  timeLimitMs: 30_000, minDecodeTokensPerSec: 4,
+} as const;
