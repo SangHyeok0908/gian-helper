@@ -11,7 +11,8 @@ export const EDITS_JSON_SCHEMA = JSON.stringify({
 });
 
 export interface ProposedEdit { find: string; replace: string }
-export type DiscardReason = "not-found" | "protected" | "newline" | "too-long" | "format-marker" | "no-change" | "duplicate" | "empty-replace" | "replace-exists" | "over-limit";
+export type DiscardReason = "not-found" | "protected" | "newline" | "too-long" | "format-marker" | "no-change" | "duplicate" | "empty-replace" | "replace-exists" | "over-limit"
+  | "number-change" | "too-short";
 export interface AppliedEdit { id: number; find: string; replace: string; units: string[] }
 export interface EditOutcome { draft: Draft; applied: AppliedEdit[]; discarded: { edit: ProposedEdit; reason: DiscardReason }[] }
 
@@ -36,8 +37,18 @@ export function parseEdits(raw: string): { edits: ProposedEdit[]; invalid: numbe
 }
 
 const ITEM = "(?:\\d+|[가나다라마바사아자차카타파하])";
-const FORMAT_MARKER = new RegExp(`(^|\\s)${ITEM}[.)](?=\\s|$)|\\(${ITEM}\\)|끝\\.`);
+const MARKER_SOURCE = `(^|\\s)${ITEM}[.)](?=\\s|$)|\\(${ITEM}\\)|끝\\.`;
+const FORMAT_MARKER = new RegExp(MARKER_SOURCE);
 const KEPT_TOKENS = [MISSING, ...Object.values(MASK_TOKENS)];
+
+/** 글자 단위 안의 서식 표지("마.", "(1)", "끝.") 자리. 앞의 공백은 표지에 넣지 않는다. */
+function markerSpans(text: string): [number, number][] {
+  return [...text.matchAll(new RegExp(MARKER_SOURCE, "g"))].map((m) => [m.index + (m[1]?.length ?? 0), m.index + m[0].length]);
+}
+/** 숫자 묶음("30", "200,000")을 나온 차례대로. 끝에 붙은 쉼표는 문장 부호로 본다. */
+const numbersIn = (s: string) => (s.match(/\d[\d,]*/g) ?? []).map((n) => n.replace(/,+$/, "")).join("|");
+const overlapsAny = (text: string, find: string, spans: number[][]) =>
+  occurrences(text, find).some((p) => spans.some(([s, e]) => p < e && s < p + find.length));
 
 export function applyEdits(
   draft: Draft,
@@ -62,17 +73,28 @@ export function applyEdits(
     if (/[\r\n]/.test(find) || /[\r\n]/.test(replace)) return discard("newline");
     if (replace.length > limits.maxReplaceChars) return discard("too-long");
     if (FORMAT_MARKER.test(find) || FORMAT_MARKER.test(replace)) return discard("format-marker");
+    // 모델이 미입력 표지나 가림 표지를 써 넣으면 선생님이 채울 자리가 새로 생긴다.
+    if (KEPT_TOKENS.some((t) => replace.includes(t))) return discard("protected");
     const hits = find === "" ? [] : listUnits(current).filter((u) => getUnitText(current, u).includes(find));
     if (hits.length === 0) return discard("not-found");
     if (hits.some((u) => getUnitText(current, u).includes(replace))) return discard("replace-exists");
-    const blocked = hits.some((u) => {
-      const text = getUnitText(current, u);
-      const spans = keep.flatMap((k) => occurrences(text, k).map((p) => [p, p + k.length]));
-      return occurrences(text, find).some((p) => spans.some(([s, e]) => p < e && s < p + find.length));
-    });
-    if (blocked) return discard("protected");
-    for (const u of hits) current = setUnitText(current, u, getUnitText(current, u).split(find).join(replace));
-    applied.push({ id: applied.length + 1, find, replace, units: hits.map(unitKey) });
+    // 한 replace가 다른 replace를 품으면, 하나를 되돌릴 때 다른 교체의 글자까지 바뀐다.
+    const hitKeys = hits.map(unitKey);
+    const tangled = applied.some((a) => a.units.some((k) => hitKeys.includes(k)) && (a.replace.includes(replace) || replace.includes(a.replace)));
+    if (tangled) return discard("replace-exists");
+    const texts = hits.map((u) => getUnitText(current, u));
+    if (texts.some((text) => overlapsAny(text, find, keep.flatMap((k) => occurrences(text, k).map((p) => [p, p + k.length]))))) return discard("protected");
+    if (texts.some((text) => overlapsAny(text, find, markerSpans(text)))) return discard("format-marker");
+    if (find.trim().length < 2 || !/[\p{L}\p{N}]/u.test(find)) return discard("too-short");
+    // 숫자가 바뀌면 지난 값 경고(주황)가 사라지므로, 숫자는 선생님이 직접 고친다.
+    if (numbersIn(find) !== numbersIn(replace)) return discard("number-change");
+    // 교체한 결과의 앞뒤 글자가 이어져 표지가 새로 생기는지("완료." → "끝.") 센다.
+    const nexts = texts.map((text) => text.split(find).join(replace));
+    const count = (text: string, needle: string) => occurrences(text, needle).length;
+    if (texts.some((text, j) => markerSpans(text).length !== markerSpans(nexts[j]).length)) return discard("format-marker");
+    if (texts.some((text, j) => KEPT_TOKENS.some((t) => count(text, t) !== count(nexts[j], t)))) return discard("protected");
+    hits.forEach((u, j) => { current = setUnitText(current, u, nexts[j]); });
+    applied.push({ id: applied.length + 1, find, replace, units: hitKeys });
   });
   return { draft: current, applied, discarded };
 }

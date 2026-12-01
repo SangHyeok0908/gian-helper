@@ -88,6 +88,93 @@ describe("applyEdits", () => {
     expect(getUnitText(out.draft, { in: "body", block: 0 })).toBe("해커톤 참가 학생은 [확인 필요]까지 접수합니다.");
   });
 
+  describe("서식 표지는 바꾸지 않는다 (C1)", () => {
+    const listed: Draft = { title: "제목", body: [{ type: "p", text: "  마. 담당 교사: 김교사" }, { type: "p", text: "붙임  운영 계획서 1부.  끝." }] };
+    it.each<ProposedEdit>([
+      { find: "마", replace: "바" },
+      { find: "1부.  끝", replace: "1부.  마침" },
+      { find: "끝", replace: "마침" },
+    ])("find가 번호나 '끝.'의 일부와 겹치면 format-marker로 버린다: %o", (edit) => {
+      const out = applyEdits(listed, [edit], []);
+      expect(out.discarded).toEqual([{ edit, reason: "format-marker" }]);
+      expect(out.draft).toEqual(listed);
+    });
+
+    it("교체한 결과가 새 서식 표지를 만들면 format-marker로 버린다", () => {
+      const done: Draft = { title: "제목", body: [{ type: "p", text: "신청을 완료." }] };
+      const out = applyEdits(done, [{ find: "완료", replace: "끝" }], []);
+      expect(out.discarded).toEqual([{ edit: { find: "완료", replace: "끝" }, reason: "format-marker" }]);
+      expect(out.draft).toEqual(done);
+    });
+  });
+
+  describe("미입력 표지와 가림 표지는 새로 만들지 않는다 (C2)", () => {
+    it.each<ProposedEdit>([
+      { find: "간식비", replace: "[확인 필요]" },
+      { find: "간식비", replace: "○○○ 간식비" },
+      { find: "간식비", replace: "[전화번호]" },
+    ])("replace에 표지가 있으면 protected로 버린다: %o", (edit) => {
+      const out = applyEdits(draft, [edit], []);
+      expect(out.discarded).toEqual([{ edit, reason: "protected" }]);
+      expect(out.draft).toEqual(draft);
+    });
+
+    it("교체한 결과가 표지를 새로 만들면 protected로 버린다", () => {
+      const p: Draft = { title: "제목", body: [{ type: "p", text: "[확인 기간 필요]" }] };
+      const out = applyEdits(p, [{ find: "확인 기간 필요", replace: "확인 필요" }], []);
+      expect(out.discarded).toEqual([{ edit: { find: "확인 기간 필요", replace: "확인 필요" }, reason: "protected" }]);
+      expect(out.draft).toEqual(p);
+    });
+
+    it("새 주제가 들어간 replace는 쓸 수 있다 (9.4의 예)", () => {
+      const out = applyEdits(draft, [{ find: "해커톤 참가 학생", replace: "특강 참가 학생" }], ["특강"]);
+      expect(out.applied).toHaveLength(1);
+      expect(getUnitText(out.draft, { in: "body", block: 0 })).toBe("특강 참가 학생은 [확인 필요]까지 신청합니다.");
+    });
+  });
+
+  it("앞 교체의 replace를 품거나 그 안에 드는 replace는 replace-exists로 버려 되돌리기가 서로를 망치지 않는다 (I1)", () => {
+    const p: Draft = { title: "제목", body: [{ type: "p", text: "해커톤 참가 학생" }] };
+    const second = { find: "학생", replace: "캠프팀" };
+    const out = applyEdits(p, [{ find: "해커톤", replace: "캠프" }, second], []);
+    expect(out.discarded).toEqual([{ edit: second, reason: "replace-exists" }]);
+    expect(getUnitText(revertEdit(out.draft, out.applied[0]), { in: "body", block: 0 })).toBe("해커톤 참가 학생");
+    const inner = { find: "학생", replace: "캠" };
+    const back = applyEdits(p, [{ find: "해커톤", replace: "캠프" }, { find: "캠프 참가", replace: "행사 참가" }, inner], []);
+    expect(back.discarded).toEqual([{ edit: inner, reason: "replace-exists" }]);
+  });
+
+  describe("숫자는 바꾸지 않는다 (I2)", () => {
+    const p: Draft = { title: "2025학년도 운영 계획", body: [{ type: "p", text: "대상: 희망 학생 30명, 제3회 해커톤" }] };
+    it.each<ProposedEdit>([
+      { find: "30명", replace: "24명" },
+      { find: "2025학년도", replace: "2026학년도" },
+      { find: "희망 학생 30명", replace: "참가 학생" },
+      { find: "희망 학생", replace: "희망 학생 2명" },
+    ])("find와 replace의 숫자가 다르면 number-change로 버린다: %o", (edit) => {
+      const out = applyEdits(p, [edit], []);
+      expect(out.discarded).toEqual([{ edit, reason: "number-change" }]);
+      expect(out.draft).toEqual(p);
+    });
+
+    it("숫자가 그대로면 적용한다", () => {
+      const out = applyEdits(p, [{ find: "제3회 해커톤", replace: "제3회 코딩 캠프" }], []);
+      expect(out.applied).toHaveLength(1);
+      expect(getUnitText(out.draft, { in: "body", block: 0 })).toBe("대상: 희망 학생 30명, 제3회 코딩 캠프");
+    });
+  });
+
+  it.each<ProposedEdit>([
+    { find: " ", replace: "  " },
+    { find: "학", replace: "학교" },
+    { find: "!!", replace: "." },
+  ])("공백뿐이거나 한 글자이거나 글자와 숫자가 없는 find는 too-short로 버린다 (I3): %o", (edit) => {
+    const p: Draft = { title: "제목", body: [{ type: "p", text: "해커톤 참가 학생 신청!!" }] };
+    const out = applyEdits(p, [edit], []);
+    expect(out.discarded).toEqual([{ edit, reason: "too-short" }]);
+    expect(out.draft).toEqual(p);
+  });
+
   it("상한을 넘는 교체는 버리고, 앞 교체가 없앤 find는 not-found", () => {
     const many = Array.from({ length: 9 }, (_, i) => ({ find: `없음${i}`, replace: "x" }));
     expect(applyEdits(draft, many, []).discarded.filter((d) => d.reason === "over-limit")).toHaveLength(1);

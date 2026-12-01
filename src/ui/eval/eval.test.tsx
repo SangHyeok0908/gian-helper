@@ -51,7 +51,9 @@ function fakes(answer: (i: number, c: EvalCase) => string | Error | "hang") {
   return { makeClient, made };
 }
 
-const good = (_i: number, c: EvalCase) => JSON.stringify({ edits: c.oldTerms.map((t, k) => ({ find: t, replace: `새표현${k}` })) });
+// A good answer keeps each term's numbers ("학부모 73명"): edits that change numbers are discarded (number-change).
+const keptNumbers = (t: string) => (t.match(/\d[\d,]*/g) ?? []).map((n) => ` ${n}`).join("");
+const good = (_i: number, c: EvalCase) => JSON.stringify({ edits: c.oldTerms.map((t, k) => ({ find: t, replace: `새표현${"가나다라마바"[k]}${keptNumbers(t)}` })) });
 
 async function setup(answer: Parameters<typeof fakes>[0] = good, gpu: GPU | null = gpuWith(["shader-f16"], big), download = vi.fn()) {
   const f = fakes(answer);
