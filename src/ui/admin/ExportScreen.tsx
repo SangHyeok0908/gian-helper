@@ -15,7 +15,7 @@ import { STORAGE_ERROR } from "../teacher/useDataFile";
 import { CLEAR_CONFIRM, CLEARED, VERSION_PATTERN } from "./AdminSettingsScreen";
 import type { Download } from "./download";
 import { MASK_LABELS } from "./markLabels";
-import { StorageError, useAdmin } from "./useAdminStore";
+import { detectionNames, StorageError, useAdmin } from "./useAdminStore";
 import styles from "./ExportScreen.module.css";
 
 const MSG = {
@@ -40,7 +40,7 @@ export interface ExportChecks {
 }
 
 /** The checks shown top to bottom; export is allowed only when none of them blocks. */
-export function exportChecks({ docs, docTypes, settings }: AdminSnapshot): ExportChecks {
+export function exportChecks({ rows, docs, docTypes, settings }: AdminSnapshot): ExportChecks {
   const infoOk = settings.school.trim() !== "" && VERSION_PATTERN.test(settings.dataVersion);
   const typesOk = docTypes.length > 0;
   const typeIds = new Set(docTypes.map((t) => t.id));
@@ -53,8 +53,9 @@ export function exportChecks({ docs, docTypes, settings }: AdminSnapshot): Expor
     else failures.push({ work, messages: r.messages });
   }
   // exportDocument does not look for personal information left after masking; every exported doc is checked here.
+  const names = detectionNames({ rows, settings });
   const pii = exportable.flatMap(({ work, doc }) =>
-    recheckPii(work, { title: doc.title, body: doc.body, fields: doc.fields, masks: doc.masks }, settings.names)
+    recheckPii(work, { title: doc.title, body: doc.body, fields: doc.fields, masks: doc.masks }, names)
       .map((candidate) => ({ work, title: doc.title, candidate })));
   const blocked = !infoOk || !typesOk || reviewed.length === 0 || failures.length > 0 || pii.length > 0;
   return { infoOk, typesOk, reviewed: reviewed.length, pending: docs.length - reviewed.length, failures, exportable, pii, blocked };

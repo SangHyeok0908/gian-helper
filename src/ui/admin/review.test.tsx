@@ -10,7 +10,9 @@ import { strToU8, zipSync } from "fflate";
 import { App } from "../../App";
 import type { EmbedderClient, EmbedderState } from "../../ml/embedderClient";
 import { loadAdmin } from "../../storage/adminDb";
+import { REGISTER_COLUMNS } from "../../core/admin/types";
 import { sourcePath } from "../../../fixtures/admin/sources";
+import { buildOdt } from "../../../fixtures/lib/odt";
 import sampleFile from "../../../fixtures/dist/gian-sample-2026-11.json";
 
 function fakeEmbedder(): EmbedderClient {
@@ -274,4 +276,24 @@ test("없는 기안", async () => {
   window.location.hash = "#/admin/doc/d-9999";
   expect(await screen.findByText("기안을 찾을 수 없습니다.")).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "목록으로" })).toHaveAttribute("href", "#/admin");
+});
+
+test("목록의 기안자·결재권자 이름도 개인정보 후보(이름)로 보이지만 이름 목록에는 넣지 않음", async () => {
+  const number = "가상고등학교-90001";
+  const title = "2026학년도 협조 요청";
+  const values: Record<string, string> = { 문서번호: number, 결재유형: "생산", 제목: title, "기안(접수)자": "정가상", 결재권자: " 최가상 ", 등록일자: "2026-03-02" };
+  const csv = `${REGISTER_COLUMNS.join(",")}\n${REGISTER_COLUMNS.map((c) => values[c] ?? "").join(",")}\n`;
+  const odt = buildOdt({ title, docNumber: number, body: [{ type: "p", text: "협조는 최가상 선생님과 정가상 선생님께 요청합니다." }] });
+  const user = await renderAdmin();
+  await user.upload(screen.getByLabelText("문서등록대장 CSV 불러오기 입력"), new File([csv], "register.csv", { type: "text/csv" }));
+  await screen.findByText("기안 1건을 목록에 추가했습니다.");
+  await user.click(screen.getByRole("button", { name: title }));
+  await screen.findByRole("heading", { name: title, level: 2 });
+  await user.upload(screen.getByLabelText(BODY_INPUT), new File([odt as BlobPart], `(${number} (본문)) 협조.odt`));
+
+  expect(await screen.findByText("개인정보 후보 2건")).toBeInTheDocument();
+  const found = section("후보");
+  expect(found.getByText("이름: 최가상")).toBeInTheDocument();
+  expect(found.getByText("이름: 정가상")).toBeInTheDocument();
+  expect((await loadAdmin()).settings.names).toEqual([]);
 });

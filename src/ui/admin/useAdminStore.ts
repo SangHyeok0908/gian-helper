@@ -63,6 +63,21 @@ const MSG = {
   replaceTypes: "기본 서식을 불러온 파일의 것으로 바꿉니다. 계속할까요?",
 };
 
+/**
+ * The names personal-information detection looks for: the 이름 목록 plus every 기안(접수)자 and 결재권자 in the register
+ * list. The register names are on this PC already, so they are used without being added to settings.names.
+ */
+export function detectionNames({ rows, settings }: Pick<AdminSnapshot, "rows" | "settings">): string[] {
+  const names = new Set(settings.names);
+  for (const row of rows) {
+    for (const value of [row.cols["기안(접수)자"], row.cols["결재권자"]]) {
+      const name = (value ?? "").trim();
+      if (name.length >= 2) names.add(name);
+    }
+  }
+  return [...names];
+}
+
 const emptySnapshot = (): AdminSnapshot => ({ rows: [], docs: [], docTypes: [], settings: defaultAdminSettings() });
 const sameHeader = (a: string[], b: string[]) => a.length === b.length && a.every((h, i) => h.trim() === b[i].trim());
 const upsert = (docs: WorkDoc[], doc: WorkDoc) => (docs.some((d) => d.id === doc.id) ? docs.map((d) => (d.id === doc.id ? doc : d)) : [...docs, doc]);
