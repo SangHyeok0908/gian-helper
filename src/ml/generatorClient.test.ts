@@ -9,13 +9,13 @@ const never = () => new Promise<never>(() => {});
 let engine: { chat: { completions: { create: ReturnType<typeof vi.fn> } }; interruptGenerate: ReturnType<typeof vi.fn>; unload: ReturnType<typeof vi.fn> };
 let create: ReturnType<typeof vi.fn>;
 let hasModelInCache: ReturnType<typeof vi.fn>;
-let fakeWorker: { terminate: ReturnType<typeof vi.fn> };
+let fakeWorker: { terminate: ReturnType<typeof vi.fn>; onerror: (() => void) | null };
 let loadWebLLM: () => Promise<WebLLMModule>;
 const prebuiltAppConfig = { model_list: [{ model_id: ID, model: "https://huggingface.co/mlc-ai/x", model_lib: "https://raw.githubusercontent.com/y.wasm" }] };
 
 beforeEach(() => {
   engine = { chat: { completions: { create: vi.fn() } }, interruptGenerate: vi.fn(), unload: vi.fn().mockResolvedValue(undefined) };
-  fakeWorker = { terminate: vi.fn() };
+  fakeWorker = { terminate: vi.fn(), onerror: null };
   create = vi.fn(async (_w, _id, opts) => {
     opts.initProgressCallback({ progress: 0.5, text: "절반", timeElapsed: 1 });
     return engine;
@@ -25,7 +25,7 @@ beforeEach(() => {
 });
 afterEach(() => { vi.useRealTimers(); });
 
-const make = (timeLimitMs?: number) => createGeneratorClient(ID, { loadWebLLM, makeWorker: () => fakeWorker as unknown as Worker, timeLimitMs });
+const make = (timeLimitMs?: number, unloadWaitMs?: number) => createGeneratorClient(ID, { loadWebLLM, makeWorker: () => fakeWorker as unknown as Worker, timeLimitMs, unloadWaitMs });
 const respond = (r: unknown) => engine.chat.completions.create.mockResolvedValue(r);
 const hang = () => engine.chat.completions.create.mockImplementation(never);
 const ready = async (c: ReturnType<typeof make>) => { c.load(); await vi.waitFor(() => expect(c.getState().status).toBe("ready")); };
@@ -117,6 +117,36 @@ describe("generatorClient", () => {
     const c = make(); await ready(c);
     await c.unload();
     expect(engine.unload).toHaveBeenCalled();
+    expect(fakeWorker.terminate).toHaveBeenCalled();
+    expect(c.getState().status).toBe("idle");
+  });
+
+  it("엔진을 만드는 중 Worker 오류가 나면 failed이고 Worker를 끝내며, 다시 load할 수 있다", async () => {
+    create.mockImplementationOnce(() => new Promise(() => {}));
+    const c = make();
+    c.load();
+    await vi.waitFor(() => expect(fakeWorker.onerror).not.toBeNull());
+    fakeWorker.onerror!();
+    await vi.waitFor(() => expect(c.getState().status).toBe("failed"));
+    expect(fakeWorker.terminate).toHaveBeenCalledTimes(1);
+    c.load();
+    await vi.waitFor(() => expect(c.getState().status).toBe("ready"));
+  });
+
+  it("준비된 뒤 Worker 오류가 나면 대기 중인 요청을 거절하고 failed", async () => {
+    const c = make(); await ready(c);
+    hang();
+    const p = c.proposeEdits({ system: "s", user: "u" });
+    fakeWorker.onerror!();
+    await expect(p).rejects.toThrow("worker-error");
+    expect(c.getState().status).toBe("failed");
+    expect(fakeWorker.terminate).toHaveBeenCalled();
+  });
+
+  it("engine.unload가 끝나지 않아도 unload는 Worker를 끝내고 idle로 돌아간다", async () => {
+    const c = make(undefined, 5); await ready(c);
+    engine.unload.mockImplementation(() => new Promise(() => {}));
+    await c.unload();
     expect(fakeWorker.terminate).toHaveBeenCalled();
     expect(c.getState().status).toBe("idle");
   });

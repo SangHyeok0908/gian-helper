@@ -26,10 +26,12 @@ export function createGeneratorClient(modelId: string, deps: {
   loadWebLLM?: () => Promise<WebLLMModule>;
   makeWorker?: () => Worker;
   timeLimitMs?: number;
+  unloadWaitMs?: number;                      // 엔진을 내리는 응답을 기다리는 최대 시간
 } = {}): GeneratorClient {
   const loadWebLLM = deps.loadWebLLM ?? (() => import("@mlc-ai/web-llm") as Promise<WebLLMModule>);
   const makeWorker = deps.makeWorker ?? (() => workerFromAsset(workerAssetUrl));
   const timeLimitMs = deps.timeLimitMs ?? GENERATOR.timeLimitMs;
+  const unloadWaitMs = deps.unloadWaitMs ?? 2000;
 
   let state: GeneratorState = { status: "idle", progress: 0, text: "" };
   let engine: MLCEngineInterface | null = null;
@@ -93,10 +95,23 @@ export function createGeneratorClient(modelId: string, deps: {
           if (mine !== generation) return;
           w = makeWorker();
           worker = w;
-          const created = await m.CreateWebWorkerMLCEngine(w, modelId, {
+          // WebLLM의 엔진은 Worker의 onerror를 듣지 않아 Worker가 죽으면 영원히 기다린다.
+          let workerFailed!: (e: Error) => void;
+          const dead = new Promise<never>((_, reject) => { workerFailed = reject; });
+          w.onerror = () => {
+            const err = new Error("worker-error");
+            workerFailed(err);
+            if (mine !== generation || state.status !== "ready") return;
+            [...aborters].forEach((a) => a(err));
+            w?.terminate();
+            worker = null;
+            engine = null;
+            setState({ status: "failed", progress: 0, text: "" });
+          };
+          const created = await Promise.race([m.CreateWebWorkerMLCEngine(w, modelId, {
             appConfig: appConfigOf(m),
             initProgressCallback: (r) => { if (mine === generation) setState({ status: "loading", progress: r.progress, text: r.text }); },
-          });
+          }), dead]);
           if (mine !== generation) { created.unload().catch(() => {}); return; }
           engine = created;
           setState({ status: "ready", progress: 1, text: state.text });
@@ -133,8 +148,13 @@ export function createGeneratorClient(modelId: string, deps: {
       worker = null;
       const err = new Error("interrupted");
       [...aborters].forEach((a) => a(err));
-      try { await eng?.unload(); } catch { /* 이미 내려간 엔진 */ }
-      w?.terminate();
+      try {
+        // Worker가 죽었으면 unload 응답이 오지 않으므로 기다리는 시간을 제한한다.
+        let t: ReturnType<typeof setTimeout> | undefined;
+        await Promise.race([eng?.unload(), new Promise((r) => { t = setTimeout(r, unloadWaitMs); })]).finally(() => clearTimeout(t));
+      } catch { /* 이미 내려간 엔진 */ } finally {
+        w?.terminate();
+      }
       setState({ status: "idle", progress: 0, text: "" });
     },
   };
