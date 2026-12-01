@@ -7,7 +7,7 @@ export interface Finding { kind: FindingKind; unit: UnitRef; start: number; end:
 
 const MISSING_TOKENS = [MISSING, ...Object.values(MASK_TOKENS)];
 
-function occurrences(text: string, needle: string): number[] {
+export function occurrences(text: string, needle: string): number[] {
   const found: number[] = [];
   for (let i = text.indexOf(needle); i >= 0; i = text.indexOf(needle, i + needle.length)) found.push(i);
   return found;
