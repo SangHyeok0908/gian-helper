@@ -25,3 +25,7 @@ test("id는 decodeURIComponent로 읽고, 모르는 관리자 경로는 목록",
   expect(parseRoute("#/admin/doc/a/b")).toEqual({ screen: "admin", page: "list" });
   expect(parseRoute("#/administrator")).toEqual({ screen: "write" });
 });
+
+test("#/eval은 품질 측정 화면", () => {
+  expect(parseRoute("#/eval")).toEqual({ screen: "eval" });
+});

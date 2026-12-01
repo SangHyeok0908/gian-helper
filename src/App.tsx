@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import type { EmbedderClient } from "./ml/embedderClient";
 import type { GeneratorClient } from "./ml/generatorClient";
 import { useGenerator } from "./ui/teacher/useGenerator";
@@ -11,9 +11,13 @@ import { STORAGE_ERROR, useDataFile } from "./ui/teacher/useDataFile";
 import { TopBar } from "./ui/teacher/TopBar";
 import { WriteScreen } from "./ui/teacher/WriteScreen";
 
+// The evaluation screen is a developer tool: its own chunk, linked from nowhere.
+const EvalApp = lazy(() => import("./ui/eval/EvalApp").then((m) => ({ default: m.EvalApp })));
+
 export function App({ embedder, generator }: { embedder: EmbedderClient; generator?: GeneratorClient }) {
   const route = useHashRoute();
   if (route.screen === "admin") return <AdminApp page={route} embedder={embedder} />;
+  if (route.screen === "eval") return <Suspense fallback={null}><EvalApp /></Suspense>;
   return <TeacherApp embedder={embedder} generator={generator ?? null} settings={route.screen === "settings"} />;
 }
 
