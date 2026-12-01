@@ -12,7 +12,7 @@ import { useWriteSession } from "./useWriteSession";
 import styles from "./WriteScreen.module.css";
 
 export function WriteScreen({ data, embedder, generator, now }: { data: AppData; embedder: EmbedderClient; generator?: GeneratorView; now?: () => Date }) {
-  const session = useWriteSession(data, embedder, now);
+  const session = useWriteSession(data, embedder, now, generator);
   const embedderState = useEmbedderState(embedder);
   const { selected } = session;
   const content = selected === null ? null : selected.kind === "doc" ? selected.doc : selected.type.template;
@@ -39,6 +39,7 @@ export function WriteScreen({ data, embedder, generator, now }: { data: AppData;
       )}
       {session.draft && (
         <DraftCard draft={session.draft} findings={session.findings} recheckTables={session.recheckTables} notice={session.notice} feedbackSent={session.feedbackSent}
+          auto={session.auto} onStopAuto={session.stopAuto} onRevertAuto={session.revertAuto}
           onChange={session.editDraft} onCopyBody={() => void session.copyBody()} onCopyPrompt={() => void session.copyPrompt()} onFeedback={session.sendFeedback} />
       )}
     </main>
