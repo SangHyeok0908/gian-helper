@@ -104,6 +104,7 @@ export function ListScreen() {
           rules={{ sensitiveWords: store.snapshot.settings.sensitiveWords, picksPerGroup: ADMIN.picksPerGroup }}
           onToggle={(docNumber, selected) => void run(() => store.setSelected([docNumber], selected))}
           onOpen={(docNumber) => void openDoc(() => store.openRow(docNumber))}
+          onDelete={deleteDoc}
         />
       )}
       {others.length > 0 && <OtherDocs docs={others} onDelete={deleteDoc} />}
@@ -132,9 +133,11 @@ function ManualDocForm({ onAdd, onInvalid }: { onAdd: (input: { title: string; p
 interface RegisterTableProps {
   rows: RegisterRow[]; docs: WorkDoc[]; rules: SelectionRules;
   onToggle: (docNumber: string, selected: boolean) => void; onOpen: (docNumber: string) => void;
+  /** Deletes a row's work doc only; the row stays in the list and goes back to 본문 없음. */
+  onDelete: (doc: WorkDoc) => void;
 }
 
-function RegisterTable({ rows, docs, rules, onToggle, onOpen }: RegisterTableProps) {
+function RegisterTable({ rows, docs, rules, onToggle, onOpen, onDelete }: RegisterTableProps) {
   const id = useId();
   const [filters, setFilters] = useState(NO_FILTER);
   const [onlySelected, setOnlySelected] = useState(false);
@@ -175,21 +178,26 @@ function RegisterTable({ rows, docs, rules, onToggle, onOpen }: RegisterTablePro
               {REGISTER_COLUMNS.map((c) => <th key={c} scope="col">{c}</th>)}
               <th scope="col">표지</th>
               <th scope="col">상태</th>
+              <th scope="col"><span className={styles.hidden}>삭제</span></th>
             </tr>
           </thead>
           <tbody>
-            {pageRows.map((row) => (
-              <tr key={row.docNumber}>
-                <td><input type="checkbox" aria-label={`${row.title} 선택`} checked={row.selected} onChange={(e) => onToggle(row.docNumber, e.target.checked)} /></td>
-                {REGISTER_COLUMNS.map((c) => (
-                  <td key={c} className={c === "제목" ? styles.titleCell : undefined}>
-                    {c === "제목" ? <button type="button" className={styles.titleButton} onClick={() => onOpen(row.docNumber)}>{row.title}</button> : row.cols[c]}
-                  </td>
-                ))}
-                <td><span className={styles.flags}>{rowFlags(row, rules).map((f) => <Tag key={f} className={styles.flag}>{FLAG_LABELS[f]}</Tag>)}</span></td>
-                <td className={styles.status}>{docStatus(docByNumber.get(row.docNumber))}</td>
-              </tr>
-            ))}
+            {pageRows.map((row) => {
+              const doc = docByNumber.get(row.docNumber);
+              return (
+                <tr key={row.docNumber}>
+                  <td><input type="checkbox" aria-label={`${row.title} 선택`} checked={row.selected} onChange={(e) => onToggle(row.docNumber, e.target.checked)} /></td>
+                  {REGISTER_COLUMNS.map((c) => (
+                    <td key={c} className={c === "제목" ? styles.titleCell : undefined}>
+                      {c === "제목" ? <button type="button" className={styles.titleButton} onClick={() => onOpen(row.docNumber)}>{row.title}</button> : row.cols[c]}
+                    </td>
+                  ))}
+                  <td><span className={styles.flags}>{rowFlags(row, rules).map((f) => <Tag key={f} className={styles.flag}>{FLAG_LABELS[f]}</Tag>)}</span></td>
+                  <td className={styles.status}>{docStatus(doc)}</td>
+                  <td>{doc && <Button variant="ghost" aria-label={`${row.title} 작업 문서 삭제`} onClick={() => onDelete(doc)}>삭제</Button>}</td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

@@ -9,6 +9,7 @@ import userEvent from "@testing-library/user-event";
 import { App } from "../../App";
 import { REGISTER_COLUMNS } from "../../core/admin/types";
 import type { EmbedderClient, EmbedderState } from "../../ml/embedderClient";
+import { loadAdmin } from "../../storage/adminDb";
 import { STORAGE_ERROR, UNREADABLE } from "../teacher/useDataFile";
 import { sourcePath } from "../../../fixtures/admin/sources";
 import { buildOdt } from "../../../fixtures/lib/odt";
@@ -72,7 +73,7 @@ test("CP949 문서등록대장을 불러오고, 다시 불러오면 이미 있�
   await importRegister(user);
   expect(screen.getByText("목록 47건 · 선택 36건 · 본문 입력 0건 · 검수 완료 0건")).toBeInTheDocument();
   expect(within(table()).getAllByRole("row")).toHaveLength(48);
-  expect(within(table()).getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["선택", ...REGISTER_COLUMNS, "표지", "상태"]);
+  expect(within(table()).getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["선택", ...REGISTER_COLUMNS, "표지", "상태", "삭제"]);
   expect(screen.getByText("1 / 1쪽")).toBeInTheDocument();
 
   await user.upload(screen.getByLabelText(CSV_INPUT), registerCsv());
@@ -225,6 +226,36 @@ test("기존 데이터 파일을 불러오면 불러온 기안이 되고, 기본
   await user.type(screen.getByLabelText("등록일자"), "2026-03-02");
   await user.click(screen.getByRole("button", { name: "추가" }));
   await vi.waitFor(() => expect(window.location.hash).toBe("#/admin/doc/d-0037"));
+});
+
+test("목록에 있는 기안의 작업 문서도 삭제할 수 있고, 목록의 행은 남아 본문 없음으로 돌아감", async () => {
+  const user = await renderAdmin();
+  await user.upload(screen.getByLabelText(DATA_INPUT), jsonFile(sampleFile));
+  await screen.findByRole("table", { name: "목록에 없는 기안" });
+  const target = sampleFile.documents.find((d) => d.docNumber === "학생자치부-1270")!;
+  const values: Record<string, string> = { 문서번호: target.docNumber!, 결재유형: "생산", 제목: target.title, 등록일자: target.producedOn };
+  const csv = `${REGISTER_COLUMNS.join(",")}\n${REGISTER_COLUMNS.map((c) => values[c] ?? "").join(",")}\n`;
+  await user.upload(screen.getByLabelText(CSV_INPUT), csvText("register.csv", csv));
+  await screen.findByText("기안 1건을 목록에 추가했습니다.");
+
+  const row = within(table()).getByRole("button", { name: target.title }).closest("tr")!;
+  expect(within(row).getByText("불러온 기안")).toBeInTheDocument();
+  const remove = within(row).getByRole("button", { name: `${target.title} 작업 문서 삭제` });
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  await user.click(remove);
+  expect(confirm).toHaveBeenCalledWith(`「${target.title}」 작업 문서를 삭제합니다. 되돌릴 수 없습니다. 계속할까요?`);
+  expect((await loadAdmin()).docs.some((d) => d.id === target.id)).toBe(true);
+
+  confirm.mockReturnValue(true);
+  await user.click(remove);
+  await vi.waitFor(() => expect(within(row).getByText("본문 없음")).toBeInTheDocument());
+  expect(within(row).queryByRole("button", { name: `${target.title} 작업 문서 삭제` })).not.toBeInTheDocument();
+  const after = await loadAdmin();
+  expect(after.docs.some((d) => d.id === target.id)).toBe(false);
+  expect(after.rows.map((r) => r.docNumber)).toEqual([target.docNumber]);
+
+  await user.click(within(screen.getByRole("navigation")).getByRole("link", { name: "내보내기" }));
+  expect(await screen.findByText(`내보낼 기안 ${sampleFile.documents.length - 1}건`)).toBeInTheDocument();
 });
 
 test("저장소를 열 수 없으면 안내를 표시", async () => {
