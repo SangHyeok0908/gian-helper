@@ -208,6 +208,7 @@ it("결과가 오기 전에 초안을 다시 만들거나 다른 기안을 고�
   await draftWithNewTopic();
   await makeDraft();
   expect(propose).toHaveBeenCalledTimes(2);
+  expect(interrupt).toHaveBeenCalledTimes(1);
   // 앞의 실행은 바뀐 순간 0/0으로 한 번 기록된다
   expect(drafts()).toEqual([expect.objectContaining({ autoApplied: 0, autoDiscarded: 0 })]);
   await act(async () => first.resolve(edits(["AI 융합교실", "컴퓨터실"])));
@@ -217,11 +218,62 @@ it("결과가 오기 전에 초안을 다시 만들거나 다른 기안을 고�
   await user.click(screen.getAllByTestId("result-item").find((el) => el.textContent?.includes("코딩 캠프"))!);
   expect(screen.queryByText("치환 초안")).not.toBeInTheDocument();
   expect(drafts()).toHaveLength(2);
+  expect(interrupt).toHaveBeenCalledTimes(2);
   await act(async () => second.resolve(edits(["AI 융합교실", "컴퓨터실"])));
   expect(screen.queryByTestId("highlight-auto")).not.toBeInTheDocument();
   expect(screen.queryByText("이 PC에서 자동 생성")).not.toBeInTheDocument();
   expect(drafts()).toHaveLength(2);
   expect(drafts().every((e) => e.type === "draft" && e.autoApplied === 0 && e.autoDiscarded === 0)).toBe(true);
+});
+
+it("초안을 다시 만들면 앞의 실행을 interrupt하고, 새 실행은 자기 결과를 적용한다", async () => {
+  const first = deferred<string>();
+  const second = deferred<string>();
+  propose.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
+  // 실제 클라이언트처럼 interrupt는 그 순간 진행 중인 요청만 interrupted로 끝낸다
+  interrupt.mockImplementationOnce(() => first.reject(new Error("interrupted")));
+  await draftWithNewTopic();
+  await makeDraft();
+  expect(interrupt).toHaveBeenCalledTimes(1);
+  expect(propose).toHaveBeenCalledTimes(2);
+  expect(within(draftCard()).getByRole("status")).toHaveTextContent("과거 주제가 남은 표현을 찾는 중입니다");
+  expect(drafts()).toEqual([expect.objectContaining({ autoApplied: 0, autoDiscarded: 0 })]);
+
+  await act(async () => second.resolve(edits(["AI 융합교실", "컴퓨터실"])));
+  expect(within(draftCard()).getByText("이 PC에서 자동 생성")).toBeInTheDocument();
+  expect(autoTexts()).toEqual(["컴퓨터실"]);
+  expect(interrupt).toHaveBeenCalledTimes(1);
+  expect(drafts()).toEqual([
+    expect.objectContaining({ autoApplied: 0, autoDiscarded: 0 }),
+    expect.objectContaining({ autoApplied: 1, autoDiscarded: 0 }),
+  ]);
+});
+
+it("다른 기안을 고르면 진행 중인 실행을 한 번 interrupt한다", async () => {
+  propose.mockReturnValue(deferred<string>().promise);
+  await draftWithNewTopic();
+  await user.click(screen.getAllByTestId("result-item").find((el) => el.textContent?.includes("코딩 캠프"))!);
+  expect(interrupt).toHaveBeenCalledTimes(1);
+  expect(drafts()).toEqual([expect.objectContaining({ autoApplied: 0, autoDiscarded: 0 })]);
+});
+
+it("실행 중에 화면이 사라지면 interrupt하고 한 번만 0/0으로 기록하며, 늦은 결과로 경고가 나지 않는다", async () => {
+  const d = deferred<string>();
+  propose.mockReturnValue(d.promise);
+  const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+  try {
+    await draftWithNewTopic();
+    expect(drafts()).toHaveLength(0);
+    cleanup(); // unmount
+    expect(interrupt).toHaveBeenCalledTimes(1);
+    expect(drafts()).toEqual([expect.objectContaining({ docId: "d-0001", autoApplied: 0, autoDiscarded: 0 })]);
+    await act(async () => d.resolve(edits(["AI 융합교실", "컴퓨터실"])));
+    expect(drafts()).toHaveLength(1);
+    expect(interrupt).toHaveBeenCalledTimes(1);
+    expect(consoleError).not.toHaveBeenCalled();
+  } finally {
+    consoleError.mockRestore();
+  }
 });
 
 it("결과가 오기 전에 초안을 고쳤으면 고친 초안으로 검증한다", async () => {

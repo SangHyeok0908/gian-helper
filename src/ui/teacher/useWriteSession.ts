@@ -88,16 +88,17 @@ export function useWriteSession(data: AppData, embedder: EmbedderClient, now: ()
     return pending;
   }, []);
 
-  /** A new draft or selection supersedes the running auto-replace: its late result is dropped. */
+  /**
+   * A new draft or selection supersedes the running auto-replace: its late result is dropped, and its generation is
+   * interrupted so it does not eat the next run's time limit (the Worker serves one generation at a time).
+   */
   const supersedeRun = useCallback(() => {
-    latestAuto.current++;
-    settleRun(0, 0);
-  }, [settleRun]);
-
-  useEffect(() => () => {
     latestAuto.current++;
     settleRun(0, 0)?.client.interrupt();
   }, [settleRun]);
+
+  useEffect(() => supersedeRun, [supersedeRun]);
+
 
   const choose = useCallback((next: Selected) => {
     supersedeRun();
