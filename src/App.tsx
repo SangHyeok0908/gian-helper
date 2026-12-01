@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import type { EmbedderClient } from "./ml/embedderClient";
+import { AdminApp } from "./ui/admin/AdminApp";
 import { useHashRoute } from "./ui/useHashRoute";
 import { ErrorAlert } from "./ui/teacher/ErrorAlert";
 import { SettingsScreen } from "./ui/teacher/SettingsScreen";
@@ -10,6 +11,12 @@ import { WriteScreen } from "./ui/teacher/WriteScreen";
 
 export function App({ embedder }: { embedder: EmbedderClient }) {
   const route = useHashRoute();
+  if (route.screen === "admin") return <AdminApp page={route} embedder={embedder} />;
+  return <TeacherApp embedder={embedder} settings={route.screen === "settings"} />;
+}
+
+// The teacher database is opened only here, so the admin screen never touches it.
+function TeacherApp({ embedder, settings }: { embedder: EmbedderClient; settings: boolean }) {
   const { state, data, errors, importFile } = useDataFile();
   const vectorsUsable = data?.vectorsUsable ?? false;
 
@@ -26,10 +33,10 @@ export function App({ embedder }: { embedder: EmbedderClient }) {
       {errors.length > 0 && <div style={{ padding: "16px 32px 0" }}><ErrorAlert errors={errors} /></div>}
       {/* The write screen stays mounted (hidden from everyone, assistive technology included) so a visit to
           Settings keeps the session; a newly loaded data file starts a fresh session. */}
-      <div hidden={route === "settings"}>
+      <div hidden={settings}>
         <WriteScreen key={data.loaded.meta.loadedAt} data={data} embedder={embedder} />
       </div>
-      {route === "settings" && <SettingsScreen data={data} embedder={embedder} onReplace={importFile} />}
+      {settings && <SettingsScreen data={data} embedder={embedder} onReplace={importFile} />}
     </>
   );
 }

@@ -28,6 +28,7 @@ const failedEmbedder: EmbedderClient = {
   subscribe: () => () => undefined,
   load: () => undefined,
   embedQuery: () => Promise.reject(new Error("embedder-not-ready")),
+  embedPassages: () => Promise.reject(new Error("embedder-not-ready")),
 };
 
 class FakeClipboardItem {

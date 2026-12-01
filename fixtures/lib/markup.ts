@@ -65,3 +65,30 @@ export function buildDocument(a: AuthoredDoc): GianDocument {
   const { id, schoolYear, typeId, department, producedOn, docNumber } = a;
   return { id, schoolYear, typeId, department, producedOn, docNumber, ...buildContent(a), vector: "" };
 }
+
+export const FICTIONAL_PII: Record<MaskCategory, string> = {
+  name: "김가상", phone: "010-1234-5678", account: "123-456-789012",
+  email: "kim.gasang@example.com", rrn: "000101-3000000", address: "가상특별시 가상구 가상로 12",
+};
+
+/** {{key|값}}은 값으로, [[category]]는 FICTIONAL_PII[category]로 바꾼 원문. 위치 정보는 만들지 않는다. */
+export function rawContent(a: { title: string; body: AuthoredBlock[] | null }): { title: string; body: Block[] | null } {
+  const plain = (s: string) => s.replace(TOKEN, (_m, _key, value: string | undefined, category: string | undefined) => {
+    if (value !== undefined) return value;
+    if (!(category! in FICTIONAL_PII)) throw new Error(`unknown mask category: ${category}`);
+    return FICTIONAL_PII[category as MaskCategory];
+  });
+  return {
+    title: plain(a.title),
+    body: a.body === null ? null : a.body.map((b): Block => {
+      if (typeof b === "string") return { type: "p", text: plain(b) };
+      return {
+        type: "table",
+        rows: b.table.map((row) => row.map((c): Cell => {
+          const cell = typeof c === "string" ? { text: c } : c;
+          return { ...cell, text: plain(cell.text) };
+        })),
+      };
+    }),
+  };
+}

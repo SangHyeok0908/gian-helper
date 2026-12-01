@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createEmbedderClient } from "./embedderClient";
+import { passageText } from "../core/search/docText";
 import type { EmbedRequest, EmbedResponse } from "./embedderCore";
 
 class FakeWorker {
@@ -33,6 +34,34 @@ describe("embedderClient", () => {
     expect(lastEmbed(fake)).toMatchObject({ type: "embed", texts: ["query: 해커톤"] });
     fake.emit({ type: "result", id: lastEmbed(fake).id, vectors: [new Float32Array([1, 0])] });
     expect(Array.from(await p)).toEqual([1, 0]);
+  });
+
+  it("embeds passages in batches of ADMIN.embedBatch and reports progress", async () => {
+    const fake = new FakeWorker();
+    const c = createEmbedderClient(() => asWorker(fake));
+    await expect(c.embedPassages([])).rejects.toThrow("embedder-not-ready");
+    c.load();
+    fake.emit({ type: "ready" });
+    const docs = Array.from({ length: 10 }, (_, i) => ({ title: `t${i}`, body: null }));
+    const progress: number[] = [];
+    const p = c.embedPassages(docs, (done) => progress.push(done));
+    expect(lastEmbed(fake)).toMatchObject({ type: "embed", texts: docs.slice(0, 8).map(passageText) });
+    fake.emit({ type: "result", id: lastEmbed(fake).id, vectors: docs.slice(0, 8).map(() => new Float32Array([1])) });
+    await vi.waitFor(() => expect(lastEmbed(fake).texts).toHaveLength(2));
+    fake.emit({ type: "result", id: lastEmbed(fake).id, vectors: [new Float32Array([1]), new Float32Array([1])] });
+    expect(await p).toHaveLength(10);
+    expect(progress).toEqual([8, 10]);
+  });
+
+  it("rejects the whole embedPassages call when a batch errors", async () => {
+    const fake = new FakeWorker();
+    const c = createEmbedderClient(() => asWorker(fake));
+    c.load();
+    fake.emit({ type: "ready" });
+    const p = c.embedPassages([{ title: "a", body: null }]);
+    const assertion = expect(p).rejects.toThrow("bad");
+    fake.emit({ type: "error", id: lastEmbed(fake).id, message: "bad" });
+    await assertion;
   });
 
   it("does not create a second worker while loading or ready", () => {

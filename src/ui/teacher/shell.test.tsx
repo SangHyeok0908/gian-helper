@@ -16,6 +16,7 @@ function fakeEmbedder(initial: Partial<EmbedderState> = {}) {
     subscribe(fn) { listeners.add(fn); return () => { listeners.delete(fn); }; },
     load: vi.fn(),
     embedQuery: vi.fn(),
+    embedPassages: vi.fn(),
     set(s) { state = { ...state, ...s }; listeners.forEach((fn) => fn(state)); },
   };
   return client;

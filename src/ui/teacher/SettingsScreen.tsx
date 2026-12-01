@@ -4,7 +4,7 @@ import type { EmbedderClient } from "../../ml/embedderClient";
 import { exportUsage } from "../../storage/teacherDb";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
-import { FilePickButton } from "./FilePickButton";
+import { DATA_FILE_ACCEPT, FilePickButton } from "./FilePickButton";
 import { useEmbedderState } from "./useEmbedderState";
 import type { AppData } from "./useDataFile";
 import styles from "./SettingsScreen.module.css";
@@ -41,7 +41,7 @@ export function SettingsScreen({ data, embedder, onReplace }: { data: AppData; e
           <dt>버전</dt><dd>{formatDataVersion(meta.dataVersion)}</dd>
           <dt>기안 수</dt><dd>{meta.docCount}건</dd>
         </dl>
-        <div><FilePickButton label="데이터 파일 교체" variant="secondary" onPick={onReplace} /></div>
+        <div><FilePickButton label="데이터 파일 교체" variant="secondary" accept={DATA_FILE_ACCEPT} onPick={(files) => onReplace(files[0])} /></div>
       </Card>
       <Card title="의미 검색 모델">
         {!data.vectorsUsable && <p className={styles.text}>데이터 파일을 새 버전으로 교체해 주세요</p>}

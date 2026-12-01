@@ -1,0 +1,30 @@
+.screen { display: flex; flex-direction: column; gap: var(--space-4); }
+.actions { display: flex; flex-direction: column; gap: var(--space-2); }
+.buttons { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.hint { margin: 0; font-size: var(--text-xs); color: var(--color-text-muted); }
+.manual { display: flex; align-items: flex-end; gap: var(--space-3); flex-wrap: wrap; }
+.manualTitle { flex: 1 1 320px; }
+.notice { margin: 0; font-size: var(--text-sm); color: var(--color-success-text); background: var(--color-success-bg); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); }
+.summary { margin: 0; font-size: var(--text-sm); font-weight: 700; }
+.list { display: flex; flex-direction: column; gap: var(--space-3); }
+.heading { margin: 0; font-size: var(--text-md); font-weight: 700; }
+.filters { display: flex; align-items: flex-end; gap: var(--space-3); flex-wrap: wrap; }
+.filter { display: flex; flex-direction: column; gap: var(--space-1); }
+.label { font-size: var(--text-sm); line-height: 20px; }
+.select { height: 40px; min-width: 120px; padding: 0 var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); font: inherit; font-size: var(--text-sm); background: var(--color-surface); color: var(--color-text); }
+.select:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+.check { display: inline-flex; align-items: center; gap: var(--space-2); height: 40px; font-size: var(--text-sm); }
+.tableWrap { overflow-x: auto; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
+.table { width: 100%; border-collapse: collapse; font-size: var(--text-xs); }
+.table th, .table td { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-border); text-align: left; vertical-align: middle; white-space: nowrap; }
+.table th { position: sticky; top: 0; background: var(--color-panel); font-weight: 700; color: var(--color-text-muted); }
+.table tbody tr:last-child td { border-bottom: none; }
+.titleCell { white-space: normal; min-width: 240px; }
+.titleCell a { color: var(--color-text); }
+.titleButton { padding: 0; border: none; background: none; font: inherit; color: var(--color-text); text-align: left; text-decoration: underline; cursor: pointer; }
+.titleButton:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.flags { display: inline-flex; gap: var(--space-1); }
+.flag { height: 24px; font-size: var(--text-xs); }
+.status { color: var(--color-text-muted); }
+.pager { display: flex; align-items: center; justify-content: center; gap: var(--space-3); font-size: var(--text-sm); }
+.hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); border: 0; }
