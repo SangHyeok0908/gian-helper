@@ -1,5 +1,7 @@
 import { useEffect } from "react";
 import type { EmbedderClient } from "./ml/embedderClient";
+import type { GeneratorClient } from "./ml/generatorClient";
+import { useGenerator } from "./ui/teacher/useGenerator";
 import { AdminApp } from "./ui/admin/AdminApp";
 import { useHashRoute } from "./ui/useHashRoute";
 import { ErrorAlert } from "./ui/teacher/ErrorAlert";
@@ -9,14 +11,15 @@ import { STORAGE_ERROR, useDataFile } from "./ui/teacher/useDataFile";
 import { TopBar } from "./ui/teacher/TopBar";
 import { WriteScreen } from "./ui/teacher/WriteScreen";
 
-export function App({ embedder }: { embedder: EmbedderClient }) {
+export function App({ embedder, generator }: { embedder: EmbedderClient; generator?: GeneratorClient }) {
   const route = useHashRoute();
   if (route.screen === "admin") return <AdminApp page={route} embedder={embedder} />;
-  return <TeacherApp embedder={embedder} settings={route.screen === "settings"} />;
+  return <TeacherApp embedder={embedder} generator={generator ?? null} settings={route.screen === "settings"} />;
 }
 
 // The teacher database is opened only here, so the admin screen never touches it.
-function TeacherApp({ embedder, settings }: { embedder: EmbedderClient; settings: boolean }) {
+function TeacherApp({ embedder, generator, settings }: { embedder: EmbedderClient; generator: GeneratorClient | null; settings: boolean }) {
+  const generatorView = useGenerator(generator);
   const { state, data, errors, importFile } = useDataFile();
   const vectorsUsable = data?.vectorsUsable ?? false;
 
@@ -34,9 +37,9 @@ function TeacherApp({ embedder, settings }: { embedder: EmbedderClient; settings
       {/* The write screen stays mounted (hidden from everyone, assistive technology included) so a visit to
           Settings keeps the session; a newly loaded data file starts a fresh session. */}
       <div hidden={settings}>
-        <WriteScreen key={data.loaded.meta.loadedAt} data={data} embedder={embedder} />
+        <WriteScreen key={data.loaded.meta.loadedAt} data={data} embedder={embedder} generator={generatorView} />
       </div>
-      {settings && <SettingsScreen data={data} embedder={embedder} onReplace={importFile} />}
+      {settings && <SettingsScreen data={data} embedder={embedder} generator={generatorView} onReplace={importFile} />}
     </>
   );
 }

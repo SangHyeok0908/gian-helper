@@ -1,4 +1,6 @@
 import type { EmbedderClient } from "../../ml/embedderClient";
+import { GeneratorOffer } from "./GeneratorOffer";
+import type { GeneratorView } from "./useGenerator";
 import { ChangeInputs } from "./ChangeInputs";
 import { DraftCard } from "./DraftCard";
 import { RequestCard } from "./RequestCard";
@@ -9,7 +11,7 @@ import { useEmbedderState } from "./useEmbedderState";
 import { useWriteSession } from "./useWriteSession";
 import styles from "./WriteScreen.module.css";
 
-export function WriteScreen({ data, embedder, now }: { data: AppData; embedder: EmbedderClient; now?: () => Date }) {
+export function WriteScreen({ data, embedder, generator, now }: { data: AppData; embedder: EmbedderClient; generator?: GeneratorView; now?: () => Date }) {
   const session = useWriteSession(data, embedder, now);
   const embedderState = useEmbedderState(embedder);
   const { selected } = session;
@@ -17,6 +19,7 @@ export function WriteScreen({ data, embedder, now }: { data: AppData; embedder: 
 
   return (
     <main className={styles.screen}>
+      {generator && <GeneratorOffer generator={generator} />}
       <RequestCard query={session.query} outcome={session.outcome} embedderState={embedderState} onQueryChange={session.setQuery} onSearch={() => void session.search()} />
       {session.outcome && (
         <div className={styles.columns}>
