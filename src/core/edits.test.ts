@@ -44,6 +44,7 @@ describe("applyEdits", () => {
     [{ find: "해커톤", replace: "가".repeat(41) }, "too-long"],
     [{ find: "해커톤", replace: "해커톤" }, "no-change"],
     [{ find: "", replace: "x" }, "not-found"],
+    [{ find: "해커톤", replace: "" }, "empty-replace"],
   ];
   it.each(cases)("%o은 %s로 버린다", (edit, reason) => {
     const out = applyEdits(draft, [edit], []);
@@ -59,11 +60,12 @@ describe("applyEdits", () => {
     expect(out.draft).toEqual(winter);
   });
 
-  it("같은 교체가 되풀이되면 duplicate로 버린다", () => {
-    const e = { find: "해커톤", replace: "캠프" };
-    const out = applyEdits(draft, [e, e], []);
-    expect(out.applied).toHaveLength(1);
-    expect(out.discarded).toEqual([{ edit: e, reason: "duplicate" }]);
+  it("같은 find를 되풀이하면 replace가 달라도 앞의 것만 적용하고 나머지는 duplicate로 버린다", () => {
+    const first = { find: "해커톤", replace: "코딩 캠프" };
+    const second = { find: "해커톤", replace: "특강" };
+    const out = applyEdits(draft, [first, second], []);
+    expect(out.applied).toEqual([{ id: 1, find: "해커톤", replace: "코딩 캠프", units: ["b0", "b3:1:0"] }]);
+    expect(out.discarded).toEqual([{ edit: second, reason: "duplicate" }]);
   });
 
   it("'합니다.'의 '다.'처럼 글자 뒤에 붙은 번호 글자는 서식 표지가 아니다", () => {

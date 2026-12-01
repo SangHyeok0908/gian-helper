@@ -11,7 +11,7 @@ export const EDITS_JSON_SCHEMA = JSON.stringify({
 });
 
 export interface ProposedEdit { find: string; replace: string }
-export type DiscardReason = "not-found" | "protected" | "newline" | "too-long" | "format-marker" | "no-change" | "duplicate" | "over-limit";
+export type DiscardReason = "not-found" | "protected" | "newline" | "too-long" | "format-marker" | "no-change" | "duplicate" | "empty-replace" | "over-limit";
 export interface AppliedEdit { id: number; find: string; replace: string; units: string[] }
 export interface EditOutcome { draft: Draft; applied: AppliedEdit[]; discarded: { edit: ProposedEdit; reason: DiscardReason }[] }
 
@@ -55,10 +55,10 @@ export function applyEdits(
     const discard = (reason: DiscardReason) => { discarded.push({ edit, reason }); };
     if (i >= limits.maxEdits) return discard("over-limit");
     const { find, replace } = edit;
-    const pair = JSON.stringify([find, replace]);
     if (find === replace) return discard("no-change");
-    if (seen.has(pair)) return discard("duplicate");
-    seen.add(pair);
+    if (seen.has(find)) return discard("duplicate");
+    seen.add(find);
+    if (replace === "") return discard("empty-replace");
     if (/[\r\n]/.test(find) || /[\r\n]/.test(replace)) return discard("newline");
     if (replace.length > limits.maxReplaceChars) return discard("too-long");
     if (FORMAT_MARKER.test(find) || FORMAT_MARKER.test(replace)) return discard("format-marker");
@@ -78,7 +78,6 @@ export function applyEdits(
 
 /** edit.units 안에 남아 있는 replace만 find로 되돌린다. 남은 것이 없으면 draft를 그대로 돌려준다. */
 export function revertEdit(draft: Draft, edit: AppliedEdit): Draft {
-  if (edit.replace === "") return draft;
   let current = draft;
   for (const key of edit.units) {
     try {
@@ -92,7 +91,7 @@ export function revertEdit(draft: Draft, edit: AppliedEdit): Draft {
 
 /** 지금 초안에 replace가 하나라도 남아 있는 교체만 돌려준다. */
 export function liveEdits(draft: Draft, applied: AppliedEdit[]): AppliedEdit[] {
-  return applied.filter((e) => e.replace !== "" && e.units.some((key) => {
+  return applied.filter((e) => e.units.some((key) => {
     try { return getUnitText(draft, parseUnitKey(key)).includes(e.replace); } catch { return false; }
   }));
 }
