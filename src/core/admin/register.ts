@@ -14,24 +14,25 @@ export function decodeText(bytes: Uint8Array): string {
   }
 }
 
-// RFC 4180. 끝의 빈 줄은 무시한다.
+// RFC 4180. 끝의 빈 줄은 무시한다. 큰따옴표는 칸의 맨 앞에서만 따옴표 칸을 열고, 칸 중간에서는 글자로 읽는다.
 export function parseCsv(text: string): string[][] {
   const records: string[][] = [];
   let record: string[] = [];
   let field = "";
   let quoted = false;
+  let atStart = true;
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
     if (quoted) {
       if (c === '"') {
         if (text[i + 1] === '"') { field += '"'; i++; } else quoted = false;
       } else field += c;
-    } else if (c === '"') quoted = true;
-    else if (c === ",") { record.push(field); field = ""; }
+    } else if (c === '"' && atStart) { quoted = true; atStart = false; }
+    else if (c === ",") { record.push(field); field = ""; atStart = true; }
     else if (c === "\n" || c === "\r") {
       if (c === "\r" && text[i + 1] === "\n") i++;
-      record.push(field); records.push(record); record = []; field = "";
-    } else field += c;
+      record.push(field); records.push(record); record = []; field = ""; atStart = true;
+    } else { field += c; atStart = false; }
   }
   if (field !== "" || record.length > 0) { record.push(field); records.push(record); }
   while (records.length > 0) {
@@ -73,7 +74,7 @@ export function schoolYearFromTitle(title: string, producedOn: string): number {
   return parsed ? schoolYearOf(parsed.date) : NaN;
 }
 
-// records[0]은 머리글이다.
+// records[0]은 머리글이다. 열의 수가 머리글과 다른 행은 오류로 알리고 건너뛴다.
 export function readRegister(records: string[][], mapping: ColumnMapping): { rows: RegisterRowData[]; errors: string[] } {
   const rows: RegisterRowData[] = [];
   const errors: string[] = [];
@@ -82,8 +83,13 @@ export function readRegister(records: string[][], mapping: ColumnMapping): { row
     const index = mapping[column];
     return index === undefined ? "" : (record[index] ?? "");
   };
+  const width = records[0]?.length ?? 0;
   records.slice(1).forEach((record, i) => {
     const n = i + 1;
+    if (record.length !== width) {
+      errors.push(`${n}번째 행: 열의 수가 머리글과 다릅니다.`);
+      return;
+    }
     const cols = Object.fromEntries(REGISTER_COLUMNS.map((c) => [c, cell(record, c)])) as Record<RegisterColumn, string>;
     const docNumber = cols["문서번호"].trim();
     const title = cols["제목"].trim();
