@@ -68,6 +68,20 @@ describe("applyEdits", () => {
     expect(out.discarded).toEqual([{ edit: second, reason: "duplicate" }]);
   });
 
+  it("find가 있는 글자 단위에 replace가 이미 있으면 replace-exists로 버린다", () => {
+    const p: Draft = { title: "제목", body: [{ type: "p", text: "코딩 캠프와 해커톤을 함께 합니다" }] };
+    const out = applyEdits(p, [{ find: "해커톤", replace: "코딩 캠프" }], []);
+    expect(out.discarded[0].reason).toBe("replace-exists");
+    expect(out.applied).toEqual([]);
+    expect(out.draft).toEqual(p);
+  });
+
+  it("앞 교체가 같은 글자 단위에 쓴 replace를 또 쓰면 replace-exists로 버린다", () => {
+    const out = applyEdits(draft, [{ find: "해커톤", replace: "코딩 캠프" }, { find: "참가 학생", replace: "코딩 캠프" }], []);
+    expect(out.applied).toHaveLength(1);
+    expect(out.discarded).toEqual([{ edit: { find: "참가 학생", replace: "코딩 캠프" }, reason: "replace-exists" }]);
+  });
+
   it("'합니다.'의 '다.'처럼 글자 뒤에 붙은 번호 글자는 서식 표지가 아니다", () => {
     const out = applyEdits(draft, [{ find: "신청합니다.", replace: "접수합니다." }], []);
     expect(out.applied).toHaveLength(1);

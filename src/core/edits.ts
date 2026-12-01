@@ -11,7 +11,7 @@ export const EDITS_JSON_SCHEMA = JSON.stringify({
 });
 
 export interface ProposedEdit { find: string; replace: string }
-export type DiscardReason = "not-found" | "protected" | "newline" | "too-long" | "format-marker" | "no-change" | "duplicate" | "empty-replace" | "over-limit";
+export type DiscardReason = "not-found" | "protected" | "newline" | "too-long" | "format-marker" | "no-change" | "duplicate" | "empty-replace" | "replace-exists" | "over-limit";
 export interface AppliedEdit { id: number; find: string; replace: string; units: string[] }
 export interface EditOutcome { draft: Draft; applied: AppliedEdit[]; discarded: { edit: ProposedEdit; reason: DiscardReason }[] }
 
@@ -64,6 +64,7 @@ export function applyEdits(
     if (FORMAT_MARKER.test(find) || FORMAT_MARKER.test(replace)) return discard("format-marker");
     const hits = find === "" ? [] : listUnits(current).filter((u) => getUnitText(current, u).includes(find));
     if (hits.length === 0) return discard("not-found");
+    if (hits.some((u) => getUnitText(current, u).includes(replace))) return discard("replace-exists");
     const blocked = hits.some((u) => {
       const text = getUnitText(current, u);
       const spans = keep.flatMap((k) => occurrences(text, k).map((p) => [p, p + k.length]));
