@@ -99,6 +99,13 @@ export function useWriteSession(data: AppData, embedder: EmbedderClient, now: ()
 
   useEffect(() => supersedeRun, [supersedeRun]);
 
+  // A draft made while the engine was loading does not run later; once loading ends, its "preparing" line goes away.
+  const engineStatus = generator?.engine.status;
+  useEffect(() => {
+    if (engineStatus === "loading") return;
+    const current = builtRef.current;
+    if (current?.auto.status === "waiting-engine") setBuilt({ ...current, auto: { ...current.auto, status: "off" } });
+  }, [engineStatus, setBuilt]);
 
   const choose = useCallback((next: Selected) => {
     supersedeRun();

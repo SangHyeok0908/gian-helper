@@ -336,6 +336,21 @@ it("엔진이 준비되지 않았으면 기다리지 않고 안내만 한다", a
   expect(drafts()).toEqual([expect.objectContaining({ autoApplied: 0, autoDiscarded: 0 })]);
 });
 
+it.each(["ready", "failed", "idle"] as const)("엔진 불러오기가 %s로 끝나면 준비 중 안내를 지우고, 뒤늦게 실행하지는 않는다", async (end) => {
+  const props = { data: sample, embedder: failedEmbedder, now: () => new Date(2026, 10, 25) };
+  const { rerender } = render(<WriteScreen {...props} generator={fakeGenerator({}, "loading")} />);
+  await user.type(screen.getByRole("textbox", { name: "검색어" }), "AI 해커톤 운영 계획{Enter}");
+  await screen.findAllByTestId("result-item");
+  await setTopic("코딩 캠프");
+  await makeDraft();
+  expect(within(draftCard()).getByRole("status")).toHaveTextContent("초안 보조 모델을 준비하는 중입니다");
+  rerender(<WriteScreen {...props} generator={fakeGenerator({}, end)} />);
+  expect(within(draftCard()).queryByRole("status")).not.toBeInTheDocument();
+  expect(within(draftCard()).getByText("치환 초안")).toBeInTheDocument();
+  expect(propose).not.toHaveBeenCalled();
+  expect(drafts()).toEqual([expect.objectContaining({ autoApplied: 0, autoDiscarded: 0 })]);
+});
+
 it("엔진이 실패했으면 아무 안내도 하지 않는다", async () => {
   await draftWithNewTopic(fakeGenerator({}, "failed"));
   expect(propose).not.toHaveBeenCalled();
