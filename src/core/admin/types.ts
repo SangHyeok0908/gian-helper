@@ -25,6 +25,5 @@ export interface WorkDoc extends MarkedContent {
 }
 
 export interface AdminSettings {
-  names: string[]; sensitiveWords: string[];
-  school: string; dataVersion: string; lastDocSerial: number; importedEmbedding?: EmbeddingInfo;
+  sensitiveWords: string[]; school: string; dataVersion: string; lastDocSerial: number; importedEmbedding?: EmbeddingInfo;
 }

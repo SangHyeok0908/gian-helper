@@ -1,5 +1,6 @@
 import "fake-indexeddb/auto";
 import { IDBFactory } from "fake-indexeddb";
+import { openDB } from "idb";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { RegisterRow, WorkDoc } from "../core/admin/types";
 import type { DataFile } from "../core/types";
@@ -67,10 +68,20 @@ describe("adminDb", () => {
   it("allocateDocIds after clearAdmin continues past the largest id issued or stored before", async () => {
     await allocateDocIds(2, []);
     await putDoc(doc("d-0040"));
-    await putSettings({ ...defaultAdminSettings(), names: ["김가상"], school: "가상고", lastDocSerial: 2 });
+    await putSettings({ ...defaultAdminSettings(), school: "가상고", lastDocSerial: 2 });
     expect(await clearAdmin()).toBe(40);
     expect((await loadAdmin()).settings).toEqual({ ...defaultAdminSettings(), lastDocSerial: 40 });
     expect(await allocateDocIds(1, [])).toEqual(["d-0041"]);
+  });
+
+  it("erases a name list stored by an earlier version and keeps the other settings", async () => {
+    const legacy = { ...defaultAdminSettings(), names: ["김가상"], school: "가상고", lastDocSerial: 2 };
+    await putSettings(legacy);
+    const kept = { ...defaultAdminSettings(), school: "가상고", lastDocSerial: 2 };
+    expect((await loadAdmin()).settings).toEqual(kept);
+    const db = await openDB("gian-helper-admin");
+    expect(await db.get("settings", "settings")).toEqual(kept);
+    db.close();
   });
 
   it("importSnapshot writes docs, removals, doc types and settings together", async () => {

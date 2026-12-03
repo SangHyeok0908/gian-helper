@@ -1,5 +1,5 @@
 import react from "@vitejs/plugin-react";
-import { defineConfig, type Plugin } from "vitest/config";
+import { configDefaults, defineConfig, type Plugin } from "vitest/config";
 
 const CSP =
   "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co; object-src 'none'; base-uri 'self'; form-action 'none'";
@@ -43,5 +43,7 @@ export default defineConfig({
     globals: true,
     environment: "node",
     setupFiles: ["./src/test-setup.ts"],
+    // 다른 브랜치의 작업 사본(.worktrees/)에 있는 시험은 이 브랜치의 시험에 넣지 않는다.
+    exclude: [...configDefaults.exclude, ".worktrees/**"],
   },
 });

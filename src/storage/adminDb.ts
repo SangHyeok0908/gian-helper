@@ -13,7 +13,7 @@ const SETTINGS_KEY = "settings";
 const STORES = ["rows", "docs", "docTypes", "settings"] as const;
 
 export function defaultAdminSettings(): AdminSettings {
-  return { names: [], sensitiveWords: [...ADMIN.sensitiveWords], school: "", dataVersion: "", lastDocSerial: 0 };
+  return { sensitiveWords: [...ADMIN.sensitiveWords], school: "", dataVersion: "", lastDocSerial: 0 };
 }
 
 function open(): Promise<IDBPDatabase> {
@@ -59,7 +59,16 @@ function write(stores: (typeof STORES)[number][], fn: (tx: WriteTx) => Iterable<
   });
 }
 
-export function loadAdmin(): Promise<AdminSnapshot> {
+export async function loadAdmin(): Promise<AdminSnapshot> {
+  const snapshot = await readAdmin();
+  // An earlier version kept a 이름 목록 in the settings. Nothing reads it now, so it is erased instead of staying on this PC.
+  if (!("names" in snapshot.settings)) return snapshot;
+  const { names: _removed, ...settings } = snapshot.settings as AdminSettings & { names: unknown };
+  await putSettings(settings);
+  return { ...snapshot, settings };
+}
+
+function readAdmin(): Promise<AdminSnapshot> {
   return withDb(async (db) => {
     const tx = db.transaction([...STORES], "readonly");
     const [rows, docs, docTypes, settings] = await Promise.all([

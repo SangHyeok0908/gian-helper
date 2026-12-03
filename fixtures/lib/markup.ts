@@ -66,8 +66,9 @@ export function buildDocument(a: AuthoredDoc): GianDocument {
   return { id, schoolYear, typeId, department, producedOn, docNumber, ...buildContent(a), vector: "" };
 }
 
+// 본문의 이름은 원문에서 이미 「김O상」처럼 비식별되어 있다.
 export const FICTIONAL_PII: Record<MaskCategory, string> = {
-  name: "김가상", phone: "010-1234-5678", account: "123-456-789012",
+  name: "김O상", phone: "010-1234-5678", account: "123-456-789012",
   email: "kim.gasang@example.com", rrn: "000101-3000000", address: "가상특별시 가상구 가상로 12",
 };
 

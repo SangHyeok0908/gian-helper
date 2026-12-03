@@ -56,7 +56,6 @@ mkdirSync(OUT, { recursive: true });
 const utf8Path = join(OUT, "register-2026-11.utf8.csv");
 writeFileSync(utf8Path, csv);
 writeFileSync(join(OUT, "register-2026-11.csv"), execFileSync("iconv", ["-f", "UTF-8", "-t", "CP949", utf8Path], { maxBuffer: 1 << 24 }));
-writeFileSync(join(OUT, "names.txt"), "김가상\n이가상\n");
 
 rmSync(SOURCES, { recursive: true, force: true });
 mkdirSync(SOURCES, { recursive: true });

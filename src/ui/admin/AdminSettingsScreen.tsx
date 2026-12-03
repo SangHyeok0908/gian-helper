@@ -10,7 +10,7 @@ import styles from "./AdminSettingsScreen.module.css";
 
 export const VERSION_PATTERN = /^\d{4}-\d{2}$/;
 /** The confirm text before 작업 내용 모두 삭제, and the notice after it (also used by the export screen). */
-export const CLEAR_CONFIRM = "작업 내용을 모두 삭제합니다. 가려지지 않은 원문, 이름 목록, 목록, 기본 서식이 이 PC에서 지워지며 되돌릴 수 없습니다.";
+export const CLEAR_CONFIRM = "작업 내용을 모두 삭제합니다. 가려지지 않은 원문, 목록, 기본 서식이 이 PC에서 지워지며 되돌릴 수 없습니다.";
 export const CLEARED = "작업 내용을 모두 삭제했습니다.";
 const MSG = {
   badVersion: "데이터 버전은 2026-11처럼 연도와 월로 입력해 주세요.",
@@ -28,11 +28,9 @@ export function AdminSettingsScreen() {
   const { settings } = store.snapshot;
   const [school, setSchool] = useState(settings.school);
   const [version, setVersion] = useState(settings.dataVersion);
-  const [names, setNames] = useState(settings.names.join("\n"));
   const [words, setWords] = useState(settings.sensitiveWords.join("\n"));
   const [notice, setNotice] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  const namesId = useId();
   const wordsId = useId();
 
   const run = async (done: string, action: () => Promise<void>) => {
@@ -64,7 +62,7 @@ export function AdminSettingsScreen() {
       await store.clearAll();
       // The store is back to its defaults; show those, so a later 저장 does not store an empty list.
       const fresh = defaultAdminSettings();
-      setSchool(fresh.school); setVersion(fresh.dataVersion); setNames(fresh.names.join("\n")); setWords(fresh.sensitiveWords.join("\n"));
+      setSchool(fresh.school); setVersion(fresh.dataVersion); setWords(fresh.sensitiveWords.join("\n"));
     });
   };
 
@@ -77,16 +75,6 @@ export function AdminSettingsScreen() {
           <InputField label="학교 이름" value={school} onChange={setSchool} className={styles.grow} />
           <InputField label="데이터 버전" value={version} onChange={setVersion} hint="예: 2026-11" />
           <Button variant="secondary" onClick={saveInfo}>저장</Button>
-        </div>
-      </Card>
-      <Card title="이름 목록">
-        <div className={styles.fields}>
-          <label htmlFor={namesId} className={styles.label}>이름 목록</label>
-          <p className={styles.text}>교직원과 강사의 이름을 한 줄에 하나씩 붙여 넣어 주세요. 이 PC의 관리자용 저장소에만 보관합니다.</p>
-          <textarea id={namesId} className={styles.textarea} value={names} onChange={(e) => setNames(e.target.value)} />
-          <div className={styles.buttons}>
-            <Button variant="secondary" onClick={() => void run(MSG.saved, () => store.saveSettings({ names: parseLines(names) }))}>저장</Button>
-          </div>
         </div>
       </Card>
       <Card title="민감한 업무 영역의 단어">
@@ -102,7 +90,7 @@ export function AdminSettingsScreen() {
       </Card>
       <Card title="작업 내용 삭제">
         <div className={styles.fields}>
-          <p className={styles.text}>목록, 작업 문서, 이름 목록, 기본 서식을 이 PC에서 모두 지웁니다. 선생님용 화면의 데이터는 지워지지 않습니다.</p>
+          <p className={styles.text}>목록, 작업 문서, 기본 서식을 이 PC에서 모두 지웁니다. 선생님용 화면의 데이터는 지워지지 않습니다.</p>
           <div className={styles.buttons}>
             <Button variant="secondary" onClick={clearAll}>작업 내용 모두 삭제</Button>
           </div>
