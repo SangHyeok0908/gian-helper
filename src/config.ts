@@ -26,7 +26,7 @@ export const GENERATOR = {
     "gemma-4-E2B-it-q4f16_1-MLC": 2831, "Qwen3.5-4B-q4f16_1-MLC": 2390, "Qwen3-4B-q4f16_1-MLC": 2279,
     "Ministral-3-3B-Instruct-2512-BF16-q4f16_1-MLC": 1946, "MiniCPM5-2B-q4f16_1-MLC": 1426, "LFM2.5-1.2B-Instruct-q4f16_1-MLC": 663,
   } as Record<string, number>,
-  defaultOn: false,
+  defaultOn: true,
   weightsHost: "https://huggingface.co/",
   libHost: "https://raw.githubusercontent.com/",
   maxEdits: 8, maxReplaceChars: 40, maxTokens: 512,
