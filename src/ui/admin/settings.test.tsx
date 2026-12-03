@@ -20,7 +20,7 @@ function fakeEmbedder(): EmbedderClient {
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 const registerCsv = () => new File([readFileSync(join(ROOT, "fixtures/admin/register-2026-11.csv"))], "register-2026-11.csv", { type: "text/csv" });
-const CLEAR_CONFIRM = "작업 내용을 모두 삭제합니다. 가려지지 않은 원문, 이름 목록, 목록, 기본 서식이 이 PC에서 지워지며 되돌릴 수 없습니다.";
+const CLEAR_CONFIRM = "작업 내용을 모두 삭제합니다. 가려지지 않은 원문, 목록, 기본 서식이 이 PC에서 지워지며 되돌릴 수 없습니다.";
 const REAPPLY_CONFIRM = "모든 행의 선택을 처음 선택 규칙으로 다시 정합니다. 직접 바꾼 선택은 사라집니다.";
 const flagCount = () => screen.queryAllByText("민감 업무", { selector: "span" }).length;
 
@@ -44,14 +44,23 @@ async function openSettings() {
 const goto = async (user: ReturnType<typeof userEvent.setup>, name: string) => user.click(within(screen.getByRole("navigation")).getByRole("link", { name }));
 const section = (name: string) => within(screen.getByRole("heading", { name }).closest("section") as HTMLElement);
 
-test("이름 목록은 빈 줄과 앞뒤 공백, 중복을 없애고 저장", async () => {
+test("민감 단어는 빈 줄과 앞뒤 공백, 중복을 없애고 저장", async () => {
   const user = await openSettings();
   await goto(user, "작업 설정");
-  const names = section("이름 목록");
-  await user.type(names.getByLabelText("이름 목록"), "김가상{enter}{enter} 이가상 {enter}김가상");
-  await user.click(names.getByRole("button", { name: "저장" }));
+  const words = section("민감한 업무 영역의 단어");
+  const box = words.getByLabelText("민감한 업무 영역의 단어");
+  await user.clear(box);
+  await user.type(box, "코딩{enter}{enter} 캠프 {enter}코딩");
+  await user.click(words.getByRole("button", { name: "저장" }));
   await screen.findByText("저장했습니다.");
-  expect((await loadAdmin()).settings.names).toEqual(["김가상", "이가상"]);
+  expect((await loadAdmin()).settings.sensitiveWords).toEqual(["코딩", "캠프"]);
+});
+
+test("작업 설정에는 이름 목록 입력란이 없음", async () => {
+  const user = await openSettings();
+  await goto(user, "작업 설정");
+  await screen.findByRole("heading", { name: "데이터 파일 정보" });
+  expect(screen.queryByText("이름 목록")).not.toBeInTheDocument();
 });
 
 test("학교 이름과 데이터 버전 저장, 버전 형식 검사", async () => {

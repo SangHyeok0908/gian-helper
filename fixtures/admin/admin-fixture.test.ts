@@ -24,10 +24,10 @@ describe("admin fixtures", () => {
 
   it("rawContent restores past values and fictional personal data", () => {
     const raw = rawContent(hackathon);
-    expect(raw.body![7]).toEqual({ type: "p", text: "  마. 담당 교사: 김가상" });
+    expect(raw.body![7]).toEqual({ type: "p", text: "  마. 담당 교사: 김O상" });
     expect(raw.title).toBe("2025학년도 2학기 AI 해커톤 운영 계획");
     const fee = rawContent(instructorFees[0]);
-    expect((fee.body![3] as ParagraphBlock).text).toBe("  나. 강사: 김가상 (지역 진로체험지원센터), 연락처 010-1234-5678");
+    expect((fee.body![3] as ParagraphBlock).text).toBe("  나. 강사: 김O상 (지역 진로체험지원센터), 연락처 010-1234-5678");
   });
 
   it("writes the register as UTF-8 and CP949 with 47 rows", () => {
@@ -35,7 +35,6 @@ describe("admin fixtures", () => {
     expect(utf8.split("\n")[0]).toBe(REGISTER_HEADER_LINE);
     expect(utf8.trimEnd().split("\n")).toHaveLength(48);
     expect(new TextDecoder("euc-kr").decode(readFileSync("fixtures/admin/register-2026-11.csv"))).toBe(utf8);
-    expect(readFileSync("fixtures/admin/names.txt", "utf8")).toBe("김가상\n이가상\n");
   });
 
   it("writes an .odt shaped like the K-에듀파인 export", () => {

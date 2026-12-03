@@ -16,7 +16,7 @@ const IMPORTED = { ok: false, message: "불러온 기안은 본문과 가린 부
 
 function marked(): WorkDoc {
   let d = work(rawFee);
-  const phone = candidates(d, []).pii.find((x) => x.category === "phone")!;
+  const phone = candidates(d).pii.find((x) => x.category === "phone")!;
   d = ok(addMask(d, phone.loc, "phone"));
   d = ok(addField(d, titleLoc(d, "2024"), YEAR));
   d = ok(addField(d, locOf(d, 0, "2024"), YEAR));
@@ -26,23 +26,23 @@ function marked(): WorkDoc {
 describe("candidates", () => {
   it("drops candidates already masked, and keys them by unit, range and text", () => {
     let d = work(rawFee);
-    const phone = candidates(d, []).pii.find((x) => x.category === "phone")!;
+    const phone = candidates(d).pii.find((x) => x.category === "phone")!;
     expect(candidateKey(phone)).toBe(`${unitKey(phone.loc)}:${phone.loc.start}:${phone.loc.end}:${phone.text}`);
     d = ok(addMask(d, phone.loc, "phone"));
-    expect(candidates(d, []).pii.some((x) => x.category === "phone")).toBe(false);
+    expect(candidates(d).pii.some((x) => x.category === "phone")).toBe(false);
     expect(addMask(d, phone.loc, "phone")).toEqual(OVERLAP);
   });
   it("drops candidates the user dismissed", () => {
     const d = work(rawFee);
-    const f = candidates(d, []).fields[0];
+    const f = candidates(d).fields[0];
     const after = dismiss(d, candidateKey(f));
-    expect(candidates(after, []).fields.map(candidateKey)).not.toContain(candidateKey(f));
+    expect(candidates(after).fields.map(candidateKey)).not.toContain(candidateKey(f));
     expect(dismiss(after, candidateKey(f)).dismissed).toHaveLength(1);
     expect(d.dismissed).toEqual([]);
   });
   it("drops field candidates overlapping marked fields or pii candidates", () => {
     const d = work(rawFee);
-    const { pii, fields } = candidates(d, []);
+    const { pii, fields } = candidates(d);
     for (const f of fields) {
       for (const x of pii) {
         const same = unitKey(f.loc) === unitKey(x.loc);
@@ -52,14 +52,14 @@ describe("candidates", () => {
     expect(fields.length).toBeLessThanOrEqual(detectFields(d).length);
     const first = fields[0];
     const marked1 = ok(addField(d, first.loc, { kind: first.kind, label: first.label, fill: "input" }));
-    expect(candidates(marked1, []).fields.map(candidateKey)).not.toContain(candidateKey(first));
+    expect(candidates(marked1).fields.map(candidateKey)).not.toContain(candidateKey(first));
   });
 });
 
 describe("masks", () => {
   it("adds and removes masks without touching the input", () => {
     const d = work(rawFee);
-    const phone = candidates(d, []).pii.find((x) => x.category === "phone")!;
+    const phone = candidates(d).pii.find((x) => x.category === "phone")!;
     const d2 = ok(addMask(d, phone.loc, "phone"));
     expect(d.masks).toEqual([]);
     expect(d2.masks).toEqual([{ ...phone.loc, category: "phone" }]);

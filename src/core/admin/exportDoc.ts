@@ -105,8 +105,8 @@ export function exportDocument(doc: WorkDoc, typeIds: Set<string>): ExportCheck 
 }
 
 /** 가려진 뒤의 글자에 개인정보 탐지를 다시 적용한다. 검수 때의 dismissed는 보지 않고, piiCleared에 있는 후보만 뺀다. */
-export function recheckPii(doc: WorkDoc, masked: Content, names: string[]): PiiCandidate[] {
-  return detectPii(masked, names).filter((c) => !doc.piiCleared.includes(candidateKey(c)));
+export function recheckPii(doc: WorkDoc, masked: Content): PiiCandidate[] {
+  return detectPii(masked).filter((c) => !doc.piiCleared.includes(candidateKey(c)));
 }
 
 export function maxDocSerial(ids: Iterable<string>): number {

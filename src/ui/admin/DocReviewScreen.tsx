@@ -21,7 +21,7 @@ import { MarkedSourceView } from "./MarkedSourceView";
 import type { EditOutcome } from "./markLabels";
 import { SelectionToolbar } from "./SelectionToolbar";
 import type { SelectionResult } from "./selectionLoc";
-import { detectionNames, StorageError, useAdmin } from "./useAdminStore";
+import { StorageError, useAdmin } from "./useAdminStore";
 import styles from "./DocReviewScreen.module.css";
 
 const MSG = {
@@ -65,7 +65,7 @@ function applyAll<T>(doc: WorkDoc, items: T[], edit: (d: WorkDoc, item: T) => Ed
 
 function DocReview({ initial }: { initial: WorkDoc }) {
   const store = useAdmin();
-  const { docTypes, rows, settings } = store.snapshot;
+  const { docTypes } = store.snapshot;
   const typeSelectId = useId();
   // Edits apply to the working copy at once and are saved through the store's queue in order, so a quick
   // second click builds on the first even before IndexedDB has answered.
@@ -78,8 +78,7 @@ function DocReview({ initial }: { initial: WorkDoc }) {
   const [problems, setProblems] = useState<string[]>([]);
 
   const locked = doc.origin === "imported";
-  const names = useMemo(() => detectionNames({ rows, settings }), [rows, settings]);
-  const found = useMemo(() => candidates(doc, names), [doc, names]);
+  const found = useMemo(() => candidates(doc), [doc]);
   const suggestions = useMemo(() => subjectSuggestions(doc), [doc]);
 
   /** Saves `next` (검수 완료 only when asked); resolves false when storage failed. */

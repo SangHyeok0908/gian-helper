@@ -1,18 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { docTypes, documents } from "../../../fixtures/authoring";
 import { instructorFees } from "../../../fixtures/authoring/instructorFees";
-import { rawContent } from "../../../fixtures/lib/markup";
+import { FICTIONAL_PII, rawContent } from "../../../fixtures/lib/markup";
 import { encodeVector, parseDataFile } from "../dataFile";
-import { loc, ok, p, work } from "./testHelpers";
+import { loc, locOf, ok, p, work } from "./testHelpers";
 import type { WorkDoc } from "./types";
 import { addField, addMask, candidateKey, candidates } from "./workDoc";
 import { assembleDataFile, defaultSchool, exportDocument, formatDocId, maxDocSerial, maskContent, recheckPii } from "./exportDoc";
 
 const d15 = documents.find((x) => x.id === "d-0015")!;
 
+/** 탐지된 개인정보를 모두 가리고, 탐지하지 않는 이름(강사, 예금주)은 직접 가린 기안 */
 function maskedFee(): WorkDoc {
   let d = work(rawContent(instructorFees[0]));
-  for (const c of candidates(d, []).pii) d = ok(addMask(d, c.loc, c.category));
+  for (const c of candidates(d).pii) d = ok(addMask(d, c.loc, c.category));
+  for (const block of [3, 7]) d = ok(addMask(d, locOf(d, block, FICTIONAL_PII.name), "name"));
   return d;
 }
 
@@ -22,7 +24,7 @@ function phoneDoc() {
 }
 
 describe("maskContent", () => {
-  it("탐지된 개인정보를 모두 가리면 1부의 가상 기안 본문과 같다", () => {
+  it("탐지된 개인정보와 이름을 모두 가리면 1부의 가상 기안 본문과 같다", () => {
     const masked = maskContent(maskedFee());
     expect(masked.ok && masked.content.body).toEqual(d15.body);
   });
@@ -105,8 +107,8 @@ describe("recheckPii", () => {
     const masked = maskContent(d);
     expect(masked.ok).toBe(true);
     if (!masked.ok) return;
-    const found = recheckPii(d, masked.content, []);
+    const found = recheckPii(d, masked.content);
     expect(found.map((c) => c.text)).toEqual(["010-9999-0000"]);
-    expect(recheckPii({ ...d, piiCleared: [candidateKey(found[0])] }, masked.content, [])).toEqual([]);
+    expect(recheckPii({ ...d, piiCleared: [candidateKey(found[0])] }, masked.content)).toEqual([]);
   });
 });

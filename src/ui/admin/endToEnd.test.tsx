@@ -150,10 +150,6 @@ test("변환·검수 화면에서 만든 데이터 파일을 선생님용 화면
   await user.type(info.getByLabelText("데이터 버전"), "2026-11");
   await user.click(info.getByRole("button", { name: "저장" }));
   await screen.findByText("저장했습니다.");
-  const names = section("이름 목록");
-  await user.type(names.getByLabelText("이름 목록"), "김가상");
-  await user.click(names.getByRole("button", { name: "저장" }));
-  await screen.findByText("저장했습니다.");
 
   // 2. 기안 유형 세 가지를 만든다
   await goto(user, "기본 서식");
@@ -211,7 +207,7 @@ test("변환·검수 화면에서 만든 데이터 파일을 선생님용 화면
   expect(file.documents.find((d) => d.title === T1270)?.body).toBeNull();
   expect(file.documents.every((d) => d.vector === encodeVector(unitVector()))).toBe(true);
   expect(text).not.toContain("010-1234-5678");
-  expect(text).not.toContain("김가상"); // 이름 목록의 이름은 가려졌다
+  expect(text).toContain("강사: 김O상"); // 원문에서 이미 비식별된 이름은 그대로 둔다
   expect(text).not.toContain("박가상"); // 결재란(본문 책갈피 밖)은 읽지 않는다
   expect(text).not.toContain("이가상"); // 목록의 기안자 이름은 내보내지 않는다
   expect(await screen.findByText(/데이터 파일을 내려받았습니다\./)).toBeInTheDocument();
@@ -231,7 +227,7 @@ test("변환·검수 화면에서 만든 데이터 파일을 선생님용 화면
   await user.click(hit!);
   expect(hit).toHaveAttribute("aria-selected", "true");
   const source = within(screen.getByText("선택한 기안 원문").closest("section") as HTMLElement);
-  expect(source.getAllByText(/○○○/).length).toBeGreaterThan(0);
+  expect(source.getAllByText(/김O상/).length).toBeGreaterThan(0);
   expect(source.getAllByText(/\[전화번호\]/).length).toBeGreaterThan(0);
   expect(screen.queryByText(/010-1234-5678/)).not.toBeInTheDocument();
 

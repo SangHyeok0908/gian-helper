@@ -6,12 +6,12 @@ import userEvent from "@testing-library/user-event";
 import { maskContent } from "../../core/admin/exportDoc";
 import { templateFromDocument } from "../../core/admin/template";
 import { rawFee, ok, p, work } from "../../core/admin/testHelpers";
-import type { AdminSettings, RegisterRow, WorkDoc } from "../../core/admin/types";
+import type { AdminSettings, WorkDoc } from "../../core/admin/types";
 import { addMask, candidateKey, candidates, dismiss } from "../../core/admin/workDoc";
 import { encodeVector, parseDataFile } from "../../core/dataFile";
 import type { DataFile, DocType } from "../../core/types";
 import type { EmbedderClient, EmbedderState } from "../../ml/embedderClient";
-import { defaultAdminSettings, loadAdmin, putDoc, putDocTypes, putRows, putSettings } from "../../storage/adminDb";
+import { defaultAdminSettings, loadAdmin, putDoc, putDocTypes, putSettings } from "../../storage/adminDb";
 import { useHashRoute } from "../useHashRoute";
 import { AdminApp } from "./AdminApp";
 import { ExportScreen } from "./ExportScreen";
@@ -20,8 +20,7 @@ import sampleJson from "../../../fixtures/dist/gian-sample-2026-11.json";
 
 const sample = sampleJson as unknown as DataFile;
 const EXPORT = "데이터 파일 내보내기";
-const NAMES = ["김가상", "이가상"];
-const CLEAR_CONFIRM = "작업 내용을 모두 삭제합니다. 가려지지 않은 원문, 이름 목록, 목록, 기본 서식이 이 PC에서 지워지며 되돌릴 수 없습니다.";
+const CLEAR_CONFIRM = "작업 내용을 모두 삭제합니다. 가려지지 않은 원문, 목록, 기본 서식이 이 PC에서 지워지며 되돌릴 수 없습니다.";
 const DONE = "데이터 파일을 내려받았습니다. 원문이 이 PC에 남아 있으므로, 데이터 파일을 교내 공유 드라이브에 올린 뒤 작업 내용을 삭제해 주세요.";
 const MODEL_FAILED = "검색 모델을 내려받지 못했습니다. 네트워크를 확인한 뒤 다시 시도해 주세요.";
 
@@ -69,15 +68,15 @@ function Harness({ embedder, download }: { embedder: EmbedderClient; download: (
 }
 
 const docType: DocType = { id: "type-01", name: "강사 수당", template: { title: "", body: [], fields: [] } };
-const settings = (patch: Partial<AdminSettings> = {}): AdminSettings => ({ ...defaultAdminSettings(), names: NAMES, ...patch });
+const settings = (patch: Partial<AdminSettings> = {}): AdminSettings => ({ ...defaultAdminSettings(), ...patch });
 
 /**
- * 강사 수당 원문에 「담당: 이가상, 문의 010-9999-0000」 줄을 더한 기안. 탐지된 개인정보는 모두 가리되,
+ * 강사 수당 원문에 「담당: 이O상, 문의 010-9999-0000」 줄을 더한 기안. 탐지된 개인정보는 모두 가리되,
  * 010-9999-0000은 검수 때 무시했다.
  */
 function reviewedFee(): WorkDoc {
-  let d: WorkDoc = { ...work({ ...rawFee, body: [...rawFee.body!, p("담당: 이가상, 문의 010-9999-0000")] }), id: "d-0001", docNumber: "가상고등학교-10015" };
-  for (const c of candidates(d, NAMES).pii) {
+  let d: WorkDoc = { ...work({ ...rawFee, body: [...rawFee.body!, p("담당: 이O상, 문의 010-9999-0000")] }), id: "d-0001", docNumber: "가상고등학교-10015" };
+  for (const c of candidates(d).pii) {
     d = c.text === "010-9999-0000" ? dismiss(d, candidateKey(c)) : ok(addMask(d, c.loc, c.category));
   }
   return { ...d, typeId: docType.id, reviewed: true };
@@ -86,7 +85,7 @@ function reviewedFee(): WorkDoc {
 /** reviewedFee with 010-9999-0000 masked too, so the recheck finds nothing. */
 function cleanFee(id: string): WorkDoc {
   const d = { ...reviewedFee(), id, dismissed: [] };
-  const phone = candidates(d, NAMES).pii.find((c) => c.text === "010-9999-0000")!;
+  const phone = candidates(d).pii.find((c) => c.text === "010-9999-0000")!;
   return { ...ok(addMask(d, phone.loc, "phone")), reviewed: true };
 }
 
@@ -168,14 +167,12 @@ test("학교 정보와 개인정보 재검사를 통과해야 내보내고, 파�
   expect(parsed.ok).toBe(true);
   expect(parsed.ok && parsed.data.school).toBe("가상고등학교");
   expect(parsed.ok && parsed.data.documents.map((d) => d.vector)).toEqual([encodeVector(unitVector())]);
-  expect(text).not.toContain("이가상"); // 기안(접수)자 이름이 없다
-  expect(text).not.toContain("김가상");
+  expect(text).toContain("담당: 이O상"); // 원문에서 이미 비식별된 이름은 그대로 둔다
   expect(text).not.toContain("010-1234-5678"); // 원문의 개인정보가 없다
   expect(text).toContain("010-9999-0000"); // 개인정보 아님으로 확인한 글자는 남는다
   expect(fake.embedder.embedPassages).toHaveBeenCalledWith([expect.objectContaining({ body: expect.any(Array) })], expect.any(Function));
   const sent = JSON.stringify(fake.embedder.embedPassages.mock.calls[0][0]);
   expect(sent).not.toContain("010-1234-5678"); // 벡터도 가린 글자로 계산한다
-  expect(sent).not.toContain("이가상");
 
   expect(await screen.findByText(DONE)).toBeInTheDocument();
   const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
@@ -184,7 +181,6 @@ test("학교 정보와 개인정보 재검사를 통과해야 내보내고, 파�
   await screen.findByText("작업 내용을 모두 삭제했습니다.");
   const after = await loadAdmin();
   expect(after.docs).toEqual([]);
-  expect(after.settings.names).toEqual([]);
 });
 
 test("기본 서식에 남은 개인정보도 내보내기 직전에 다시 검사해 막고, 서식에서 고치면 풀림", async () => {
@@ -223,17 +219,6 @@ test("기본 서식에 남은 개인정보도 내보내기 직전에 다시 검�
   await user.click(exportButton());
   await waitFor(() => expect(download).toHaveBeenCalledTimes(1));
   expect(download.mock.calls[0][1]).not.toContain("010-9999-0000");
-});
-
-test("목록의 결재권자 이름이 기본 서식에 남아 있어도 막음", async () => {
-  await putDocTypes([{ ...docType, template: { title: "강사 수당 지급 품의", body: [p("결재: 최가상")], fields: [] } }]);
-  await putDoc(cleanFee("d-0001"));
-  await putRows([{ docNumber: "가상고등학교-10015", title: "t", producedOn: "2024-05-20", schoolYear: 2024, selected: false, order: 0,
-    cols: { 결재권자: "최가상", "기안(접수)자": "" } as RegisterRow["cols"] }]);
-  await putSettings(settings({ school: "가상고등학교", dataVersion: "2026-11" }));
-  await open(fakeEmbedder().embedder);
-  expect(exportButton()).toBeDisabled();
-  expect(section("개인정보 재검사").getByText("기본 서식 「강사 수당」 이름: 최가상")).toBeInTheDocument();
 });
 
 test("불러온 기안만 있으면 모델 없이 기존 vector를 그대로 씀", async () => {
@@ -298,7 +283,7 @@ test("모델을 내려받지 못하면 알리고, 다시 시도로 이어서 내
   await putSettings(settings({ school: "가상고등학교", dataVersion: "2026-11" }));
   // 무시했던 번호까지 가린 기안으로 만든다
   const d = (await loadAdmin()).docs[0];
-  const phone = candidates(d, NAMES).pii.find((c) => c.text === "010-9999-0000")!;
+  const phone = candidates(d).pii.find((c) => c.text === "010-9999-0000")!;
   await putDoc(ok(addMask(d, phone.loc, "phone")));
   const fake = fakeEmbedder();
   const { user, download } = await open(fake.embedder);

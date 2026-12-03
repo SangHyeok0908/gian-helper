@@ -83,7 +83,7 @@ function Editor({ type }: { type: DocType }) {
     return [...done.filter((d) => d.typeId === type.id), ...done.filter((d) => d.typeId !== type.id)];
   }, [docs, type.id]);
   const chosen = reviewed.some((d) => d.id === pick) ? pick : reviewed[0]?.id ?? "";
-  const found = useMemo(() => candidates(doc, []), [doc]);
+  const found = useMemo(() => candidates(doc), [doc]);
   const suggestions = useMemo(() => subjectSuggestions(doc), [doc]);
   const subject = doc.fields.find((f) => f.kind === "subject");
   const units = useMemo(() => listUnits(doc), [doc]);

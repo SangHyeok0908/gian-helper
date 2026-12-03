@@ -54,10 +54,10 @@ function textAt(doc: MarkedContent, loc: Loc): string | null {
   }
 }
 
-export function candidates(doc: MarkedContent, names: string[]): { pii: PiiCandidate[]; fields: FieldCandidate[] } {
+export function candidates(doc: MarkedContent): { pii: PiiCandidate[]; fields: FieldCandidate[] } {
   const taken = marked(doc);
   const free = (c: { loc: Loc; text: string }) => !doc.dismissed.includes(candidateKey(c)) && !taken.some((l) => overlaps(l, c.loc));
-  const pii = detectPii(doc, names).filter(free);
+  const pii = detectPii(doc).filter(free);
   const fields = detectFields(doc).filter((c) => free(c) && !pii.some((x) => overlaps(x.loc, c.loc)));
   return { pii, fields };
 }
