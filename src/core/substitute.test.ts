@@ -46,6 +46,15 @@ describe("substitute", () => {
     expect([...r.accepted].sort()).toEqual(["1~2학년 희망 학생 48명", "2026", "2026. 12. 11.(금) 13:00~17:00"].sort());
   });
 
+  it("lists every value written into the draft, unchanged ones too, but not missing ones or an unconfirmed subject", () => {
+    const same = { ...base, audience: "1~2학년 희망 학생 40명" };
+    const confirmed = substitute(src, { values: same, subjectConfirmed: true, schoolYear: 2026 });
+    expect([...confirmed.written].sort()).toEqual(["1~2학년 희망 학생 40명", "2026", "2026. 12. 11.(금) 13:00~17:00", "AI 해커톤"].sort());
+    expect(confirmed.accepted).not.toContain("1~2학년 희망 학생 40명");
+    const unconfirmed = substitute(src, { values: same, subjectConfirmed: false, schoolYear: 2026 });
+    expect(unconfirmed.written).not.toContain("AI 해커톤");
+  });
+
   it("flags an unconfirmed unchanged subject", () => {
     const r = substitute(src, { values: base, subjectConfirmed: false, schoolYear: 2026 });
     expect(r.leftovers).toContain("AI 해커톤");

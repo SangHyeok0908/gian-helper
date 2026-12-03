@@ -1,6 +1,8 @@
 import { bodyToMarkdown } from "./clipboardFormat";
 import type { Draft } from "./types";
 
+export interface ChatMessages { system: string; user: string }
+
 export function buildSenGptPrompt(a: {
   request: string;
   oldSubject: string | null;
@@ -28,4 +30,32 @@ export function buildSenGptPrompt(a: {
     "",
     bodyToMarkdown(a.draft.body),
   ].join("\n");
+}
+
+const EDIT_SYSTEM = [
+  "당신은 학교 공문(기안문) 작성을 돕는 도우미입니다. 초안에서 과거 주제와 관련되어 남은 표현만 찾아 새 주제에 맞게 바꿉니다.",
+  "",
+  "규칙",
+  "1. 문장을 새로 쓰거나 문장 구조, 표의 구조를 바꾸지 않습니다. 남은 표현만 바꿉니다.",
+  '2. "find"는 초안에 글자 그대로 있는 짧은 표현이어야 하고, 한 줄을 넘지 않습니다.',
+  '3. 항목 번호("1.", "가.", "(1)" 등)와 "끝."은 건드리지 않습니다.',
+  '4. "[확인 필요]", "○○○", "[전화번호]" 같은 표지와 날짜, 금액, 인원은 건드리지 않습니다.',
+  '5. 바꿀 것이 없으면 {"edits":[]}만 출력합니다.',
+  "",
+  '출력 형식: JSON만 출력합니다. {"edits":[{"find":"초안의 표현","replace":"바꿀 표현"}]}',
+].join("\n");
+
+export function buildEditMessages(a: { request: string; oldSubject: string; newSubject: string; draft: Draft }): ChatMessages {
+  const body = a.draft.body.map((block) =>
+    block.type === "p" ? block.text : block.rows.map((row) => row.map((cell) => cell.text).join(" | ")).join("\n"));
+  const user = [
+    `작성하려는 기안: ${a.request}`,
+    `과거 주제: ${a.oldSubject}`,
+    `새 주제: ${a.newSubject}`,
+    "",
+    "초안",
+    `제목: ${a.draft.title}`,
+    ...body,
+  ].join("\n");
+  return { system: EDIT_SYSTEM, user };
 }

@@ -5,6 +5,8 @@ import { exportUsage } from "../../storage/teacherDb";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
 import { DATA_FILE_ACCEPT, FilePickButton } from "./FilePickButton";
+import { GeneratorCard } from "./GeneratorCard";
+import type { GeneratorView } from "./useGenerator";
 import { useEmbedderState } from "./useEmbedderState";
 import type { AppData } from "./useDataFile";
 import styles from "./SettingsScreen.module.css";
@@ -23,7 +25,7 @@ async function downloadUsage() {
   URL.revokeObjectURL(url);
 }
 
-export function SettingsScreen({ data, embedder, onReplace }: { data: AppData; embedder: EmbedderClient; onReplace: (file: File) => void }) {
+export function SettingsScreen({ data, embedder, generator, onReplace }: { data: AppData; embedder: EmbedderClient; generator: GeneratorView; onReplace: (file: File) => void }) {
   const { meta } = data.loaded;
   const model = useEmbedderState(embedder);
   const percent = model.total > 0 ? Math.floor((model.loaded / model.total) * 100) : 0;
@@ -55,6 +57,7 @@ export function SettingsScreen({ data, embedder, onReplace }: { data: AppData; e
           </>
         )}
       </Card>
+      <GeneratorCard generator={generator} />
       <Card title="사용 기록">
         <p className={styles.text}>검색과 복사 횟수 같은 사용 기록은 이 컴퓨터에만 저장되며, 요청 내용이나 초안 내용은 포함되지 않습니다.</p>
         <div><Button variant="secondary" onClick={exportUsageFile}>사용 기록 내보내기</Button></div>

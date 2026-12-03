@@ -2,7 +2,7 @@ import { useMemo, useSyncExternalStore } from "react";
 
 export type AdminPage = { page: "list" } | { page: "settings" } | { page: "types" } | { page: "type"; id: string }
   | { page: "doc"; id: string } | { page: "export" };
-export type Route = { screen: "write" } | { screen: "settings" } | ({ screen: "admin" } & AdminPage);
+export type Route = { screen: "write" } | { screen: "settings" } | { screen: "eval" } | ({ screen: "admin" } & AdminPage);
 
 function decodeId(raw: string): string | null {
   if (raw === "" || raw.includes("/")) return null;
@@ -26,6 +26,7 @@ function adminPage(rest: string): AdminPage {
 /** 모르는 #/admin/… 경로는 목록, 그 밖의 모르는 경로는 작성 화면이다. */
 export function parseRoute(hash: string): Route {
   if (hash === "#/settings") return { screen: "settings" };
+  if (hash === "#/eval") return { screen: "eval" };
   const m = /^#\/admin(?:\/(.*))?$/.exec(hash);
   if (m) return { screen: "admin", ...adminPage(m[1] ?? "") };
   return { screen: "write" };
