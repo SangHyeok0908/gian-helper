@@ -5,6 +5,7 @@ import { cleanup, render, screen, waitFor, within } from "@testing-library/react
 import userEvent from "@testing-library/user-event";
 import { App } from "../../App";
 import type { EmbedderClient, EmbedderState } from "../../ml/embedderClient";
+import type { GeneratorClient } from "../../ml/generatorClient";
 import { appendUsage } from "../../storage/teacherDb";
 import sampleFile from "../../../fixtures/dist/gian-sample-2026-11.json";
 
@@ -162,4 +163,26 @@ test("의미 검색 모델을 내려받는 동안 검색 전에도 진행률을 
   expect(screen.getByText("키워드 검색 사용 중 · 의미 검색 준비 중 (75%)")).toBeInTheDocument();
   embedder.set({ status: "ready" });
   await waitFor(() => expect(screen.queryByText(/의미 검색 준비 중/)).not.toBeInTheDocument());
+});
+
+function fakeGenerator(): GeneratorClient {
+  const idle = { status: "idle", progress: 0, text: "" } as const; // stable snapshot for useSyncExternalStore
+  return {
+    modelId: "gemma3-1b-it-q4f16_1-MLC",
+    getState: () => idle,
+    subscribe: () => () => {},
+    isCached: vi.fn(async () => false),
+    load: vi.fn(), measureSpeed: vi.fn(), proposeEdits: vi.fn(), interrupt: vi.fn(), unload: vi.fn(),
+  };
+}
+
+test("WebGPU가 없는 PC에서는 작성 화면에 초안 보조 모델 안내가 없다", async () => {
+  const user = userEvent.setup();
+  render(<App embedder={fakeEmbedder()} generator={fakeGenerator()} />);
+  await screen.findByRole("button", { name: "데이터 파일 선택" });
+  await user.upload(screen.getByLabelText("데이터 파일 선택 입력"), jsonFile(sampleFile));
+  await screen.findByText(VERSION_TAG);
+  await new Promise((r) => setTimeout(r, 50));
+  expect("gpu" in navigator).toBe(false);
+  expect(screen.queryByText(/초안 보조 모델/)).not.toBeInTheDocument();
 });

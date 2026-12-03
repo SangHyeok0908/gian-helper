@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildSenGptPrompt } from "./prompt";
+import { buildEditMessages, buildSenGptPrompt } from "./prompt";
 
 const draft = { title: "제목", body: [{ type: "p" as const, text: "본문" }] };
 
@@ -30,5 +30,17 @@ describe("buildSenGptPrompt", () => {
     const p = buildSenGptPrompt({ request: "r", oldSubject: null, newSubject: null, subjectChanged: false, draft: { title: "t", body: [] } });
     expect(p).toContain("2. 어색한 표현이 있으면 문장 구조를 유지한 채로 다듬습니다. 그 밖의 내용은 바꾸지 않습니다.");
     expect(p).not.toContain("과거 주제");
+  });
+});
+
+describe("buildEditMessages", () => {
+  it("표는 줄마다 칸을 ' | '로 잇고, 지시와 주제를 담는다", () => {
+    const m = buildEditMessages({ request: "코딩 캠프 운영 계획", oldSubject: "AI 해커톤", newSubject: "코딩 캠프",
+      draft: { title: "코딩 캠프 운영 계획", body: [{ type: "p", text: "해커톤 참가 학생" }, { type: "table", rows: [[{ text: "항목" }, { text: "금액" }], [{ text: "간식비" }, { text: "200,000원" }]] }] } });
+    expect(m.user).toContain("과거 주제: AI 해커톤\n새 주제: 코딩 캠프");
+    expect(m.user).toContain("제목: 코딩 캠프 운영 계획\n해커톤 참가 학생\n항목 | 금액\n간식비 | 200,000원");
+    expect(m.system).toContain('{"edits":[{"find":');
+    expect(m.system).toContain("[확인 필요]");
+    expect(m.system).toContain('{"edits":[]}');
   });
 });

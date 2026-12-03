@@ -1,4 +1,6 @@
 import type { EmbedderClient } from "../../ml/embedderClient";
+import { GeneratorOffer } from "./GeneratorOffer";
+import type { GeneratorView } from "./useGenerator";
 import { ChangeInputs } from "./ChangeInputs";
 import { DraftCard } from "./DraftCard";
 import { RequestCard } from "./RequestCard";
@@ -9,14 +11,15 @@ import { useEmbedderState } from "./useEmbedderState";
 import { useWriteSession } from "./useWriteSession";
 import styles from "./WriteScreen.module.css";
 
-export function WriteScreen({ data, embedder, now }: { data: AppData; embedder: EmbedderClient; now?: () => Date }) {
-  const session = useWriteSession(data, embedder, now);
+export function WriteScreen({ data, embedder, generator, now }: { data: AppData; embedder: EmbedderClient; generator?: GeneratorView; now?: () => Date }) {
+  const session = useWriteSession(data, embedder, now, generator);
   const embedderState = useEmbedderState(embedder);
   const { selected } = session;
   const content = selected === null ? null : selected.kind === "doc" ? selected.doc : selected.type.template;
 
   return (
     <main className={styles.screen}>
+      {generator && <GeneratorOffer generator={generator} />}
       <RequestCard query={session.query} outcome={session.outcome} embedderState={embedderState} onQueryChange={session.setQuery} onSearch={() => void session.search()} />
       {session.outcome && (
         <div className={styles.columns}>
@@ -36,6 +39,7 @@ export function WriteScreen({ data, embedder, now }: { data: AppData; embedder: 
       )}
       {session.draft && (
         <DraftCard draft={session.draft} findings={session.findings} recheckTables={session.recheckTables} notice={session.notice} feedbackSent={session.feedbackSent}
+          auto={session.auto} onStopAuto={session.stopAuto} onRevertAuto={session.revertAuto}
           onChange={session.editDraft} onCopyBody={() => void session.copyBody()} onCopyPrompt={() => void session.copyPrompt()} onFeedback={session.sendFeedback} />
       )}
     </main>

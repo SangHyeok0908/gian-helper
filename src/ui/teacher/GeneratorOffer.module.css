@@ -1,0 +1,2 @@
+.offer { display: flex; flex-direction: column; gap: var(--space-3); }
+.actions { display: flex; gap: var(--space-2); }

@@ -9,6 +9,11 @@ export interface SubstituteResult {
   draft: Draft; leftovers: string[]; oldSubject: string | null; newSubject: string | null; subjectChanged: boolean;
   /** New values written into the draft that differ from the past document's (for `review`). */
   accepted: string[];
+  /**
+   * Every value the teacher entered or confirmed that was written into the draft, changed or not (not [확인 필요],
+   * not an unconfirmed subject left as it was). Auto-replace must not touch these.
+   */
+  written: string[];
   /** Numbers with 원 or 명 from changed values' originals that the new values no longer contain (spec 9.2). */
   staleNumbers: string[];
 }
@@ -30,6 +35,7 @@ function sanitize(value: string): string {
 export function substitute(source: Source, input: DraftInput): SubstituteResult {
   const leftovers = new Set<string>();
   const accepted = new Set<string>();
+  const written = new Set<string>();
   const staleNumbers = new Set<string>();
   const newValues = new Map<string, string>();
   let oldSubject: string | null = null;
@@ -46,6 +52,7 @@ export function substitute(source: Source, input: DraftInput): SubstituteResult 
       const kept = numberTokens(value);
       for (const n of numberTokens(f.original)) if (!kept.includes(n)) staleNumbers.add(n);
     }
+    if (value !== MISSING && !(f.kind === "subject" && !input.subjectConfirmed && value === f.original)) written.add(value);
     if (f.kind === "subject") {
       oldSubject = f.original;
       newSubject = typed === "" ? null : typed;
@@ -74,5 +81,5 @@ export function substitute(source: Source, input: DraftInput): SubstituteResult 
     const following = fixable ? fixJosa(value, particle) + text.slice(loc.end + particle.length) : text.slice(loc.end);
     draft = setUnitText(draft, loc, text.slice(0, loc.start) + value + following);
   }
-  return { draft, leftovers: [...leftovers], oldSubject, newSubject, subjectChanged, accepted: [...accepted], staleNumbers: [...staleNumbers] };
+  return { draft, leftovers: [...leftovers], oldSubject, newSubject, subjectChanged, accepted: [...accepted], written: [...written], staleNumbers: [...staleNumbers] };
 }

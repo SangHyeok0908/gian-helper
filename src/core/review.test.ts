@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { hackathon } from "../../fixtures/authoring/reference";
 import { buildDocument } from "../../fixtures/lib/markup";
+import { unitKey } from "./units";
 import { review, summarize, tablesToRecheck } from "./review";
 import { initialValues, substitute, type Source } from "./substitute";
 import type { Block } from "./types";
@@ -113,5 +114,12 @@ describe("review", () => {
   it("orders findings by unit then start", () => {
     const f = review({ title: "○○○ 2025", body: [{ type: "p", text: "2025 [확인 필요]" }] }, ["2025"]);
     expect(f.map((x) => [x.unit.in, x.start])).toEqual([["title", 0], ["title", 4], ["body", 0], ["body", 5]]);
+  });
+
+  it("자동 교체는 적용한 글자 단위의 replace에만 표시하고, 미입력·과거 값이 겹치면 그쪽을 남긴다", () => {
+    const draft = { title: "코딩 캠프 계획", body: [{ type: "p" as const, text: "코딩 캠프 [확인 필요]" }] };
+    const f = review(draft, [], [], [], [{ id: 1, find: "해커톤", replace: "코딩 캠프", units: ["b0"] }]);
+    expect(f.map((x) => [x.kind, unitKey(x.unit), x.text])).toEqual([["auto", "b0", "코딩 캠프"], ["missing", "b0", "[확인 필요]"]]);
+    expect(summarize(f)).toEqual({ missing: 1, leftover: 0 });
   });
 });
