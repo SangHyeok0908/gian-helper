@@ -1,4 +1,4 @@
-// 임베딩 모델 후보를 같은 가상 데이터로 비교한다. 결과 해설은 docs/embedding-model-comparison.md에 있다.
+// 임베딩 모델 후보를 같은 가상 데이터로 비교한다. 결과 해설은 docs/임베딩-모델-비교-측정.md에 있다.
 // 실행: npm run eval:embeddings [-- <후보 key> ...]   (key를 생략하면 모든 후보를 측정)
 // 모델 파일 저장 위치를 바꾸려면 EMBED_CACHE_DIR 환경 변수를 지정한다. 모든 후보를 처음 내려받으면 약 3GB이다.
 import { readFileSync } from "node:fs";
