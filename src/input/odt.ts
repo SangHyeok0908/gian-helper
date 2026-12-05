@@ -26,9 +26,17 @@ function parse(bytes: Uint8Array): Document {
 
 interface Range { inside: boolean; started: boolean; ended: boolean }
 
-/** Lines of one text:p / text:h. Text outside the body range is dropped; bookmarks move the range. */
-function paragraphLines(el: Element, range: Range | null): string[] {
-  const lines: string[] = [];
+/** Tables of the text boxes in one draw:frame. K-에듀파인 often stores a body table as text:p > draw:frame > draw:text-box > table:table. */
+function boxedTables(frame: Element): Element[] {
+  return kids(frame).filter((e) => e.localName === "text-box").flatMap((box) => kids(box).filter((e) => e.localName === "table"));
+}
+
+/**
+ * Lines of one text:p / text:h. Text outside the body range is dropped; bookmarks move the range.
+ * With `tables` on, a boxed table inside the range ends the current line and is returned in its place.
+ */
+function paragraphParts(el: Element, range: Range | null, tables: boolean): (string | Element)[] {
+  const lines: (string | Element)[] = [];
   let line = "";
   const on = (): boolean => range === null || range.inside;
   const walk = (node: Node): void => {
@@ -45,12 +53,20 @@ function paragraphLines(el: Element, range: Range | null): string[] {
       else if (name === "line-break") { if (on()) { lines.push(line); line = ""; } }
       else if (name === "bookmark-start" && range && fieldOf(e) === BODY_FIELD) { range.inside = true; range.started = true; }
       else if (name === "bookmark-end" && range && fieldOf(e) === BODY_FIELD) { range.inside = false; range.ended = true; }
+      else if (name === "frame" && tables && on()) {
+        const found = boxedTables(e);
+        if (found.length > 0) { lines.push(line, ...found); line = ""; }
+      }
       else if (!SKIPPED.has(name)) walk(e);
     }
   };
   walk(el);
   lines.push(line);
-  return lines.map(clean).filter((l) => l !== "");
+  return lines.map((l) => (typeof l === "string" ? clean(l) : l)).filter((l) => l !== "");
+}
+
+function paragraphLines(el: Element, range: Range | null): string[] {
+  return paragraphParts(el, range, false) as string[];
 }
 
 /** Paragraphs and nested tables inside a cell, joined as the brief says. */
@@ -115,7 +131,9 @@ export function odtToContent(bytes: Uint8Array): OdtContent {
     for (const child of kids(el)) {
       const name = child.localName;
       if (name === "p" || name === "h") {
-        for (const text of paragraphLines(child, range)) body.push({ type: "p", text });
+        for (const part of paragraphParts(child, range, true)) {
+          body.push(typeof part === "string" ? { type: "p", text: part } : { type: "table", rows: tableRows(part) });
+        }
       } else if (name === "table") {
         if (range.inside) body.push({ type: "table", rows: tableRows(child) });
         else walk(child);
