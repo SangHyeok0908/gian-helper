@@ -35,9 +35,10 @@ npm run fixture:admin  # 변환·검수 화면용 가상 원문 재생성
 npm run eval:search    # 검색 적중률 측정
 npm run eval:embeddings  # 임베딩 모델 후보 비교(후보 모델 약 3GB를 내려받습니다)
 npm run docs:record    # README의 화면 녹화(GIF) 재생성(이 PC의 Chrome을 씁니다)
+npm run docs:record:auto  # 초안 자동 교체의 화면 녹화 재생성(초안 보조 모델을 내려받습니다)
 ```
 
-README의 화면 녹화는 `npm run docs:record`로 만들며, 화면이 바뀌면 다시 만듭니다.
+README의 화면 녹화는 `npm run docs:record`로 만들며, 화면이 바뀌면 다시 만듭니다. 초안 자동 교체의 화면 녹화는 `npm run docs:record:auto`로 따로 만듭니다. 이 명령은 WebGPU 조건을 갖춘 PC에서만 실행되고, 실행할 때마다 초안 보조 모델(`GENERATOR.modelId`)을 내려받습니다.
 
 `npm run dev`와 `npm run build`는 먼저 ONNX 런타임 파일을 `public/ort/`로 복사합니다. 의미 검색 모델은 데이터 파일을 불러오면 바로 내려받기 시작하므로, 이때 모델 저장소(`EMBEDDING.remoteHost`)에 접속할 수 있어야 합니다. `npm run eval:search`도 같은 모델을 사용합니다.
 
@@ -202,6 +203,22 @@ flowchart TD
 - **쓸 수 없는 PC**: WebGPU 조건을 갖추지 못한 PC에서는 작성 화면에 자동 교체와 관련된 안내가 나타나지 않습니다. 자동 교체가 실패하거나 사용할 수 없어도 치환 초안과 senGPT용 프롬프트는 그대로 쓸 수 있습니다.
 
 기본 모델과 내려받기 용량은 `src/config.ts`의 `GENERATOR.modelId`와 `GENERATOR.downloadMB`에 있습니다. 교체를 검증하는 규칙은 [설계 문서 9.4절](docs/superpowers/specs/2026-11-25-기안-작성-도우미-설계.md#94-브라우저-모델의-자동-교체)에, PC가 갖추어야 하는 조건과 상태별 동작은 [설계 문서 9.5절](docs/superpowers/specs/2026-11-25-기안-작성-도우미-설계.md#95-pc-사양-검사)에 있습니다.
+
+아래의 화면 녹화는 가상 데이터 파일로 자동 교체를 실행한 모습입니다. 「과학 탐구 대회 운영 계획」을 참고하여 주제가 다른 "수학 체험전"의 초안을 만들면, 본문에 남아 있던 과거 주제의 표현을 모델이 찾아 바꿉니다. 모델의 출력은 실행할 때마다 다를 수 있습니다.
+
+<details>
+<summary>자동 교체 켜기: 모델 내려받기와 확인란</summary>
+
+![설정 화면에서 초안 보조 모델을 내려받고, 초안을 만든 뒤 자동 교체 실행 확인란을 켜는 화면](docs/화면-녹화/선생님용-3-자동-교체-켜기.gif)
+
+</details>
+
+<details>
+<summary>자동 교체 결과: 바뀐 표현 확인과 되돌리기</summary>
+
+![주제를 고쳐 초안을 만들면 자동 교체가 실행되고, 바뀐 표현을 파란색으로 확인한 뒤 되돌리는 화면](docs/화면-녹화/선생님용-4-자동-교체-결과.gif)
+
+</details>
 
 ### 측정 화면 `#/eval`
 
