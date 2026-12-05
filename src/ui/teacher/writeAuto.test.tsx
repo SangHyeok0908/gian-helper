@@ -400,8 +400,8 @@ it("기본 서식에서는 실행하지 않는다", async () => {
   expect(within(draftCard()).queryByRole("status")).not.toBeInTheDocument();
 });
 
-it("자동 교체 기본값이 켜짐(지금 배포값)이면 쓰기 화면에 내려받기 제안이 나온다", () => {
+it("자동 교체 기본값이 꺼짐(지금 배포값)이면 쓰기 화면에 내려받기 제안이 없다", () => {
   renderWrite(fakeGenerator({ offerPending: true, autoReplace: false, capability: { status: "not-downloaded", modelId: "test-model", checkedAt: "" } }, "idle"));
-  expect(screen.getByText("이 PC에서 초안 보조 모델을 사용할 수 있습니다")).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "나중에" })).toBeInTheDocument();
+  expect(screen.queryByText("이 PC에서 초안 보조 모델을 사용할 수 있습니다")).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "나중에" })).not.toBeInTheDocument();
 });
