@@ -4,18 +4,11 @@
 // 내보내기와 검색은 검색 모델을 모델 저장소에서 내려받으므로 네트워크가 필요하다.
 import { mkdirSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { chromium, type Locator, type Page } from "playwright-core";
-import sharp from "sharp";
+import { join } from "node:path";
+import { chromium, type Locator } from "playwright-core";
 import { createServer } from "vite";
+import { OUT, Recorder, ROOT, VIEWPORT } from "./recording";
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const OUT = join(ROOT, "docs/화면-녹화");
-const VIEWPORT = { width: 1120, height: 700 };
-// 한 장면을 보여 주는 시간(ms). before는 누를 곳을 표시한 장면, after는 동작한 결과의 장면, last는 GIF의 마지막 장면이다.
-// 자막을 읽고 화면에서 바뀐 곳을 찾을 수 있는 길이로 정했다.
-const HOLD = { before: 1600, after: 2200, last: 4500 };
 const EXPORT_TIMEOUT = Number(process.env.RECORD_EXPORT_TIMEOUT_MS ?? 5 * 60_000); // 검색 모델을 내려받는 시간을 포함한다
 
 const REGISTER = join(ROOT, "fixtures/admin/register-2026-11.csv");
@@ -29,66 +22,6 @@ const DATA_FILE = join(ROOT, "fixtures/dist/gian-sample-2026-11.json");
 const QUERY = "선배를 초청해서 직업 이야기를 듣는 강연 계획";
 const PAST_TITLE = "2024학년도 진로 특강 운영 계획";
 const NEW_SUBJECT = "선배 초청 직업 강연";
-
-type Frame = { png: Buffer; delay: number };
-
-/** 화면 아래의 자막에 가려지지 않도록 요소를 화면 가운데로 옮긴다. */
-const center = (target: Locator) => target.evaluate((el) => el.scrollIntoView({ block: "center" }));
-
-class Recorder {
-  private frames: Frame[] = [];
-  constructor(private page: Page) {}
-
-  async caption(text: string) {
-    await this.page.evaluate((t) => {
-      let el = document.getElementById("rec-caption");
-      if (!el) {
-        el = document.createElement("div");
-        el.id = "rec-caption";
-        el.style.cssText =
-          "position:fixed;left:0;right:0;bottom:0;z-index:99999;padding:10px 16px;background:#1f2937;color:#fff;font:600 16px/1.4 Pretendard,sans-serif;";
-        document.body.appendChild(el);
-      }
-      el.textContent = t;
-    }, text);
-  }
-
-  async shot(delay: number) {
-    this.frames.push({ png: await this.page.screenshot({ type: "png" }), delay });
-  }
-
-  /** 누를 곳을 빨간 테두리로 표시한 장면을 남긴 뒤에 동작을 실행하고, 결과 장면을 남긴다. */
-  async step(text: string, target: Locator, action: () => Promise<unknown>, settled?: Locator) {
-    await this.caption(text);
-    await center(target);
-    await target.evaluate((el) => {
-      (el as HTMLElement).style.outline = "3px solid #e5484d";
-      (el as HTMLElement).style.outlineOffset = "2px";
-    });
-    await this.shot(HOLD.before);
-    await target.evaluate((el) => {
-      (el as HTMLElement).style.outline = "";
-      (el as HTMLElement).style.outlineOffset = "";
-    }).catch(() => undefined); // 동작 전에 지우며, 화면이 바뀌어 요소가 사라진 경우는 무시한다
-    await action();
-    if (settled) {
-      await settled.waitFor();
-      await center(settled);
-    }
-    await this.caption(text);
-    await this.shot(HOLD.after);
-  }
-
-  async save(name: string) {
-    this.frames[this.frames.length - 1].delay = HOLD.last;
-    const file = join(OUT, name);
-    await sharp(this.frames.map((f) => f.png), { join: { animated: true } })
-      .gif({ delay: this.frames.map((f) => f.delay), loop: 0, effort: 10 })
-      .toFile(file);
-    console.log(`${name}: ${this.frames.length}장`);
-    this.frames = [];
-  }
-}
 
 /** `root` 아래에서 `text`가 처음 나오는 곳을 선택한다(검수 화면이 선택 영역을 읽는다). */
 async function selectText(root: Locator, text: string) {
