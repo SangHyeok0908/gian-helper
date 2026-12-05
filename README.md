@@ -112,7 +112,7 @@ flowchart TD
 
 ### 사용 조건
 
-- 브라우저가 WebGPU(`navigator.gpu`)를 지원해야 합니다. Windows의 최신 Chrome과 Edge가 대상입니다.
+- 브라우저가 WebGPU(`navigator.gpu`)를 지원해야 합니다. Windows 또는 Mac의 최신 Chrome이 대상입니다.
 - 어댑터가 `shader-f16` 기능을 지원해야 합니다(모델 이름에 `q4f16`이 들어 있는 모델이 요구합니다).
 - 어댑터의 `maxStorageBufferBindingSize`가 128MiB 이상, `maxBufferSize`가 256MiB 이상이어야 합니다.
 - 모델을 한 번 내려받아야 합니다. 지금 기본 모델은 `gemma3-1b-it-q4f16_1-MLC`이며 `GENERATOR.downloadMB` 기준 약 609MB입니다(후보 `Qwen3-1.7B-q4f16_1-MLC`는 991MB, `Qwen3.5-2B-q4f16_1-MLC`는 1,090MB). 한 번 내려받으면 브라우저에 저장됩니다.
@@ -230,7 +230,7 @@ fixtures/     가상 데이터 원본, 생성된 데이터 파일, 시험 요청
 
 - 의미 검색용 모델은 처음 한 번 `huggingface.co`에서 내려받습니다. 접속할 수 없으면 키워드 검색으로 자동 전환되며, 키워드 검색은 표현이 다른 요청(예: 「운동회」와 「체육 대회」)에 약합니다.
 - 검색 적중률은 가상 데이터 기준입니다. 실제 학교 문서의 결과는 이와 다를 수 있습니다.
-- 지원 브라우저는 Windows의 최신 Chrome과 Edge입니다.
+- 지원 브라우저는 Windows 또는 Mac의 최신 Chrome입니다.
 - 변환·검수 화면이 본문 안의 표를 읽는 방식은 가상 본문 파일로만 시험했고, 표가 있는 실제 `.odt`로는 아직 확인하지 않았습니다.
 - `dist/ort/`의 ONNX 런타임 파일이 약 86MB의 대부분을 차지합니다. 개발 중 Chromium 기반 브라우저에서 확인했을 때는 `ort-wasm-simd-threaded.asyncify` 변형(.mjs와 .wasm)만 있어도 모델이 읽혔습니다. 다른 브라우저나 환경에서 어떤 변형이 읽히는지는 측정하지 않았습니다.
 - 초안 자동 교체는 가장 낮은 사양의 교무실 PC(LG gram 15U590, Intel UHD Graphics 620)에서 쓸 수 없습니다. 2026-12-04에 `#/eval`로 측정한 두 후보가 모두 사례를 끝내지 못했고, 측정 도중에 WebGPU 장치가 사라진 뒤에는 Chrome을 다시 시작하기 전까지 모든 사이트에서 WebGPU를 쓸 수 없었습니다. 그런데 이 PC는 `probeGpu`의 사양 검사(WebGPU 어댑터, `shader-f16`, 버퍼 한도)를 통과하므로, 지금의 검사만으로는 이런 PC를 가려내지 못합니다.
