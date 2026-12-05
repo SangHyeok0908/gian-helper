@@ -55,6 +55,23 @@ describe("odtToContent", () => {
     expect(r.docNumber).toBe("가상-1");
   });
 
+  // K-에듀파인은 본문의 표를 문단 안의 글상자(draw:frame > draw:text-box)에 넣어 저장하기도 한다.
+  it("keeps a table that sits in a text box anchored in a body paragraph, in reading order", () => {
+    const cell = (text: string, attrs = ""): string => `<table:table-cell${attrs}><text:p>${text}</text:p></table:table-cell>`;
+    const boxed = `<draw:frame><draw:text-box><table:table><table:table-column/>` +
+      `<table:table-row>${cell("구성", ` table:number-rows-spanned="2"`)}${cell("성명")}</table:table-row>` +
+      `<table:table-row><table:covered-table-cell/>${cell("소속")}</table:table-row>` +
+      `</table:table></draw:text-box></draw:frame>`;
+    const table: Block = { type: "table", rows: [[{ text: "구성", rowSpan: 2 }, { text: "성명" }], [{ text: "소속" }]] };
+    const r = odtToContent(zipContent(wrap(
+      `<text:p><text:bookmark-start text:name="${BODY}"/>  다. 위원</text:p>` +
+      `<text:p><text:s text:c="4"/>${boxed} </text:p>` +
+      `<text:p>앞${boxed}뒤</text:p>` +
+      `<text:p>끝<text:bookmark-end text:name="${BODY}"/>${boxed}</text:p>`,
+    )));
+    expect(r.body).toEqual([p("  다. 위원"), table, p("앞"), table, p("뒤"), p("끝")]);
+  });
+
   it("splits paragraphs at line breaks, trims, and normalizes characters", () => {
     const r = odtToContent(zipContent(wrap(
       `<text:p><text:bookmark-start text:name="${BODY}"/>가​나<text:line-break/>  다  라﻿  </text:p><text:p>   </text:p><text:h>제목\r\n줄</text:h><text:p>끝<text:bookmark-end text:name="${BODY}"/></text:p>`,
