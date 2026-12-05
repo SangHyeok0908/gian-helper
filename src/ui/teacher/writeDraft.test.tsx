@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { SENGPT_URL } from "../../config";
 import { parseDataFile } from "../../core/dataFile";
 import type { EmbedderClient } from "../../ml/embedderClient";
 import { appendUsage } from "../../storage/teacherDb";
@@ -278,11 +279,14 @@ test("새 검색을 하면 이전 초안과 안내가 사라진다", async () =>
   expect(screen.queryByRole("status")).not.toBeInTheDocument();
 });
 
-test("SENGPT_URL이 비어 있으면 [senGPT 열기]를 표시하지 않는다", async () => {
+test("프롬프트를 복사하면 SENGPT_URL로 가는 [senGPT 열기]를 새 탭 링크로 표시한다", async () => {
   await draftWithTwoFields();
   await user.click(screen.getByRole("button", { name: "senGPT용 프롬프트 복사" }));
   await screen.findByRole("status");
-  expect(screen.queryByRole("link", { name: "senGPT 열기" })).not.toBeInTheDocument();
+  expect(SENGPT_URL).toMatch(/^https:\/\//);
+  const link = screen.getByRole("link", { name: "senGPT 열기" });
+  expect(link).toHaveAttribute("href", SENGPT_URL);
+  expect(link).toHaveAttribute("target", "_blank");
 });
 
 test("기본 서식의 행사명은 비어 있고 과거 값으로 취급하지 않는다", async () => {
