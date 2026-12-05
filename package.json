@@ -24,6 +24,8 @@
     "@vitejs/plugin-react": "^6.3.0",
     "fake-indexeddb": "^6.2.8",
     "jsdom": "^31.0.1",
+    "playwright-core": "^1.65.2",
+    "sharp": "^0.35.6",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.3.8",
@@ -38,6 +40,7 @@
     "fixture:admin": "tsx scripts/build-admin-fixture.ts",
     "fixture:build": "tsx scripts/build-fixture.ts",
     "eval:search": "tsx scripts/eval-search.ts",
+    "docs:record": "node scripts/copy-ort.mjs && tsx scripts/record-usage.ts",
     "eval:embeddings": "tsx scripts/compare-embeddings.ts"
   }
 }
