@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { GENERATOR } from "../../config";
 import type { Capability } from "../../ml/capability";
 import { GeneratorCard } from "./GeneratorCard";
 import { GeneratorOffer } from "./GeneratorOffer";
@@ -53,7 +54,8 @@ test("내려받기 전에는 크기를 안내하고 모델 내려받기", async 
 
 test("모델 id를 모르면 기본 모델의 크기를 쓴다", () => {
   render(<GeneratorCard generator={view({}, "not-downloaded", "")} />);
-  expect(screen.getByText(/약 609MB/)).toBeInTheDocument();
+  const size = GENERATOR.downloadMB[GENERATOR.modelId].toLocaleString("ko-KR");
+  expect(screen.getByText(new RegExp(`약 ${size}MB`))).toBeInTheDocument();
 });
 
 test("내려받는 중에는 진행률", () => {
