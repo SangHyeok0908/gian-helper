@@ -4,6 +4,7 @@ import { encodeVector, parseDataFile, validateContent } from "../../src/core/dat
 import { groupKeyOf, groups } from "./documents";
 import { assembleEvalDataFile, evalDocTypes, evalDocuments } from "./index";
 import { areas, programs } from "./programs";
+import queries from "./queries.json";
 
 const TYPES = ["event-plan", "result-report", "instructor-fee", "operating-expense", "meeting-expense"];
 const count = (t: string) => evalDocuments.filter((d) => d.typeId === t).length;
@@ -62,5 +63,23 @@ describe("측정용 가상 기안", () => {
     const v = encodeVector(new Float32Array(EMBEDDING.dim));
     const parsed = parseDataFile(JSON.parse(JSON.stringify(assembleEvalDataFile(evalDocuments.map(() => v)))));
     expect(parsed.ok).toBe(true);
+  });
+});
+
+describe("측정용 요청", () => {
+  const used = queries.filter((q) => !("excluded" in q));
+  it("정답이 있는 요청이 100건 이상, 정답이 없는 요청이 15건 이상 30건 이하이다", () => {
+    expect(used.filter((q) => q.groups.length > 0).length).toBeGreaterThanOrEqual(100);
+    const none = used.filter((q) => q.groups.length === 0).length;
+    expect(none).toBeGreaterThanOrEqual(15);
+    expect(none).toBeLessThanOrEqual(30);
+  });
+  it("id와 요청 문장이 겹치지 않는다", () => {
+    expect(new Set(queries.map((q) => q.id)).size).toBe(queries.length);
+    expect(new Set(queries.map((q) => q.query.trim())).size).toBe(queries.length);
+  });
+  it("정답으로 적힌 묶음이 모두 존재한다", () => {
+    const keys = new Set(groups.map((g) => g.key));
+    for (const q of queries) for (const g of q.groups) expect(keys.has(g), `${q.id}: ${g}`).toBe(true);
   });
 });
