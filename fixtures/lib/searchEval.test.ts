@@ -1,0 +1,93 @@
+import { describe, expect, it } from "vitest";
+import type { IndexedDoc } from "../../src/core/search/rank";
+import { evaluateQueries, formatReport, type EvalQuery, type QueryResult } from "./searchEval";
+
+const v = (x: number, y: number) => new Float32Array([x, y]);
+const docs: [string, string, Float32Array][] = [
+  ["d1", "코딩 캠프 운영 계획", v(1, 0)],
+  ["d2", "독서 토론 계획", v(0, 1)],
+  ["d3", "체육 대회", v(0, 1)],
+  ["d4", "진로 특강", v(0, 1)],
+  ["d5", "동아리 발표회", v(0, 1)],
+];
+const semanticIndex: IndexedDoc[] = docs.map(([id, text, vector]) => ({ id, text, vector }));
+const keywordIndex: IndexedDoc[] = docs.map(([id, text]) => ({ id, text, vector: null }));
+const run = (queries: EvalQuery[], vectors: Float32Array[]) => evaluateQueries({ queries, queryVectors: vectors, semanticIndex, keywordIndex });
+
+describe("evaluateQueries", () => {
+  it("정답이 상위 3건 안에 있으면 hit와 rankHit가 참이다", () => {
+    const [r] = run([{ id: "q-1", query: "코딩 캠프", relevant: ["d1"] }], [v(1, 0)]);
+    expect(r.answerable).toBe(true);
+    expect(r.semantic).toMatchObject({ hit: true, rankHit: true, noMatch: false });
+    expect(r.keyword).toMatchObject({ hit: true, rankHit: true, noMatch: false });
+    expect(r.keyword.topScore).toBe(1);
+  });
+
+  it("1위 점수가 기준값보다 낮으면 hit는 거짓이고 noMatch는 참이지만 rankHit는 순위로 판정한다", () => {
+    // 글자쌍 7개 중 "코딩" 하나만 겹쳐서 키워드 점수가 기준값보다 낮다
+    const [r] = run([{ id: "q-2", query: "가나다라마바 코딩", relevant: ["d1"] }], [v(0.3, 1)]);
+    expect(r.keyword).toMatchObject({ hit: false, rankHit: true, noMatch: true });
+    expect(r.keyword.topScore).toBeCloseTo(1 / 7, 6);
+    // 의미 검색에서는 다른 문서 네 건의 점수가 더 높아서 정답이 상위 3건 밖이다
+    expect(r.semantic).toMatchObject({ hit: false, rankHit: false, noMatch: false });
+  });
+
+  it("정답이 없는 요청은 answerable이 거짓이다", () => {
+    const [r] = run([{ id: "q-3", query: "급식실 소독", relevant: [] }], [v(1, 1)]);
+    expect(r.answerable).toBe(false);
+    expect(r.keyword.hit).toBe(false);
+    expect(r.keyword.noMatch).toBe(true);
+  });
+
+  it("tag를 결과에 그대로 옮긴다", () => {
+    const [r] = run([{ id: "q-4", query: "코딩 캠프", relevant: ["d1"], tag: "same" }], [v(1, 0)]);
+    expect(r.tag).toBe("same");
+  });
+
+  it("색인에 없는 정답 id가 있으면 요청 id를 알리며 중단한다", () => {
+    expect(() => run([{ id: "q-9", query: "가", relevant: ["없음"] }], [v(1, 0)])).toThrow("요청 q-9: 색인에 없는 정답 없음");
+  });
+});
+
+const mode = (hit: boolean, topScore = 0.5) => ({ hit, rankHit: hit, noMatch: !hit, topScore });
+const result = (id: string, semantic: boolean, keyword: boolean, tag?: string): QueryResult =>
+  ({ id, answerable: true, tag, semantic: mode(semantic), keyword: mode(keyword) });
+
+describe("formatReport", () => {
+  const results: QueryResult[] = [
+    result("a", true, true, "same"),
+    result("b", true, false, "same"),
+    result("c", false, false, "same"),
+    { id: "n", answerable: false, semantic: mode(false, 0.3), keyword: mode(false, 0.1) },
+  ];
+
+  it("방식별 적중률과 95% 구간을 적는다", () => {
+    const report = formatReport(results);
+    expect(report).toContain("2/3 (66.7%)");
+    expect(report).toContain("1/3 (33.3%)");
+    expect(report).toMatch(/95% 구간 \d+\.\d%~\d+\.\d%/);
+  });
+
+  it("짝지은 비교의 네 칸 건수와 p값을 적는다", () => {
+    const report = formatReport(results);
+    expect(report).toContain("의미 검색만 적중 1");
+    expect(report).toContain("키워드 검색만 적중 0");
+    expect(report).toContain("둘 다 적중 1");
+    expect(report).toContain("둘 다 실패 1");
+    expect(report).toContain("p = 1.000");
+  });
+
+  it("정답이 없는 요청이 찾지 못함으로 나온 건수를 적는다", () => {
+    expect(formatReport(results)).toContain("1/1 (100.0%)");
+  });
+
+  it("한 구분의 요청이 0건이어도 0/0 (-)로 적는다", () => {
+    const report = formatReport(results, ["same", "paraphrase"]);
+    expect(report).toContain("[paraphrase]");
+    expect(report).toContain("0/0 (-)");
+  });
+
+  it("요청이 하나도 없어도 오류 없이 적는다", () => {
+    expect(formatReport([])).toContain("0/0 (-)");
+  });
+});
