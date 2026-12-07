@@ -1,0 +1,16 @@
+# 빌드 결과물과 복사해 온 파일
+dist
+public/ort
+
+# 스크립트가 만드는 데이터 파일(npm run fixture:build, npm run fixture:search-eval)
+fixtures/dist
+
+package-lock.json
+
+# 문서는 표와 도식의 모양을 손으로 맞추므로 포매터를 적용하지 않는다.
+*.md
+
+.claude
+.superpowers
+.worktrees
+K-에듀파인_데이터

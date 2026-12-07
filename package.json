@@ -25,6 +25,7 @@
     "fake-indexeddb": "^6.2.8",
     "jsdom": "^31.0.1",
     "playwright-core": "^1.65.2",
+    "prettier": "3.10.2",
     "sharp": "^0.35.6",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
@@ -45,6 +46,8 @@
     "eval:embeddings": "tsx scripts/compare-embeddings.ts",
     "fixture:search-eval": "tsx scripts/build-search-eval.ts",
     "eval:search:large": "tsx scripts/eval-search-large.ts",
-    "eval:search:real": "tsx scripts/eval-search-real.ts"
+    "eval:search:real": "tsx scripts/eval-search-real.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   }
 }
