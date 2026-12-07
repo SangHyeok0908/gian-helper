@@ -1,5 +1,13 @@
 import { describe, it, expect } from "vitest";
-import { parseEdits, applyEdits, revertEdit, liveEdits, autoReplaceTopic, type ProposedEdit, type DiscardReason } from "./edits";
+import {
+  parseEdits,
+  applyEdits,
+  revertEdit,
+  liveEdits,
+  autoReplaceTopic,
+  type ProposedEdit,
+  type DiscardReason,
+} from "./edits";
 import { getUnitText, setUnitText } from "./units";
 import type { Draft, TableBlock } from "./types";
 import type { SubstituteResult } from "./substitute";
@@ -10,15 +18,32 @@ const draft: Draft = {
     { type: "p", text: "해커톤 참가 학생은 [확인 필요]까지 신청합니다." },
     { type: "p", text: "  가. 장소: AI 융합교실" },
     { type: "p", text: "붙임  운영 계획서 1부.  끝." },
-    { type: "table", rows: [[{ text: "항목" }, { text: "금액" }], [{ text: "해커톤 간식비" }, { text: "200,000원" }]] },
+    {
+      type: "table",
+      rows: [
+        [{ text: "항목" }, { text: "금액" }],
+        [{ text: "해커톤 간식비" }, { text: "200,000원" }],
+      ],
+    },
   ],
 };
-const winter: Draft = { ...draft, body: [{ type: "p", text: "겨울 AI 해커톤 참가 학생은 [확인 필요]까지 신청합니다." }, ...draft.body.slice(1)] };
+const winter: Draft = {
+  ...draft,
+  body: [
+    { type: "p", text: "겨울 AI 해커톤 참가 학생은 [확인 필요]까지 신청합니다." },
+    ...draft.body.slice(1),
+  ],
+};
 
 describe("parseEdits", () => {
   it("울타리와 생각 단계를 벗기고, 문자열 쌍만 쓴다", () => {
-    expect(parseEdits('```json\n{"edits":[{"find":"a","replace":"b"}]}\n```')).toEqual({ edits: [{ find: "a", replace: "b" }], invalid: 0 });
-    expect(parseEdits('<think>음</think>{"edits":[{"find":"a","replace":"b"},{"find":1}]}')).toEqual({ edits: [{ find: "a", replace: "b" }], invalid: 1 });
+    expect(parseEdits('```json\n{"edits":[{"find":"a","replace":"b"}]}\n```')).toEqual({
+      edits: [{ find: "a", replace: "b" }],
+      invalid: 0,
+    });
+    expect(
+      parseEdits('<think>음</think>{"edits":[{"find":"a","replace":"b"},{"find":1}]}'),
+    ).toEqual({ edits: [{ find: "a", replace: "b" }], invalid: 1 });
     expect(parseEdits("교체할 것이 없습니다")).toBeNull();
     expect(parseEdits('{"edits":"a"}')).toBeNull();
   });
@@ -28,9 +53,13 @@ describe("applyEdits", () => {
   it("모든 글자 단위에 적용하고 표의 구조는 그대로 둔다", () => {
     const before = JSON.stringify(draft);
     const out = applyEdits(draft, [{ find: "해커톤", replace: "코딩 캠프" }], []);
-    expect(getUnitText(out.draft, { in: "body", block: 0 })).toBe("코딩 캠프 참가 학생은 [확인 필요]까지 신청합니다.");
+    expect(getUnitText(out.draft, { in: "body", block: 0 })).toBe(
+      "코딩 캠프 참가 학생은 [확인 필요]까지 신청합니다.",
+    );
     expect(getUnitText(out.draft, { in: "body", block: 3, cell: [1, 0] })).toBe("코딩 캠프 간식비");
-    expect(out.applied).toEqual([{ id: 1, find: "해커톤", replace: "코딩 캠프", units: ["b0", "b3:1:0"] }]);
+    expect(out.applied).toEqual([
+      { id: 1, find: "해커톤", replace: "코딩 캠프", units: ["b0", "b3:1:0"] },
+    ]);
     expect((out.draft.body[3] as TableBlock).rows.map((r) => r.length)).toEqual([2, 2]);
     expect(JSON.stringify(draft)).toBe(before);
   });
@@ -54,7 +83,11 @@ describe("applyEdits", () => {
   });
 
   it("protectedTexts와 겹치는 find는 버린다", () => {
-    const out = applyEdits(winter, [{ find: "AI 해커톤", replace: "코딩 캠프" }], ["겨울 AI 해커톤"]);
+    const out = applyEdits(
+      winter,
+      [{ find: "AI 해커톤", replace: "코딩 캠프" }],
+      ["겨울 AI 해커톤"],
+    );
     expect(out.discarded[0].reason).toBe("protected");
     expect(out.applied).toEqual([]);
     expect(out.draft).toEqual(winter);
@@ -64,12 +97,17 @@ describe("applyEdits", () => {
     const first = { find: "해커톤", replace: "코딩 캠프" };
     const second = { find: "해커톤", replace: "특강" };
     const out = applyEdits(draft, [first, second], []);
-    expect(out.applied).toEqual([{ id: 1, find: "해커톤", replace: "코딩 캠프", units: ["b0", "b3:1:0"] }]);
+    expect(out.applied).toEqual([
+      { id: 1, find: "해커톤", replace: "코딩 캠프", units: ["b0", "b3:1:0"] },
+    ]);
     expect(out.discarded).toEqual([{ edit: second, reason: "duplicate" }]);
   });
 
   it("find가 있는 글자 단위에 replace가 이미 있으면 replace-exists로 버린다", () => {
-    const p: Draft = { title: "제목", body: [{ type: "p", text: "코딩 캠프와 해커톤을 함께 합니다" }] };
+    const p: Draft = {
+      title: "제목",
+      body: [{ type: "p", text: "코딩 캠프와 해커톤을 함께 합니다" }],
+    };
     const out = applyEdits(p, [{ find: "해커톤", replace: "코딩 캠프" }], []);
     expect(out.discarded[0].reason).toBe("replace-exists");
     expect(out.applied).toEqual([]);
@@ -77,19 +115,36 @@ describe("applyEdits", () => {
   });
 
   it("앞 교체가 같은 글자 단위에 쓴 replace를 또 쓰면 replace-exists로 버린다", () => {
-    const out = applyEdits(draft, [{ find: "해커톤", replace: "코딩 캠프" }, { find: "참가 학생", replace: "코딩 캠프" }], []);
+    const out = applyEdits(
+      draft,
+      [
+        { find: "해커톤", replace: "코딩 캠프" },
+        { find: "참가 학생", replace: "코딩 캠프" },
+      ],
+      [],
+    );
     expect(out.applied).toHaveLength(1);
-    expect(out.discarded).toEqual([{ edit: { find: "참가 학생", replace: "코딩 캠프" }, reason: "replace-exists" }]);
+    expect(out.discarded).toEqual([
+      { edit: { find: "참가 학생", replace: "코딩 캠프" }, reason: "replace-exists" },
+    ]);
   });
 
   it("'합니다.'의 '다.'처럼 글자 뒤에 붙은 번호 글자는 서식 표지가 아니다", () => {
     const out = applyEdits(draft, [{ find: "신청합니다.", replace: "접수합니다." }], []);
     expect(out.applied).toHaveLength(1);
-    expect(getUnitText(out.draft, { in: "body", block: 0 })).toBe("해커톤 참가 학생은 [확인 필요]까지 접수합니다.");
+    expect(getUnitText(out.draft, { in: "body", block: 0 })).toBe(
+      "해커톤 참가 학생은 [확인 필요]까지 접수합니다.",
+    );
   });
 
   describe("서식 표지는 바꾸지 않는다 (C1)", () => {
-    const listed: Draft = { title: "제목", body: [{ type: "p", text: "  마. 담당 교사: 김교사" }, { type: "p", text: "붙임  운영 계획서 1부.  끝." }] };
+    const listed: Draft = {
+      title: "제목",
+      body: [
+        { type: "p", text: "  마. 담당 교사: 김교사" },
+        { type: "p", text: "붙임  운영 계획서 1부.  끝." },
+      ],
+    };
     it.each<ProposedEdit>([
       { find: "마", replace: "바" },
       { find: "1부.  끝", replace: "1부.  마침" },
@@ -103,7 +158,9 @@ describe("applyEdits", () => {
     it("교체한 결과가 새 서식 표지를 만들면 format-marker로 버린다", () => {
       const done: Draft = { title: "제목", body: [{ type: "p", text: "신청을 완료." }] };
       const out = applyEdits(done, [{ find: "완료", replace: "끝" }], []);
-      expect(out.discarded).toEqual([{ edit: { find: "완료", replace: "끝" }, reason: "format-marker" }]);
+      expect(out.discarded).toEqual([
+        { edit: { find: "완료", replace: "끝" }, reason: "format-marker" },
+      ]);
       expect(out.draft).toEqual(done);
     });
   });
@@ -122,14 +179,22 @@ describe("applyEdits", () => {
     it("교체한 결과가 표지를 새로 만들면 protected로 버린다", () => {
       const p: Draft = { title: "제목", body: [{ type: "p", text: "[확인 기간 필요]" }] };
       const out = applyEdits(p, [{ find: "확인 기간 필요", replace: "확인 필요" }], []);
-      expect(out.discarded).toEqual([{ edit: { find: "확인 기간 필요", replace: "확인 필요" }, reason: "protected" }]);
+      expect(out.discarded).toEqual([
+        { edit: { find: "확인 기간 필요", replace: "확인 필요" }, reason: "protected" },
+      ]);
       expect(out.draft).toEqual(p);
     });
 
     it("새 주제가 들어간 replace는 쓸 수 있다 (9.4의 예)", () => {
-      const out = applyEdits(draft, [{ find: "해커톤 참가 학생", replace: "특강 참가 학생" }], ["특강"]);
+      const out = applyEdits(
+        draft,
+        [{ find: "해커톤 참가 학생", replace: "특강 참가 학생" }],
+        ["특강"],
+      );
       expect(out.applied).toHaveLength(1);
-      expect(getUnitText(out.draft, { in: "body", block: 0 })).toBe("특강 참가 학생은 [확인 필요]까지 신청합니다.");
+      expect(getUnitText(out.draft, { in: "body", block: 0 })).toBe(
+        "특강 참가 학생은 [확인 필요]까지 신청합니다.",
+      );
     });
   });
 
@@ -138,14 +203,23 @@ describe("applyEdits", () => {
     const second = { find: "학생", replace: "캠프팀" };
     const out = applyEdits(p, [{ find: "해커톤", replace: "캠프" }, second], []);
     expect(out.discarded).toEqual([{ edit: second, reason: "replace-exists" }]);
-    expect(getUnitText(revertEdit(out.draft, out.applied[0]), { in: "body", block: 0 })).toBe("해커톤 참가 학생");
+    expect(getUnitText(revertEdit(out.draft, out.applied[0]), { in: "body", block: 0 })).toBe(
+      "해커톤 참가 학생",
+    );
     const inner = { find: "학생", replace: "캠" };
-    const back = applyEdits(p, [{ find: "해커톤", replace: "캠프" }, { find: "캠프 참가", replace: "행사 참가" }, inner], []);
+    const back = applyEdits(
+      p,
+      [{ find: "해커톤", replace: "캠프" }, { find: "캠프 참가", replace: "행사 참가" }, inner],
+      [],
+    );
     expect(back.discarded).toEqual([{ edit: inner, reason: "replace-exists" }]);
   });
 
   describe("숫자는 바꾸지 않는다 (I2)", () => {
-    const p: Draft = { title: "2025학년도 운영 계획", body: [{ type: "p", text: "대상: 희망 학생 30명, 제3회 해커톤" }] };
+    const p: Draft = {
+      title: "2025학년도 운영 계획",
+      body: [{ type: "p", text: "대상: 희망 학생 30명, 제3회 해커톤" }],
+    };
     it.each<ProposedEdit>([
       { find: "30명", replace: "24명" },
       { find: "2025학년도", replace: "2026학년도" },
@@ -160,7 +234,9 @@ describe("applyEdits", () => {
     it("숫자가 그대로면 적용한다", () => {
       const out = applyEdits(p, [{ find: "제3회 해커톤", replace: "제3회 코딩 캠프" }], []);
       expect(out.applied).toHaveLength(1);
-      expect(getUnitText(out.draft, { in: "body", block: 0 })).toBe("대상: 희망 학생 30명, 제3회 코딩 캠프");
+      expect(getUnitText(out.draft, { in: "body", block: 0 })).toBe(
+        "대상: 희망 학생 30명, 제3회 코딩 캠프",
+      );
     });
   });
 
@@ -183,7 +259,13 @@ describe("applyEdits", () => {
         { type: "p", text: "  마. 주요 성과: 학생 57명이 해커톤에 참가하였음." },
         { type: "p", text: "주요 활동: 해커톤 결선" },
         { type: "p", text: "위와 관련하여 지난해 해커톤 운영 결과를 다음과 같이 보고합니다: 요약" },
-        { type: "table", rows: [[{ text: "항목" }, { text: "해커톤 예산" }], [{ text: "해커톤 간식비" }, { text: "200,000원" }]] },
+        {
+          type: "table",
+          rows: [
+            [{ text: "항목" }, { text: "해커톤 예산" }],
+            [{ text: "해커톤 간식비" }, { text: "200,000원" }],
+          ],
+        },
       ],
     };
     it.each<ProposedEdit>([
@@ -209,12 +291,17 @@ describe("applyEdits", () => {
       const out = applyEdits(form, edits, []);
       expect(out.discarded).toEqual([]);
       expect(out.applied).toHaveLength(5);
-      expect(getUnitText(out.draft, { in: "body", block: 0 })).toBe("  다. 수강 대상: 코딩 캠프 참가 학생");
+      expect(getUnitText(out.draft, { in: "body", block: 0 })).toBe(
+        "  다. 수강 대상: 코딩 캠프 참가 학생",
+      );
       expect(getUnitText(out.draft, { in: "body", block: 4, cell: [0, 1] })).toBe("해커톤 예산");
     });
 
     it("한 줄짜리 표는 첫 줄도 바꾼다", () => {
-      const one: Draft = { title: "제목", body: [{ type: "table", rows: [[{ text: "해커톤 잔액 반납" }, { text: "27,000원" }]] }] };
+      const one: Draft = {
+        title: "제목",
+        body: [{ type: "table", rows: [[{ text: "해커톤 잔액 반납" }, { text: "27,000원" }]] }],
+      };
       const out = applyEdits(one, [{ find: "해커톤 잔액", replace: "캠프 잔액" }], []);
       expect(out.applied).toHaveLength(1);
     });
@@ -222,19 +309,36 @@ describe("applyEdits", () => {
 
   it("상한을 넘는 교체는 버리고, 앞 교체가 없앤 find는 not-found", () => {
     const many = Array.from({ length: 9 }, (_, i) => ({ find: `없음${i}`, replace: "x" }));
-    expect(applyEdits(draft, many, []).discarded.filter((d) => d.reason === "over-limit")).toHaveLength(1);
-    const chained = applyEdits(draft, [{ find: "해커톤 참가", replace: "캠프 참가" }, { find: "해커톤 참가 학생", replace: "x" }], []);
-    expect(chained.discarded).toEqual([{ edit: { find: "해커톤 참가 학생", replace: "x" }, reason: "not-found" }]);
+    expect(
+      applyEdits(draft, many, []).discarded.filter((d) => d.reason === "over-limit"),
+    ).toHaveLength(1);
+    const chained = applyEdits(
+      draft,
+      [
+        { find: "해커톤 참가", replace: "캠프 참가" },
+        { find: "해커톤 참가 학생", replace: "x" },
+      ],
+      [],
+    );
+    expect(chained.discarded).toEqual([
+      { edit: { find: "해커톤 참가 학생", replace: "x" }, reason: "not-found" },
+    ]);
   });
 });
 
 describe("revertEdit", () => {
   it("되돌리기는 남아 있는 replace만 되돌린다", () => {
     const out = applyEdits(draft, [{ find: "해커톤", replace: "코딩 캠프" }], []);
-    const edited = setUnitText(out.draft, { in: "body", block: 0 }, "캠프 참가 학생은 [확인 필요]까지 신청합니다.");
+    const edited = setUnitText(
+      out.draft,
+      { in: "body", block: 0 },
+      "캠프 참가 학생은 [확인 필요]까지 신청합니다.",
+    );
     expect(liveEdits(edited, out.applied)).toHaveLength(1);
     const back = revertEdit(edited, out.applied[0]);
-    expect(getUnitText(back, { in: "body", block: 0 })).toBe("캠프 참가 학생은 [확인 필요]까지 신청합니다.");
+    expect(getUnitText(back, { in: "body", block: 0 })).toBe(
+      "캠프 참가 학생은 [확인 필요]까지 신청합니다.",
+    );
     expect(getUnitText(back, { in: "body", block: 3, cell: [1, 0] })).toBe("해커톤 간식비");
     expect(liveEdits(back, out.applied)).toEqual([]);
     expect(revertEdit(back, out.applied[0])).toBe(back);
@@ -243,14 +347,34 @@ describe("revertEdit", () => {
 
 describe("autoReplaceTopic", () => {
   it("실행 조건", () => {
-    const base = { fromTemplate: false, hasSubjectField: true, subjectConfirmed: true, request: "코딩 캠프 계획", sourceTitle: "2025학년도 AI 해커톤 운영 계획" };
-    const changed = { oldSubject: "AI 해커톤", newSubject: "코딩 캠프", subjectChanged: true } as SubstituteResult;
-    expect(autoReplaceTopic({ ...base, result: changed })).toEqual({ oldSubject: "AI 해커톤", newSubject: "코딩 캠프" });
+    const base = {
+      fromTemplate: false,
+      hasSubjectField: true,
+      subjectConfirmed: true,
+      request: "코딩 캠프 계획",
+      sourceTitle: "2025학년도 AI 해커톤 운영 계획",
+    };
+    const changed = {
+      oldSubject: "AI 해커톤",
+      newSubject: "코딩 캠프",
+      subjectChanged: true,
+    } as SubstituteResult;
+    expect(autoReplaceTopic({ ...base, result: changed })).toEqual({
+      oldSubject: "AI 해커톤",
+      newSubject: "코딩 캠프",
+    });
     expect(autoReplaceTopic({ ...base, subjectConfirmed: false, result: changed })).toBeNull();
     expect(autoReplaceTopic({ ...base, result: { ...changed, subjectChanged: false } })).toBeNull();
     expect(autoReplaceTopic({ ...base, fromTemplate: true, result: changed })).toBeNull();
-    expect(autoReplaceTopic({ ...base, hasSubjectField: false, result: { ...changed, oldSubject: null, newSubject: null, subjectChanged: false } }))
-      .toEqual({ oldSubject: "2025학년도 AI 해커톤 운영 계획", newSubject: "코딩 캠프 계획" });
-    expect(autoReplaceTopic({ ...base, hasSubjectField: false, request: "  ", result: changed })).toBeNull();
+    expect(
+      autoReplaceTopic({
+        ...base,
+        hasSubjectField: false,
+        result: { ...changed, oldSubject: null, newSubject: null, subjectChanged: false },
+      }),
+    ).toEqual({ oldSubject: "2025학년도 AI 해커톤 운영 계획", newSubject: "코딩 캠프 계획" });
+    expect(
+      autoReplaceTopic({ ...base, hasSubjectField: false, request: "  ", result: changed }),
+    ).toBeNull();
   });
 });

@@ -5,8 +5,20 @@ import { parseUnitKey, unitKey } from "../units";
 import { loc, locOf, ok, p, rawFee, titleLoc, withCellField, work } from "./testHelpers";
 import type { WorkDoc } from "./types";
 import {
-  addField, addMask, addSpan, candidateKey, candidates, deleteBlock, defaultFill, dismiss, removeMask, removeSpan,
-  setBody, subjectSuggestions, tableToLines, updateField,
+  addField,
+  addMask,
+  addSpan,
+  candidateKey,
+  candidates,
+  deleteBlock,
+  defaultFill,
+  dismiss,
+  removeMask,
+  removeSpan,
+  setBody,
+  subjectSuggestions,
+  tableToLines,
+  updateField,
 } from "./workDoc";
 
 const YEAR = { kind: "schoolYear", label: "학년도", fill: "auto" } as const;
@@ -27,7 +39,9 @@ describe("candidates", () => {
   it("drops candidates already masked, and keys them by unit, range and text", () => {
     let d = work(rawFee);
     const phone = candidates(d).pii.find((x) => x.category === "phone")!;
-    expect(candidateKey(phone)).toBe(`${unitKey(phone.loc)}:${phone.loc.start}:${phone.loc.end}:${phone.text}`);
+    expect(candidateKey(phone)).toBe(
+      `${unitKey(phone.loc)}:${phone.loc.start}:${phone.loc.end}:${phone.text}`,
+    );
     d = ok(addMask(d, phone.loc, "phone"));
     expect(candidates(d).pii.some((x) => x.category === "phone")).toBe(false);
     expect(addMask(d, phone.loc, "phone")).toEqual(OVERLAP);
@@ -51,7 +65,9 @@ describe("candidates", () => {
     }
     expect(fields.length).toBeLessThanOrEqual(detectFields(d).length);
     const first = fields[0];
-    const marked1 = ok(addField(d, first.loc, { kind: first.kind, label: first.label, fill: "input" }));
+    const marked1 = ok(
+      addField(d, first.loc, { kind: first.kind, label: first.label, fill: "input" }),
+    );
     expect(candidates(marked1).fields.map(candidateKey)).not.toContain(candidateKey(first));
   });
 });
@@ -74,7 +90,9 @@ describe("masks", () => {
     const d = work(rawFee);
     const imp: WorkDoc = { ...d, origin: "imported" };
     expect(addMask(imp, loc(0, 0, 1), "name")).toEqual(IMPORTED);
-    expect(removeMask({ ...imp, masks: [{ ...loc(0, 0, 1), category: "name" }] }, 0)).toEqual(IMPORTED);
+    expect(removeMask({ ...imp, masks: [{ ...loc(0, 0, 1), category: "name" }] }, 0)).toEqual(
+      IMPORTED,
+    );
   });
 });
 
@@ -98,12 +116,17 @@ describe("fields", () => {
   });
   it("validates school year, subject, label and overlap", () => {
     const d = marked();
-    expect(addField(work(rawFee), titleLoc(d, "2024학년도"), YEAR))
-      .toEqual({ ok: false, message: "학년도 항목은 연도 숫자 네 자리만 선택해 주세요." });
-    expect(addField(d, titleLoc(d, "외부 강사"), SUBJECT))
-      .toEqual({ ok: false, message: "주제 항목은 기안마다 하나만 지정할 수 있습니다." });
-    expect(addField(d, titleLoc(d, "외부 강사"), { kind: "text", label: "  ", fill: "input" }))
-      .toEqual({ ok: false, message: "항목 이름을 입력해 주세요." });
+    expect(addField(work(rawFee), titleLoc(d, "2024학년도"), YEAR)).toEqual({
+      ok: false,
+      message: "학년도 항목은 연도 숫자 네 자리만 선택해 주세요.",
+    });
+    expect(addField(d, titleLoc(d, "외부 강사"), SUBJECT)).toEqual({
+      ok: false,
+      message: "주제 항목은 기안마다 하나만 지정할 수 있습니다.",
+    });
+    expect(
+      addField(d, titleLoc(d, "외부 강사"), { kind: "text", label: "  ", fill: "input" }),
+    ).toEqual({ ok: false, message: "항목 이름을 입력해 주세요." });
     expect(addField(d, titleLoc(d, "2024"), YEAR)).toEqual(OVERLAP);
     expect(addField(d, { in: "title", start: 0, end: 999 }, SUBJECT).ok).toBe(false);
   });
@@ -113,7 +136,10 @@ describe("fields", () => {
     d = ok(addSpan(d, "schoolYear", loc2));
     expect(d.fields[0].spans).toHaveLength(3);
     expect(addSpan(d, "schoolYear", loc2)).toEqual(OVERLAP);
-    expect(addSpan(d, "schoolYear", titleLoc(d, "외부 강사"))).toEqual({ ok: false, message: "선택한 글자가 이 항목의 원래 값과 다릅니다." });
+    expect(addSpan(d, "schoolYear", titleLoc(d, "외부 강사"))).toEqual({
+      ok: false,
+      message: "선택한 글자가 이 항목의 원래 값과 다릅니다.",
+    });
     expect(addSpan(d, "nope", loc2).ok).toBe(false);
     d = ok(removeSpan(d, "schoolYear", 0));
     expect(d.fields[0].spans).toHaveLength(2);
@@ -126,7 +152,10 @@ describe("fields", () => {
     const u = ok(updateField(d, "subject", { label: "행사", fill: "auto" }));
     expect(u.fields[1]).toMatchObject({ key: "subject", label: "행사", fill: "auto" });
     expect(d.fields[1].label).toBe("행사명");
-    expect(updateField(d, "subject", { label: " " })).toEqual({ ok: false, message: "항목 이름을 입력해 주세요." });
+    expect(updateField(d, "subject", { label: " " })).toEqual({
+      ok: false,
+      message: "항목 이름을 입력해 주세요.",
+    });
     expect(updateField(d, "zzz", { label: "x" }).ok).toBe(false);
   });
   it("suggests other places of the subject text that are free", () => {
@@ -140,7 +169,8 @@ describe("fields", () => {
   });
   it("defaults fill to auto only for schoolYear", () => {
     expect(defaultFill("schoolYear")).toBe("auto");
-    for (const k of ["subject", "datetime", "amount", "count", "text"] as const) expect(defaultFill(k)).toBe("input");
+    for (const k of ["subject", "datetime", "amount", "count", "text"] as const)
+      expect(defaultFill(k)).toBe("input");
   });
   it("keeps edit functions from changing reviewed", () => {
     const d = { ...marked(), reviewed: true };
@@ -161,11 +191,23 @@ describe("body edits", () => {
     expect(r.dismissed).toEqual(["title:0:1:y"]);
     expect(ok(setBody(d, null)).body).toBeNull();
     expect(setBody({ ...d, origin: "imported" }, null)).toEqual(IMPORTED);
-    const bodyOnly = ok(addField(work(rawFee), locOf(work(rawFee), 5, "230,000원"), { kind: "amount", label: "금액", fill: "input" }));
+    const bodyOnly = ok(
+      addField(work(rawFee), locOf(work(rawFee), 5, "230,000원"), {
+        kind: "amount",
+        label: "금액",
+        fill: "input",
+      }),
+    );
     expect(ok(setBody(bodyOnly, [p("x")])).fields).toEqual([]);
   });
   it("deleteBlock removes marks in the block and shifts later blocks", () => {
-    const d = ok(addField(withCellField, locOf(withCellField, 5, "230,000원"), { kind: "amount", label: "금액", fill: "input" }));
+    const d = ok(
+      addField(withCellField, locOf(withCellField, 5, "230,000원"), {
+        kind: "amount",
+        label: "금액",
+        fill: "input",
+      }),
+    );
     expect(d.fields[0].spans).toHaveLength(2); // 블록 5와 표 칸
     const r = ok(deleteBlock({ ...d, dismissed: ["b1:0:1:x"] }, 5));
     expect(r.body).toHaveLength(d.body!.length - 1);
@@ -187,7 +229,11 @@ describe("body edits", () => {
     expect(tableToLines({ ...withCellField, origin: "imported" }, 6)).toEqual(IMPORTED);
   });
   it("tableToLines shifts later blocks' marks, replaces newlines in cells and clears dismissed", () => {
-    const body = [p("앞"), { type: "table" as const, rows: [[{ text: "가\n나" }, { text: "다" }], [{ text: "라" }]] }, p("뒤 금액 5원")];
+    const body = [
+      p("앞"),
+      { type: "table" as const, rows: [[{ text: "가\n나" }, { text: "다" }], [{ text: "라" }]] },
+      p("뒤 금액 5원"),
+    ];
     let d = work({ title: "t", body });
     d = ok(addField(d, locOf(d, 2, "5원"), { kind: "amount", label: "금액", fill: "input" }));
     d = ok(addMask(d, { in: "body", block: 1, cell: [0, 1], start: 0, end: 1 }, "name"));

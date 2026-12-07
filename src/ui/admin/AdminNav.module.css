@@ -1,5 +1,26 @@
-.nav { display: flex; align-items: center; gap: var(--space-1); flex-wrap: wrap; }
-.link, .teacher { font-size: var(--text-sm); color: var(--color-text); padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); text-decoration: none; }
-.link:hover, .teacher:hover { background: var(--color-panel); }
-.link[aria-current="page"] { background: var(--color-tag-bg); font-weight: 700; }
-.teacher { color: var(--color-text-muted); text-decoration: underline; }
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+}
+.link,
+.teacher {
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+}
+.link:hover,
+.teacher:hover {
+  background: var(--color-panel);
+}
+.link[aria-current="page"] {
+  background: var(--color-tag-bg);
+  font-weight: 700;
+}
+.teacher {
+  color: var(--color-text-muted);
+  text-decoration: underline;
+}

@@ -45,7 +45,10 @@ export function TypesScreen() {
       return;
     }
     void run(async () => {
-      await store.saveDocTypes([...docTypes, { id: nextTypeId(docTypes), name: trimmed, template: { title: "", body: [], fields: [] } }]);
+      await store.saveDocTypes([
+        ...docTypes,
+        { id: nextTypeId(docTypes), name: trimmed, template: { title: "", body: [], fields: [] } },
+      ]);
       setName("");
       setNotice(MSG.added);
     });
@@ -57,10 +60,16 @@ export function TypesScreen() {
 
   return (
     <div className={styles.screen}>
-      {notice && <p role="status" className={styles.notice}>{notice}</p>}
+      {notice && (
+        <p role="status" className={styles.notice}>
+          {notice}
+        </p>
+      )}
       <ErrorAlert errors={problems.map((message) => ({ message }))} />
       <Card title="기본 서식">
-        {docTypes.length === 0 ? <p className={styles.empty}>기안 유형이 없습니다. 아래에서 추가해 주세요.</p> : (
+        {docTypes.length === 0 ? (
+          <p className={styles.empty}>기안 유형이 없습니다. 아래에서 추가해 주세요.</p>
+        ) : (
           <ul className={styles.list}>
             {docTypes.map((t) => {
               const n = docs.filter((d) => d.typeId === t.id).length;
@@ -69,7 +78,9 @@ export function TypesScreen() {
                   <span className={styles.name}>{t.name}</span>
                   <span className={styles.count}>{`사용하는 기안 ${n}건`}</span>
                   <a href={`#/admin/types/${encodeURIComponent(t.id)}`}>편집</a>
-                  <Button variant="ghost" disabled={n > 0} onClick={() => remove(t)}>삭제</Button>
+                  <Button variant="ghost" disabled={n > 0} onClick={() => remove(t)}>
+                    삭제
+                  </Button>
                   {n > 0 && <span className={styles.blocked}>{usedBy(n)}</span>}
                 </li>
               );

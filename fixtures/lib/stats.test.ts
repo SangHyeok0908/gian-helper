@@ -16,9 +16,13 @@ describe("wilson", () => {
 });
 
 describe("mcnemarExact", () => {
-  it("8건 대 1건이면 p는 0.0390625이다", () => expect(mcnemarExact(8, 1)).toBeCloseTo(0.0390625, 7));
+  it("8건 대 1건이면 p는 0.0390625이다", () =>
+    expect(mcnemarExact(8, 1)).toBeCloseTo(0.0390625, 7));
   it("1건 대 0건이면 p는 1이다", () => expect(mcnemarExact(1, 0)).toBe(1));
-  it("차이가 없으면 p는 1이다", () => { expect(mcnemarExact(0, 0)).toBe(1); expect(mcnemarExact(5, 5)).toBe(1); });
+  it("차이가 없으면 p는 1이다", () => {
+    expect(mcnemarExact(0, 0)).toBe(1);
+    expect(mcnemarExact(5, 5)).toBe(1);
+  });
   it("순서를 바꿔도 같다", () => expect(mcnemarExact(1, 8)).toBe(mcnemarExact(8, 1)));
 });
 

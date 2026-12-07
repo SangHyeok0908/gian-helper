@@ -1,7 +1,11 @@
 import type { RegisterRowData } from "./types";
 
 export type RowFlag = "receipt" | "sensitive" | "accounting";
-export const FLAG_LABELS: Record<RowFlag, string> = { receipt: "접수", sensitive: "민감 업무", accounting: "반복 회계" };
+export const FLAG_LABELS: Record<RowFlag, string> = {
+  receipt: "접수",
+  sensitive: "민감 업무",
+  accounting: "반복 회계",
+};
 export interface SelectionRules {
   sensitiveWords: string[];
   picksPerGroup: number;
@@ -19,7 +23,10 @@ export function rowFlags(row: RegisterRowData, rules: SelectionRules): RowFlag[]
 
 /** 연도·학기·회차 같은 숫자를 지워 같은 일을 하는 제목을 한 묶음으로 본다. */
 export function groupKey(title: string): string {
-  return title.replace(/\d+(?:학년도|년도|년|학기|월|일|차|회|기)?/g, " ").replace(/\s+/g, " ").trim();
+  return title
+    .replace(/\d+(?:학년도|년도|년|학기|월|일|차|회|기)?/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 /** 표지 없는 행만 묶고, 묶음마다 등록일이 늦은 순(같으면 입력 순서)으로 picksPerGroup건의 문서번호를 고른다. */
@@ -34,7 +41,13 @@ export function initialPicks(rows: RegisterRowData[], rules: SelectionRules): Se
   });
   const picks = new Set<string>();
   for (const list of groups.values()) {
-    list.sort((a, b) => (a.row.producedOn === b.row.producedOn ? a.index - b.index : a.row.producedOn < b.row.producedOn ? 1 : -1));
+    list.sort((a, b) =>
+      a.row.producedOn === b.row.producedOn
+        ? a.index - b.index
+        : a.row.producedOn < b.row.producedOn
+          ? 1
+          : -1,
+    );
     for (const { row } of list.slice(0, rules.picksPerGroup)) picks.add(row.docNumber);
   }
   return picks;

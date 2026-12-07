@@ -1,8 +1,14 @@
 import type { ProgramSpec } from "./programs";
 
-export type EvalTypeId = "event-plan" | "result-report" | "instructor-fee" | "operating-expense" | "meeting-expense";
+export type EvalTypeId =
+  "event-plan" | "result-report" | "instructor-fee" | "operating-expense" | "meeting-expense";
 
-interface TitleParts { spec: ProgramSpec; month: number; item?: string; topic?: string }
+interface TitleParts {
+  spec: ProgramSpec;
+  month: number;
+  item?: string;
+  topic?: string;
+}
 type Variant = (p: TitleParts, subject: string) => string;
 
 const semester = (month: number): number => (month >= 3 && month <= 8 ? 1 : 2);

@@ -3,19 +3,22 @@
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url("../../node_modules/pretendard/dist/web/static/woff2/Pretendard-Regular.woff2") format("woff2");
+  src: url("../../node_modules/pretendard/dist/web/static/woff2/Pretendard-Regular.woff2")
+    format("woff2");
 }
 @font-face {
   font-family: "Pretendard";
   font-style: normal;
   font-display: swap;
   font-weight: 500;
-  src: url("../../node_modules/pretendard/dist/web/static/woff2/Pretendard-Medium.woff2") format("woff2");
+  src: url("../../node_modules/pretendard/dist/web/static/woff2/Pretendard-Medium.woff2")
+    format("woff2");
 }
 @font-face {
   font-family: "Pretendard";
   font-style: normal;
   font-display: swap;
   font-weight: 700;
-  src: url("../../node_modules/pretendard/dist/web/static/woff2/Pretendard-Bold.woff2") format("woff2");
+  src: url("../../node_modules/pretendard/dist/web/static/woff2/Pretendard-Bold.woff2")
+    format("woff2");
 }

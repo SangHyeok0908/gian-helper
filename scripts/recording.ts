@@ -14,7 +14,8 @@ export const HOLD = { before: 1600, after: 2200, last: 4500 };
 type Frame = { png: Buffer; delay: number };
 
 /** 화면 아래의 자막에 가려지지 않도록 요소를 화면 가운데로 옮긴다. */
-export const center = (target: Locator) => target.evaluate((el) => el.scrollIntoView({ block: "center" }));
+export const center = (target: Locator) =>
+  target.evaluate((el) => el.scrollIntoView({ block: "center" }));
 
 export class Recorder {
   private frames: Frame[] = [];
@@ -55,10 +56,12 @@ export class Recorder {
       (el as HTMLElement).style.outlineOffset = "2px";
     });
     await this.shot(HOLD.before);
-    await target.evaluate((el) => {
-      (el as HTMLElement).style.outline = "";
-      (el as HTMLElement).style.outlineOffset = "";
-    }).catch(() => undefined); // 동작 전에 지우며, 화면이 바뀌어 요소가 사라진 경우는 무시한다
+    await target
+      .evaluate((el) => {
+        (el as HTMLElement).style.outline = "";
+        (el as HTMLElement).style.outlineOffset = "";
+      })
+      .catch(() => undefined); // 동작 전에 지우며, 화면이 바뀌어 요소가 사라진 경우는 무시한다
     await action();
     if (settled) {
       await settled.waitFor();
@@ -70,7 +73,10 @@ export class Recorder {
 
   async save(name: string) {
     this.frames[this.frames.length - 1].delay = HOLD.last;
-    await sharp(this.frames.map((f) => f.png), { join: { animated: true } })
+    await sharp(
+      this.frames.map((f) => f.png),
+      { join: { animated: true } },
+    )
       .gif({ delay: this.frames.map((f) => f.delay), loop: 0, effort: 10 })
       .toFile(join(OUT, name));
     console.log(`${name}: ${this.frames.length}장`);

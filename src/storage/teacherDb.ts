@@ -2,8 +2,19 @@ import { openDB, type IDBPDatabase } from "idb";
 import type { DataFile, DocType, EmbeddingInfo, GianDocument } from "../core/types";
 import type { UsageEvent } from "../core/usage";
 
-export interface Meta { dataVersion: string; school: string; createdAt: string; embedding: EmbeddingInfo; docCount: number; loadedAt: string }
-export interface LoadedData { meta: Meta; docTypes: DocType[]; documents: GianDocument[] }
+export interface Meta {
+  dataVersion: string;
+  school: string;
+  createdAt: string;
+  embedding: EmbeddingInfo;
+  docCount: number;
+  loadedAt: string;
+}
+export interface LoadedData {
+  meta: Meta;
+  docTypes: DocType[];
+  documents: GianDocument[];
+}
 
 const DB_NAME = "gian-helper";
 const META_KEY = "meta";
@@ -55,7 +66,11 @@ export function replaceData(data: DataFile): Promise<void> {
       await tx.done;
     } catch (e) {
       writes.forEach((w) => w.catch(() => undefined)); // requests aborted with the transaction
-      try { tx.abort(); } catch { /* already finished */ }
+      try {
+        tx.abort();
+      } catch {
+        /* already finished */
+      }
       await tx.done.catch(() => undefined);
       throw e;
     }
@@ -75,7 +90,9 @@ export function loadData(): Promise<LoadedData | null> {
 }
 
 export function appendUsage(e: UsageEvent): Promise<void> {
-  return withDb(async (db) => { await db.add("usage", e); });
+  return withDb(async (db) => {
+    await db.add("usage", e);
+  });
 }
 
 export function exportUsage(): Promise<UsageEvent[]> {
@@ -87,5 +104,7 @@ export function getSetting<T>(key: string): Promise<T | undefined> {
 }
 
 export function setSetting<T>(key: string, value: T): Promise<void> {
-  return withDb(async (db) => { await db.put("settings", value, key); });
+  return withDb(async (db) => {
+    await db.put("settings", value, key);
+  });
 }

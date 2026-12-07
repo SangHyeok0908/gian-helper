@@ -12,7 +12,11 @@ function swapPrefix(url: string, from: string, to: string): string {
 }
 
 /** 내장 목록에서 ids만 그 순서로 골라 복사하고, 가중치·라이브러리 주소의 앞부분을 바꾼다. */
-export function modelAppConfig(prebuilt: AppConfig, ids: readonly string[], hosts: { weightsHost: string; libHost: string }): AppConfig {
+export function modelAppConfig(
+  prebuilt: AppConfig,
+  ids: readonly string[],
+  hosts: { weightsHost: string; libHost: string },
+): AppConfig {
   const model_list = ids.map((id) => {
     const rec = prebuilt.model_list.find((m) => m.model_id === id);
     if (!rec) throw new RangeError(`모델 목록에 없는 id: ${id}`);
@@ -29,7 +33,11 @@ export function needsShaderF16(modelId: string): boolean {
   return /q\d+f16/.test(modelId);
 }
 
-export function generationRequest(modelId: string, messages: ChatMessages, maxTokens: number): ChatCompletionRequestNonStreaming {
+export function generationRequest(
+  modelId: string,
+  messages: ChatMessages,
+  maxTokens: number,
+): ChatCompletionRequestNonStreaming {
   return {
     stream: false,
     temperature: 0,

@@ -19,7 +19,14 @@ if (!parsed.ok) throw new Error("fixture must parse");
 const file = parsed.data;
 const sample: AppData = {
   loaded: {
-    meta: { dataVersion: file.dataVersion, school: file.school, createdAt: file.createdAt, embedding: file.embedding, docCount: file.documents.length, loadedAt: "2026-11-25T00:00:00.000Z" },
+    meta: {
+      dataVersion: file.dataVersion,
+      school: file.school,
+      createdAt: file.createdAt,
+      embedding: file.embedding,
+      docCount: file.documents.length,
+      loadedAt: "2026-11-25T00:00:00.000Z",
+    },
     docTypes: file.docTypes,
     documents: file.documents,
   },
@@ -49,12 +56,20 @@ const client: GeneratorClient = {
   unload: () => Promise.resolve(),
 };
 
-function fakeGenerator(over: Partial<GeneratorView> = {}, engine: GeneratorState["status"] = "ready"): GeneratorView {
+function fakeGenerator(
+  over: Partial<GeneratorView> = {},
+  engine: GeneratorState["status"] = "ready",
+): GeneratorView {
   return {
     capability: { status: "ready", modelId: "test-model", checkedAt: "" },
     engine: { status: engine, progress: engine === "ready" ? 1 : 0, text: "" },
-    autoReplace: true, offerPending: false, client,
-    recheck: vi.fn(), download: vi.fn(), setAutoReplace: vi.fn(), dismissOffer: vi.fn(),
+    autoReplace: true,
+    offerPending: false,
+    client,
+    recheck: vi.fn(),
+    download: vi.fn(),
+    setAutoReplace: vi.fn(),
+    dismissOffer: vi.fn(),
     ...over,
   };
 }
@@ -62,22 +77,36 @@ function fakeGenerator(over: Partial<GeneratorView> = {}, engine: GeneratorState
 function deferred<T>() {
   let resolve!: (v: T) => void;
   let reject!: (e: unknown) => void;
-  const promise = new Promise<T>((res, rej) => { resolve = res; reject = rej; });
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
   return { promise, resolve, reject };
 }
 
-const edits = (...pairs: [string, string][]) => JSON.stringify({ edits: pairs.map(([find, replace]) => ({ find, replace })) });
+const edits = (...pairs: [string, string][]) =>
+  JSON.stringify({ edits: pairs.map(([find, replace]) => ({ find, replace })) });
 
 const user = userEvent.setup();
 /** null renders the screen without a generator, as part 1 did. */
 const renderWrite = (generator: GeneratorView | null = fakeGenerator()) =>
-  render(<WriteScreen data={sample} embedder={failedEmbedder} generator={generator ?? undefined} now={() => new Date(2026, 10, 25)} />);
+  render(
+    <WriteScreen
+      data={sample}
+      embedder={failedEmbedder}
+      generator={generator ?? undefined}
+      now={() => new Date(2026, 10, 25)}
+    />,
+  );
 const card = (title: string) => screen.getByText(title).closest("section") as HTMLElement;
 const changeCard = () => card("이번에 바뀌는 내용");
 const draftCard = () => card("초안");
 const usage = (): UsageEvent[] => vi.mocked(appendUsage).mock.calls.map((c) => c[0]);
 const drafts = () => usage().filter((u) => u.type === "draft");
-const autoTexts = () => within(draftCard()).queryAllByTestId("highlight-auto").map((e) => e.textContent);
+const autoTexts = () =>
+  within(draftCard())
+    .queryAllByTestId("highlight-auto")
+    .map((e) => e.textContent);
 const autoList = () => screen.queryByRole("list", { name: "자동으로 바꾼 표현" });
 const makeDraft = () => user.click(screen.getByRole("button", { name: "초안 만들기" }));
 
@@ -111,19 +140,29 @@ it("주제를 바꿔 초안을 만들면 교체를 적용하고 표지를 바꾼
   expect(within(draftCard()).getByText("이 PC에서 자동 생성").className).toMatch(/success/);
   expect(within(draftCard()).queryByText("치환 초안")).not.toBeInTheDocument();
   expect(autoTexts()).toEqual(["컴퓨터실"]);
-  expect(within(draftCard()).getByRole("button", { name: /다\. 장소:\s*컴퓨터실/ })).toBeInTheDocument();
-  expect(within(autoList()!).getAllByRole("listitem").map((li) => li.firstChild?.textContent)).toEqual(["AI 융합교실 → 컴퓨터실"]);
+  expect(
+    within(draftCard()).getByRole("button", { name: /다\. 장소:\s*컴퓨터실/ }),
+  ).toBeInTheDocument();
+  expect(
+    within(autoList()!)
+      .getAllByRole("listitem")
+      .map((li) => li.firstChild?.textContent),
+  ).toEqual(["AI 융합교실 → 컴퓨터실"]);
   expect(propose).toHaveBeenCalledTimes(1);
   expect(propose.mock.calls[0][0].user).toContain("과거 주제: AI 해커톤\n새 주제: 코딩 캠프");
   expect(propose.mock.calls[0][0].user).toContain("작성하려는 기안: AI 해커톤 운영 계획");
-  expect(drafts()).toEqual([expect.objectContaining({ docId: "d-0001", autoApplied: 1, autoDiscarded: 0 })]);
+  expect(drafts()).toEqual([
+    expect.objectContaining({ docId: "d-0001", autoApplied: 1, autoDiscarded: 0 }),
+  ]);
 });
 
 it("실행 중에는 상태 줄과 [중지]를 보이고 치환 초안을 바로 쓸 수 있다", async () => {
   const d = deferred<string>();
   propose.mockReturnValue(d.promise);
   await draftWithNewTopic();
-  expect(within(draftCard()).getByRole("status")).toHaveTextContent("과거 주제가 남은 표현을 찾는 중입니다");
+  expect(within(draftCard()).getByRole("status")).toHaveTextContent(
+    "과거 주제가 남은 표현을 찾는 중입니다",
+  );
   expect(within(draftCard()).getByRole("button", { name: "중지" })).toBeInTheDocument();
   expect(within(draftCard()).getByText("치환 초안")).toBeInTheDocument();
   expect(within(draftCard()).getByText(/다\. 장소: AI 융합교실/)).toBeInTheDocument();
@@ -145,7 +184,9 @@ it("주제를 확정하지 않았으면 실행하지 않는다", async () => {
 it("모든 교체가 버려지면 안내하고 치환 초안을 유지한다", async () => {
   propose.mockResolvedValue(edits(["1. 관련", "2. 관련"]));
   await draftWithNewTopic();
-  expect(await within(draftCard()).findByText("자동으로 바꿀 표현을 찾지 못했습니다")).toBeInTheDocument();
+  expect(
+    await within(draftCard()).findByText("자동으로 바꿀 표현을 찾지 못했습니다"),
+  ).toBeInTheDocument();
   expect(within(draftCard()).getByText("치환 초안")).toBeInTheDocument();
   expect(within(draftCard()).getByText(/1\. 관련: 2026학년도 학교교육계획/)).toBeInTheDocument();
   expect(autoTexts()).toEqual([]);
@@ -156,7 +197,9 @@ it("모든 교체가 버려지면 안내하고 치환 초안을 유지한다", a
 it("빈 교체 목록도 같은 안내", async () => {
   propose.mockResolvedValue('{"edits":[]}');
   await draftWithNewTopic();
-  expect(await within(draftCard()).findByText("자동으로 바꿀 표현을 찾지 못했습니다")).toBeInTheDocument();
+  expect(
+    await within(draftCard()).findByText("자동으로 바꿀 표현을 찾지 못했습니다"),
+  ).toBeInTheDocument();
   expect(drafts()).toEqual([expect.objectContaining({ autoApplied: 0, autoDiscarded: 0 })]);
 });
 
@@ -168,7 +211,9 @@ it.each([
 ])("%s도 같은 안내", async (_name, arrange) => {
   arrange();
   await draftWithNewTopic();
-  expect(await within(draftCard()).findByText("자동으로 바꿀 표현을 찾지 못했습니다")).toBeInTheDocument();
+  expect(
+    await within(draftCard()).findByText("자동으로 바꿀 표현을 찾지 못했습니다"),
+  ).toBeInTheDocument();
   expect(within(draftCard()).getByText("치환 초안")).toBeInTheDocument();
   expect(within(draftCard()).getByText(/다\. 장소: AI 융합교실/)).toBeInTheDocument();
   expect(drafts()).toEqual([expect.objectContaining({ autoApplied: 0, autoDiscarded: 0 })]);
@@ -196,7 +241,9 @@ it("중지로 interrupted가 와도 처리되지 않은 거절이 없다", async
   interrupt.mockImplementation(() => d.reject(new Error("interrupted")));
   await draftWithNewTopic();
   await user.click(within(draftCard()).getByRole("button", { name: "중지" }));
-  await act(async () => { await Promise.resolve(); });
+  await act(async () => {
+    await Promise.resolve();
+  });
   expect(within(draftCard()).getByRole("status")).toHaveTextContent("자동 교체를 중지했습니다");
   expect(drafts()).toHaveLength(1);
 });
@@ -213,9 +260,13 @@ it("결과가 오기 전에 초안을 다시 만들거나 다른 기안을 고�
   expect(drafts()).toEqual([expect.objectContaining({ autoApplied: 0, autoDiscarded: 0 })]);
   await act(async () => first.resolve(edits(["AI 융합교실", "컴퓨터실"])));
   expect(autoTexts()).toEqual([]);
-  expect(within(draftCard()).getByRole("status")).toHaveTextContent("과거 주제가 남은 표현을 찾는 중입니다");
+  expect(within(draftCard()).getByRole("status")).toHaveTextContent(
+    "과거 주제가 남은 표현을 찾는 중입니다",
+  );
 
-  await user.click(screen.getAllByTestId("result-item").find((el) => el.textContent?.includes("코딩 캠프"))!);
+  await user.click(
+    screen.getAllByTestId("result-item").find((el) => el.textContent?.includes("코딩 캠프"))!,
+  );
   expect(screen.queryByText("치환 초안")).not.toBeInTheDocument();
   expect(drafts()).toHaveLength(2);
   expect(interrupt).toHaveBeenCalledTimes(2);
@@ -223,7 +274,9 @@ it("결과가 오기 전에 초안을 다시 만들거나 다른 기안을 고�
   expect(screen.queryByTestId("highlight-auto")).not.toBeInTheDocument();
   expect(screen.queryByText("이 PC에서 자동 생성")).not.toBeInTheDocument();
   expect(drafts()).toHaveLength(2);
-  expect(drafts().every((e) => e.type === "draft" && e.autoApplied === 0 && e.autoDiscarded === 0)).toBe(true);
+  expect(
+    drafts().every((e) => e.type === "draft" && e.autoApplied === 0 && e.autoDiscarded === 0),
+  ).toBe(true);
 });
 
 it("초안을 다시 만들면 앞의 실행을 interrupt하고, 새 실행은 자기 결과를 적용한다", async () => {
@@ -236,7 +289,9 @@ it("초안을 다시 만들면 앞의 실행을 interrupt하고, 새 실행은 �
   await makeDraft();
   expect(interrupt).toHaveBeenCalledTimes(1);
   expect(propose).toHaveBeenCalledTimes(2);
-  expect(within(draftCard()).getByRole("status")).toHaveTextContent("과거 주제가 남은 표현을 찾는 중입니다");
+  expect(within(draftCard()).getByRole("status")).toHaveTextContent(
+    "과거 주제가 남은 표현을 찾는 중입니다",
+  );
   expect(drafts()).toEqual([expect.objectContaining({ autoApplied: 0, autoDiscarded: 0 })]);
 
   await act(async () => second.resolve(edits(["AI 융합교실", "컴퓨터실"])));
@@ -252,7 +307,9 @@ it("초안을 다시 만들면 앞의 실행을 interrupt하고, 새 실행은 �
 it("다른 기안을 고르면 진행 중인 실행을 한 번 interrupt한다", async () => {
   propose.mockReturnValue(deferred<string>().promise);
   await draftWithNewTopic();
-  await user.click(screen.getAllByTestId("result-item").find((el) => el.textContent?.includes("코딩 캠프"))!);
+  await user.click(
+    screen.getAllByTestId("result-item").find((el) => el.textContent?.includes("코딩 캠프"))!,
+  );
   expect(interrupt).toHaveBeenCalledTimes(1);
   expect(drafts()).toEqual([expect.objectContaining({ autoApplied: 0, autoDiscarded: 0 })]);
 });
@@ -266,7 +323,9 @@ it("실행 중에 화면이 사라지면 interrupt하고 한 번만 0/0으로 �
     expect(drafts()).toHaveLength(0);
     cleanup(); // unmount
     expect(interrupt).toHaveBeenCalledTimes(1);
-    expect(drafts()).toEqual([expect.objectContaining({ docId: "d-0001", autoApplied: 0, autoDiscarded: 0 })]);
+    expect(drafts()).toEqual([
+      expect.objectContaining({ docId: "d-0001", autoApplied: 0, autoDiscarded: 0 }),
+    ]);
     await act(async () => d.resolve(edits(["AI 융합교실", "컴퓨터실"])));
     expect(drafts()).toHaveLength(1);
     expect(interrupt).toHaveBeenCalledTimes(1);
@@ -279,10 +338,15 @@ it("실행 중에 화면이 사라지면 interrupt하고 한 번만 0/0으로 �
 it("선생님이 원래와 같은 값을 입력해도 그 값 안은 바꾸지 않는다", async () => {
   propose.mockResolvedValue(edits(["희망 학생", "참가 학생"]));
   await searchAndSelectHackathon();
-  await user.type(within(changeCard()).getByRole("textbox", { name: "대상" }), "1~2학년 희망 학생 40명");
+  await user.type(
+    within(changeCard()).getByRole("textbox", { name: "대상" }),
+    "1~2학년 희망 학생 40명",
+  );
   await setTopic("코딩 캠프");
   await makeDraft();
-  expect(await within(draftCard()).findByText("자동으로 바꿀 표현을 찾지 못했습니다")).toBeInTheDocument();
+  expect(
+    await within(draftCard()).findByText("자동으로 바꿀 표현을 찾지 못했습니다"),
+  ).toBeInTheDocument();
   expect(within(draftCard()).getByText(/나\. 대상: 1~2학년 희망 학생 40명/)).toBeInTheDocument();
   expect(drafts()).toEqual([expect.objectContaining({ autoApplied: 0, autoDiscarded: 1 })]);
 });
@@ -330,26 +394,35 @@ it("엔진이 준비되지 않았으면 기다리지 않고 안내만 한다", a
   await searchAndSelectHackathon(g);
   await setTopic("코딩 캠프");
   await makeDraft();
-  expect(within(draftCard()).getByRole("status")).toHaveTextContent("초안 보조 모델을 준비하는 중입니다");
+  expect(within(draftCard()).getByRole("status")).toHaveTextContent(
+    "초안 보조 모델을 준비하는 중입니다",
+  );
   expect(propose).not.toHaveBeenCalled();
   expect(within(draftCard()).getByText("치환 초안")).toBeInTheDocument();
   expect(drafts()).toEqual([expect.objectContaining({ autoApplied: 0, autoDiscarded: 0 })]);
 });
 
-it.each(["ready", "failed", "idle"] as const)("엔진 불러오기가 %s로 끝나면 준비 중 안내를 지우고, 뒤늦게 실행하지는 않는다", async (end) => {
-  const props = { data: sample, embedder: failedEmbedder, now: () => new Date(2026, 10, 25) };
-  const { rerender } = render(<WriteScreen {...props} generator={fakeGenerator({}, "loading")} />);
-  await user.type(screen.getByRole("textbox", { name: "검색어" }), "AI 해커톤 운영 계획{Enter}");
-  await screen.findAllByTestId("result-item");
-  await setTopic("코딩 캠프");
-  await makeDraft();
-  expect(within(draftCard()).getByRole("status")).toHaveTextContent("초안 보조 모델을 준비하는 중입니다");
-  rerender(<WriteScreen {...props} generator={fakeGenerator({}, end)} />);
-  expect(within(draftCard()).queryByRole("status")).not.toBeInTheDocument();
-  expect(within(draftCard()).getByText("치환 초안")).toBeInTheDocument();
-  expect(propose).not.toHaveBeenCalled();
-  expect(drafts()).toEqual([expect.objectContaining({ autoApplied: 0, autoDiscarded: 0 })]);
-});
+it.each(["ready", "failed", "idle"] as const)(
+  "엔진 불러오기가 %s로 끝나면 준비 중 안내를 지우고, 뒤늦게 실행하지는 않는다",
+  async (end) => {
+    const props = { data: sample, embedder: failedEmbedder, now: () => new Date(2026, 10, 25) };
+    const { rerender } = render(
+      <WriteScreen {...props} generator={fakeGenerator({}, "loading")} />,
+    );
+    await user.type(screen.getByRole("textbox", { name: "검색어" }), "AI 해커톤 운영 계획{Enter}");
+    await screen.findAllByTestId("result-item");
+    await setTopic("코딩 캠프");
+    await makeDraft();
+    expect(within(draftCard()).getByRole("status")).toHaveTextContent(
+      "초안 보조 모델을 준비하는 중입니다",
+    );
+    rerender(<WriteScreen {...props} generator={fakeGenerator({}, end)} />);
+    expect(within(draftCard()).queryByRole("status")).not.toBeInTheDocument();
+    expect(within(draftCard()).getByText("치환 초안")).toBeInTheDocument();
+    expect(propose).not.toHaveBeenCalled();
+    expect(drafts()).toEqual([expect.objectContaining({ autoApplied: 0, autoDiscarded: 0 })]);
+  },
+);
 
 it("엔진이 실패했으면 아무 안내도 하지 않는다", async () => {
   await draftWithNewTopic(fakeGenerator({}, "failed"));
@@ -366,11 +439,14 @@ it("사용 기록의 draft 사건에 적용과 버려진 건수만 남긴다", a
   expect(last).toMatchObject({ type: "draft", docId: "d-0001", autoApplied: 1, autoDiscarded: 1 });
   expect(drafts()).toHaveLength(1);
   const logged = JSON.stringify(usage());
-  for (const text of ["컴퓨터실", "AI 융합교실", "관련", "코딩 캠프", "해커톤"]) expect(logged).not.toContain(text);
+  for (const text of ["컴퓨터실", "AI 융합교실", "관련", "코딩 캠프", "해커톤"])
+    expect(logged).not.toContain(text);
 });
 
 it("형식이 틀린 항목은 버려진 건수에 더한다", async () => {
-  propose.mockResolvedValue('{"edits":[{"find":"AI 융합교실","replace":"컴퓨터실"},{"find":1},"x"]}');
+  propose.mockResolvedValue(
+    '{"edits":[{"find":"AI 융합교실","replace":"컴퓨터실"},{"find":1},"x"]}',
+  );
   await draftWithNewTopic();
   await within(draftCard()).findByText("이 PC에서 자동 생성");
   expect(drafts()).toEqual([expect.objectContaining({ autoApplied: 1, autoDiscarded: 2 })]);
@@ -401,7 +477,18 @@ it("기본 서식에서는 실행하지 않는다", async () => {
 });
 
 it("자동 교체 기본값이 꺼짐(지금 배포값)이면 쓰기 화면에 내려받기 제안이 없다", () => {
-  renderWrite(fakeGenerator({ offerPending: true, autoReplace: false, capability: { status: "not-downloaded", modelId: "test-model", checkedAt: "" } }, "idle"));
-  expect(screen.queryByText("이 PC에서 초안 보조 모델을 사용할 수 있습니다")).not.toBeInTheDocument();
+  renderWrite(
+    fakeGenerator(
+      {
+        offerPending: true,
+        autoReplace: false,
+        capability: { status: "not-downloaded", modelId: "test-model", checkedAt: "" },
+      },
+      "idle",
+    ),
+  );
+  expect(
+    screen.queryByText("이 PC에서 초안 보조 모델을 사용할 수 있습니다"),
+  ).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "나중에" })).not.toBeInTheDocument();
 });

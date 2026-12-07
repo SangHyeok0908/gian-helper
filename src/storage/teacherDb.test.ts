@@ -2,20 +2,47 @@ import "fake-indexeddb/auto";
 import { deleteDB } from "idb";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { DataFile, DocType, GianDocument } from "../core/types";
-import { appendUsage, exportUsage, getSetting, loadData, replaceData, setSetting } from "./teacherDb";
+import {
+  appendUsage,
+  exportUsage,
+  getSetting,
+  loadData,
+  replaceData,
+  setSetting,
+} from "./teacherDb";
 
-const embedding = { model: "m", dtype: "q8", dim: 2, encoding: "base64-float32le" as const, textRule: "r" };
+const embedding = {
+  model: "m",
+  dtype: "q8",
+  dim: 2,
+  encoding: "base64-float32le" as const,
+  textRule: "r",
+};
 
 function doc(id: string): GianDocument {
-  return { id, title: `title ${id}`, body: null, fields: [], schoolYear: 2026, typeId: "t1", vector: "" };
+  return {
+    id,
+    title: `title ${id}`,
+    body: null,
+    fields: [],
+    schoolYear: 2026,
+    typeId: "t1",
+    vector: "",
+  };
 }
 function docType(id: string): DocType {
   return { id, name: id, template: { title: "t", body: [], fields: [] } };
 }
 function file(dataVersion: string, ids: string[], typeIds: string[]): DataFile {
   return {
-    format: "gian-data", formatVersion: 1, dataVersion, school: "가상고등학교", createdAt: "2026-11-01T00:00:00Z",
-    embedding, docTypes: typeIds.map(docType), documents: ids.map(doc),
+    format: "gian-data",
+    formatVersion: 1,
+    dataVersion,
+    school: "가상고등학교",
+    createdAt: "2026-11-01T00:00:00Z",
+    embedding,
+    docTypes: typeIds.map(docType),
+    documents: ids.map(doc),
   };
 }
 
@@ -34,13 +61,22 @@ describe("teacherDb", () => {
   it("replaces data while keeping usage records and settings", async () => {
     expect(await loadData()).toBeNull();
     await replaceData(fileA);
-    await appendUsage({ type: "feedback", at: "2026-11-25T00:00:00Z", docId: "d-0001", helpful: true });
+    await appendUsage({
+      type: "feedback",
+      at: "2026-11-25T00:00:00Z",
+      docId: "d-0001",
+      helpful: true,
+    });
     await setSetting("keep", 1);
     await replaceData(fileB);
     const loaded = (await loadData())!;
     expect(loaded.documents.map((d) => d.id)).toEqual(["x-1"]);
     expect(loaded.docTypes.map((t) => t.id)).toEqual(["b-type"]);
-    expect(loaded.meta).toMatchObject({ dataVersion: "2027-03", docCount: 1, school: "가상고등학교" });
+    expect(loaded.meta).toMatchObject({
+      dataVersion: "2027-03",
+      docCount: 1,
+      school: "가상고등학교",
+    });
     expect(await exportUsage()).toHaveLength(1);
     expect(await getSetting("keep")).toBe(1);
   });
@@ -61,7 +97,10 @@ describe("teacherDb", () => {
 
   it("leaves the previous data intact when replaceData fails", async () => {
     await replaceData(fileA);
-    const bad = { ...fileB, documents: [doc("ok"), { ...doc("bad"), fn: () => 1 } as unknown as GianDocument] };
+    const bad = {
+      ...fileB,
+      documents: [doc("ok"), { ...doc("bad"), fn: () => 1 } as unknown as GianDocument],
+    };
     await expect(replaceData(bad)).rejects.toThrow();
     const loaded = (await loadData())!;
     expect(loaded.documents.map((d) => d.id)).toEqual(["d-0002", "d-0001"]);
@@ -69,8 +108,21 @@ describe("teacherDb", () => {
   });
 
   it("exports usage events in insertion order", async () => {
-    await appendUsage({ type: "search", at: "2026-11-25T00:00:03Z", mode: "keyword", resultCount: 0, topLevel: "none" });
-    await appendUsage({ type: "copy", at: "2026-11-25T00:00:01Z", kind: "body", missing: 0, leftover: 0, elapsedMs: null });
+    await appendUsage({
+      type: "search",
+      at: "2026-11-25T00:00:03Z",
+      mode: "keyword",
+      resultCount: 0,
+      topLevel: "none",
+    });
+    await appendUsage({
+      type: "copy",
+      at: "2026-11-25T00:00:01Z",
+      kind: "body",
+      missing: 0,
+      leftover: 0,
+      elapsedMs: null,
+    });
     await appendUsage({ type: "feedback", at: "2026-11-25T00:00:02Z", docId: "d", helpful: false });
     expect((await exportUsage()).map((e) => e.type)).toEqual(["search", "copy", "feedback"]);
   });

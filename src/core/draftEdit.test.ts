@@ -4,13 +4,26 @@ import { canEditRow, deleteRow, insertRowAfter, replaceParagraph, setCellText } 
 
 const make = (): Block[] => [
   { type: "p", text: "  가. 대상" },
-  { type: "table", rows: [[{ text: "항목", header: true }, { text: "금액", header: true }], [{ text: "합계", colSpan: 2 }], [{ text: "a" }, { text: "b" }]] },
+  {
+    type: "table",
+    rows: [
+      [
+        { text: "항목", header: true },
+        { text: "금액", header: true },
+      ],
+      [{ text: "합계", colSpan: 2 }],
+      [{ text: "a" }, { text: "b" }],
+    ],
+  },
 ];
 
 describe("draftEdit", () => {
   it("replaceParagraph splits on newlines and deletes on empty text", () => {
     const body = make();
-    expect(replaceParagraph(body, 0, "한 줄\n두 줄").slice(0, 2)).toEqual([{ type: "p", text: "한 줄" }, { type: "p", text: "두 줄" }]);
+    expect(replaceParagraph(body, 0, "한 줄\n두 줄").slice(0, 2)).toEqual([
+      { type: "p", text: "한 줄" },
+      { type: "p", text: "두 줄" },
+    ]);
     expect(replaceParagraph(body, 0, "").length).toBe(1);
   });
   it("setCellText changes only the target cell", () => {
@@ -20,8 +33,13 @@ describe("draftEdit", () => {
   });
   it("insertRowAfter copies the cell structure without header/rowSpan and with empty text", () => {
     const body = make();
-    expect((insertRowAfter(body, 1, 1)[1] as TableBlock).rows[2]).toEqual([{ text: "", colSpan: 2 }]);
-    expect((insertRowAfter(body, 1, 0)[1] as TableBlock).rows[1]).toEqual([{ text: "" }, { text: "" }]);
+    expect((insertRowAfter(body, 1, 1)[1] as TableBlock).rows[2]).toEqual([
+      { text: "", colSpan: 2 },
+    ]);
+    expect((insertRowAfter(body, 1, 0)[1] as TableBlock).rows[1]).toEqual([
+      { text: "" },
+      { text: "" },
+    ]);
     const t: Block[] = [{ type: "table", rows: [[{ text: "a", rowSpan: 2, header: true }]] }];
     expect((insertRowAfter(t, 0, 0)[0] as TableBlock).rows[1]).toEqual([{ text: "" }]);
   });
@@ -31,7 +49,10 @@ describe("draftEdit", () => {
   });
   it("canEditRow rejects rows touched by a rowSpan", () => {
     expect(canEditRow(make()[1] as TableBlock, 1)).toBe(true);
-    const span: TableBlock = { type: "table", rows: [[{ text: "a", rowSpan: 2 }, { text: "b" }], [{ text: "c" }], [{ text: "d" }]] };
+    const span: TableBlock = {
+      type: "table",
+      rows: [[{ text: "a", rowSpan: 2 }, { text: "b" }], [{ text: "c" }], [{ text: "d" }]],
+    };
     expect(canEditRow(span, 0)).toBe(false);
     expect(canEditRow(span, 1)).toBe(false);
     expect(canEditRow(span, 2)).toBe(true);

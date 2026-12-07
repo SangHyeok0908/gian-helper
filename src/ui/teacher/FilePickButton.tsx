@@ -4,14 +4,30 @@ import styles from "./FilePickButton.module.css";
 
 export const DATA_FILE_ACCEPT = ".json,application/json";
 
-export interface FilePickButtonProps { label: string; onPick: (files: File[]) => void; accept?: string; multiple?: boolean; variant?: ButtonProps["variant"]; disabled?: boolean }
+export interface FilePickButtonProps {
+  label: string;
+  onPick: (files: File[]) => void;
+  accept?: string;
+  multiple?: boolean;
+  variant?: ButtonProps["variant"];
+  disabled?: boolean;
+}
 
 // A button that opens the file dialog of a visually hidden input; the input stays reachable by its label.
-export function FilePickButton({ label, onPick, accept, multiple = false, variant = "ghost", disabled }: FilePickButtonProps) {
+export function FilePickButton({
+  label,
+  onPick,
+  accept,
+  multiple = false,
+  variant = "ghost",
+  disabled,
+}: FilePickButtonProps) {
   const input = useRef<HTMLInputElement>(null);
   return (
     <>
-      <Button variant={variant} disabled={disabled} onClick={() => input.current?.click()}>{label}</Button>
+      <Button variant={variant} disabled={disabled} onClick={() => input.current?.click()}>
+        {label}
+      </Button>
       <input
         ref={input}
         type="file"

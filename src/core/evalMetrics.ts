@@ -4,7 +4,14 @@ import { initialValues, substitute, type SubstituteResult } from "./substitute";
 import type { Draft, GianDocument } from "./types";
 import { getUnitText, listUnits } from "./units";
 
-export interface EvalCase { id: string; docId: string; request: string; newSubject: string; values?: Record<string, string>; oldTerms: string[] }
+export interface EvalCase {
+  id: string;
+  docId: string;
+  request: string;
+  newSubject: string;
+  values?: Record<string, string>;
+  oldTerms: string[];
+}
 export const EVAL_SCHOOL_YEAR = 2026;
 export const EVAL_MIN_CASES = 20;
 
@@ -28,21 +35,43 @@ export function countTerms(draft: Draft, terms: string[]): number {
     const text = getUnitText(draft, ref);
     for (const term of terms) {
       if (term === "") continue;
-      for (let at = text.indexOf(term); at !== -1; at = text.indexOf(term, at + term.length)) total += 1;
+      for (let at = text.indexOf(term); at !== -1; at = text.indexOf(term, at + term.length))
+        total += 1;
     }
   }
   return total;
 }
 
-export interface EvalRow { caseId: string; modelId: string; leftoverBefore: number; leftoverAfter: number; applied: AppliedEdit[]; discarded: number; wrongIds: number[]; ms: number; error?: "timeout" | "not-json" | "failed" }
+export interface EvalRow {
+  caseId: string;
+  modelId: string;
+  leftoverBefore: number;
+  leftoverAfter: number;
+  applied: AppliedEdit[];
+  discarded: number;
+  wrongIds: number[];
+  ms: number;
+  error?: "timeout" | "not-json" | "failed";
+}
 export interface Verdict {
-  cases: number; wrong: number; leftoverBefore: number; leftoverAfter: number; slowCases: number;
-  checks: { enoughCases: boolean; noWrong: boolean; fewerLeftovers: boolean; withinTime: boolean }; pass: boolean;
+  cases: number;
+  wrong: number;
+  leftoverBefore: number;
+  leftoverAfter: number;
+  slowCases: number;
+  checks: { enoughCases: boolean; noWrong: boolean; fewerLeftovers: boolean; withinTime: boolean };
+  pass: boolean;
 }
 
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 
-export function judge(rows: EvalRow[], limits: { minCases: number; timeLimitMs: number } = { minCases: EVAL_MIN_CASES, timeLimitMs: GENERATOR.timeLimitMs }): Verdict {
+export function judge(
+  rows: EvalRow[],
+  limits: { minCases: number; timeLimitMs: number } = {
+    minCases: EVAL_MIN_CASES,
+    timeLimitMs: GENERATOR.timeLimitMs,
+  },
+): Verdict {
   const wrong = sum(rows.map((r) => r.wrongIds.length));
   const leftoverBefore = sum(rows.map((r) => r.leftoverBefore));
   const leftoverAfter = sum(rows.map((r) => r.leftoverAfter));
@@ -53,5 +82,13 @@ export function judge(rows: EvalRow[], limits: { minCases: number; timeLimitMs: 
     fewerLeftovers: leftoverAfter < leftoverBefore,
     withinTime: slowCases === 0,
   };
-  return { cases: rows.length, wrong, leftoverBefore, leftoverAfter, slowCases, checks, pass: Object.values(checks).every(Boolean) };
+  return {
+    cases: rows.length,
+    wrong,
+    leftoverBefore,
+    leftoverAfter,
+    slowCases,
+    checks,
+    pass: Object.values(checks).every(Boolean),
+  };
 }

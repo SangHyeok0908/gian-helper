@@ -7,7 +7,9 @@ if (!path) {
   console.error('usage: npx tsx scripts/inspect-odt.ts "<file.odt>"');
   process.exit(1);
 }
-const { JSDOM } = createRequire(import.meta.url)("jsdom") as { JSDOM: new (html: string) => { window: { DOMParser: typeof DOMParser } } };
+const { JSDOM } = createRequire(import.meta.url)("jsdom") as {
+  JSDOM: new (html: string) => { window: { DOMParser: typeof DOMParser } };
+};
 globalThis.DOMParser = new JSDOM("").window.DOMParser;
 const { odtToContent } = await import("../src/input/odt");
 const { body, docNumber } = odtToContent(new Uint8Array(readFileSync(path)));

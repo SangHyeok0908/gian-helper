@@ -18,7 +18,12 @@ vi.mock("./download", () => ({ downloadText: download }));
 
 type User = ReturnType<typeof userEvent.setup>;
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-const registerCsv = () => new File([readFileSync(join(ROOT, "fixtures/admin/register-2026-11.csv"))], "register-2026-11.csv", { type: "text/csv" });
+const registerCsv = () =>
+  new File(
+    [readFileSync(join(ROOT, "fixtures/admin/register-2026-11.csv"))],
+    "register-2026-11.csv",
+    { type: "text/csv" },
+  );
 function bodyFile(docNumber: string): File {
   const path = sourcePath(docNumber);
   return new File([readFileSync(path)], basename(path));
@@ -38,14 +43,18 @@ function fakeEmbedder() {
     getState: () => state,
     subscribe: (fn: (s: EmbedderState) => void) => {
       listeners.add(fn);
-      return () => { listeners.delete(fn); };
+      return () => {
+        listeners.delete(fn);
+      };
     },
     load: vi.fn(() => set({ status: "ready", loaded: 100, total: 100 })),
     embedQuery: vi.fn(() => Promise.reject(new Error("embedder-not-ready"))),
-    embedPassages: vi.fn(async (docs: unknown[], onProgress?: (done: number, total: number) => void) => {
-      onProgress?.(docs.length, docs.length);
-      return docs.map(() => unitVector());
-    }),
+    embedPassages: vi.fn(
+      async (docs: unknown[], onProgress?: (done: number, total: number) => void) => {
+        onProgress?.(docs.length, docs.length);
+        return docs.map(() => unitVector());
+      },
+    ),
   } satisfies EmbedderClient;
   return { embedder, fail: () => act(() => set({ status: "failed", loaded: 0, total: 0 })) };
 }
@@ -60,7 +69,8 @@ const T1270 = "2024학년도 체육 대회 운영 계획";
 
 const nav = () => within(screen.getByRole("navigation"));
 const goto = (user: User, name: string) => user.click(nav().getByRole("link", { name }));
-const section = (name: string) => within(screen.getByRole("heading", { name }).closest("section") as HTMLElement);
+const section = (name: string) =>
+  within(screen.getByRole("heading", { name }).closest("section") as HTMLElement);
 const unitElement = (key: string) => document.querySelector(`[data-unit="${key}"]`) as HTMLElement;
 
 /** Selects the first occurrence of `text` under `el`, walking its text nodes in order. */
@@ -68,7 +78,10 @@ function selectText(el: HTMLElement, text: string) {
   const nodes: Text[] = [];
   const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
   while (walk.nextNode()) nodes.push(walk.currentNode as Text);
-  const at = nodes.map((n) => n.data).join("").indexOf(text);
+  const at = nodes
+    .map((n) => n.data)
+    .join("")
+    .indexOf(text);
   if (at < 0) throw new Error(`text not found: ${text}`);
   const point = (offset: number): [Text, number] => {
     let rest = offset;
@@ -84,7 +97,9 @@ function selectText(el: HTMLElement, text: string) {
   const sel = document.getSelection() as Selection;
   sel.removeAllRanges();
   sel.addRange(range);
-  act(() => { document.dispatchEvent(new Event("selectionchange")); });
+  act(() => {
+    document.dispatchEvent(new Event("selectionchange"));
+  });
 }
 
 /** Opens a row of the register table from the list screen. */
@@ -162,9 +177,14 @@ test("변환·검수 화면에서 만든 데이터 파일을 선생님용 화면
 
   // 3. 본문 파일 셋을 한꺼번에 넣고, 기안마다 검수를 마친다
   await goto(user, "목록");
-  await user.upload(await screen.findByLabelText("본문 파일 불러오기 입력"), [N01, N15, N27].map(bodyFile));
+  await user.upload(
+    await screen.findByLabelText("본문 파일 불러오기 입력"),
+    [N01, N15, N27].map(bodyFile),
+  );
   expect(await screen.findByText("본문 3건을 넣었습니다.")).toBeInTheDocument();
-  expect(screen.getByText("목록 47건 · 선택 36건 · 본문 입력 3건 · 검수 완료 0건")).toBeInTheDocument();
+  expect(
+    screen.getByText("목록 47건 · 선택 36건 · 본문 입력 3건 · 검수 완료 0건"),
+  ).toBeInTheDocument();
 
   await reviewWithBody(user, T01, "AI 해커톤", "운영 계획");
   await reviewWithBody(user, T15, "진로 특강", "강사 수당 지급 품의");
@@ -178,7 +198,9 @@ test("변환·검수 화면에서 만든 데이터 파일을 선생님용 화면
   await finishReview(user, "운영 계획");
 
   await goto(user, "목록");
-  expect(await screen.findByText("목록 47건 · 선택 36건 · 본문 입력 3건 · 검수 완료 4건")).toBeInTheDocument();
+  expect(
+    await screen.findByText("목록 47건 · 선택 36건 · 본문 입력 3건 · 검수 완료 4건"),
+  ).toBeInTheDocument();
 
   // 운영 계획의 서식을 검수한 해커톤 기안에서 가져온다
   await goto(user, "기본 서식");
@@ -201,7 +223,11 @@ test("변환·검수 화면에서 만든 데이터 파일을 선생님용 화면
   if (!parsed.ok) throw new Error(`exported file must parse: ${JSON.stringify(parsed)}`);
   const file = parsed.data;
   expect([file.school, file.dataVersion]).toEqual(["가상고등학교", "2026-11"]);
-  expect(file.docTypes.map((t) => t.name)).toEqual(["운영 계획", "강사 수당 지급 품의", "결과 보고"]);
+  expect(file.docTypes.map((t) => t.name)).toEqual([
+    "운영 계획",
+    "강사 수당 지급 품의",
+    "결과 보고",
+  ]);
   expect(file.docTypes[0].template.title).toBe("0000학년도 2학기 ○○ 행사 운영 계획");
   expect(file.documents.map((d) => d.title).sort()).toEqual([T01, T15, T27, T1270].sort());
   expect(file.documents.find((d) => d.title === T1270)?.body).toBeNull();
@@ -214,8 +240,13 @@ test("변환·검수 화면에서 만든 데이터 파일을 선생님용 화면
 
   // 5. 선생님용 화면에서 그 파일을 불러온다. 이 PC는 검색 모델을 받지 못해 키워드 검색을 쓴다.
   fake.fail();
-  await act(async () => { window.location.hash = "#/"; });
-  await user.upload(await screen.findByLabelText("데이터 파일 선택 입력"), new File([text], filename, { type: "application/json" }));
+  await act(async () => {
+    window.location.hash = "#/";
+  });
+  await user.upload(
+    await screen.findByLabelText("데이터 파일 선택 입력"),
+    new File([text], filename, { type: "application/json" }),
+  );
   expect(await screen.findByText("2026년 11월 버전 · 기안 4건")).toBeInTheDocument();
 
   const box = screen.getByRole("textbox", { name: "검색어" });
@@ -234,5 +265,9 @@ test("변환·검수 화면에서 만든 데이터 파일을 선생님용 화면
   await user.click(screen.getByRole("button", { name: "초안 만들기" }));
   const draft = within(screen.getByText("치환 초안").closest("section") as HTMLElement);
   const year = schoolYearOf(new Date());
-  expect(draft.getByRole("button", { name: new RegExp(`^${year}학년도\\s*진로 특강\\s*외부 강사 수당 지급 품의$`) })).toBeInTheDocument();
+  expect(
+    draft.getByRole("button", {
+      name: new RegExp(`^${year}학년도\\s*진로 특강\\s*외부 강사 수당 지급 품의$`),
+    }),
+  ).toBeInTheDocument();
 });

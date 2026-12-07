@@ -3,19 +3,32 @@ import { getUnitText, listUnits, setUnitText, unitKey } from "../units";
 import type { MarkedContent } from "./types";
 
 export const PLACEHOLDERS: Record<FieldKind, string> = {
-  schoolYear: "0000", subject: "○○ 행사", datetime: "0000. 0. 0.(요일) 00:00~00:00",
-  amount: "0,000,000원", count: "00명", text: "○○",
+  schoolYear: "0000",
+  subject: "○○ 행사",
+  datetime: "0000. 0. 0.(요일) 00:00~00:00",
+  amount: "0,000,000원",
+  count: "00명",
+  text: "○○",
 };
 
 /** 가려진 뒤의 기안에서 강조 위치의 글자를 종류별 자리 표시 값으로 바꾸고 위치를 다시 계산한다. masks는 버린다(가림 표지 글자는 본문에 남는다). */
-export function templateFromDocument(content: Content): { title: string; body: Block[]; fields: Field[] } {
+export function templateFromDocument(content: Content): {
+  title: string;
+  body: Block[];
+  fields: Field[];
+} {
   const units = new Map<string, { fi: number; si: number; loc: Loc }[]>();
-  content.fields.forEach((f, fi) => f.spans.forEach((loc, si) => {
-    const key = unitKey(loc);
-    units.set(key, [...(units.get(key) ?? []), { fi, si, loc }]);
-  }));
+  content.fields.forEach((f, fi) =>
+    f.spans.forEach((loc, si) => {
+      const key = unitKey(loc);
+      units.set(key, [...(units.get(key) ?? []), { fi, si, loc }]);
+    }),
+  );
 
-  let current: { title: string; body: Block[] | null } = { title: content.title, body: content.body };
+  let current: { title: string; body: Block[] | null } = {
+    title: content.title,
+    body: content.body,
+  };
   const spans = content.fields.map((f) => [...f.spans]);
   for (const ref of listUnits(current)) {
     const list = [...(units.get(unitKey(ref)) ?? [])].sort((a, b) => a.loc.start - b.loc.start);
@@ -34,12 +47,20 @@ export function templateFromDocument(content: Content): { title: string; body: B
     out += text.slice(last);
     current = setUnitText(current, ref, out);
   }
-  const fields = content.fields.map((f, i): Field => ({ ...f, original: PLACEHOLDERS[f.kind], spans: spans[i] }));
+  const fields = content.fields.map((f, i): Field => ({
+    ...f,
+    original: PLACEHOLDERS[f.kind],
+    spans: spans[i],
+  }));
   return { title: current.title, body: current.body ?? [], fields };
 }
 
 /** 글자 단위 하나의 글자를 바꾸고, 그 단위에 있던 강조 위치를 지운다(위치가 하나도 남지 않은 항목은 지운다). */
-export function setUnitTextClearing<T extends MarkedContent>(doc: T, ref: UnitRef, text: string): T {
+export function setUnitTextClearing<T extends MarkedContent>(
+  doc: T,
+  ref: UnitRef,
+  text: string,
+): T {
   const edited = setUnitText(doc, ref, text);
   const key = unitKey(ref);
   const fields = edited.fields

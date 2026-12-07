@@ -9,10 +9,18 @@ class FakeWorker {
   onmessage: ((e: MessageEvent<EmbedResponse>) => void) | null = null;
   onerror: ((e: ErrorEvent) => void) | null = null;
   terminated = false;
-  postMessage(m: EmbedRequest) { this.sent.push(m); }
-  terminate() { this.terminated = true; }
-  emit(m: EmbedResponse) { this.onmessage?.({ data: m } as MessageEvent<EmbedResponse>); }
-  fail() { this.onerror?.(new Event("error") as ErrorEvent); }
+  postMessage(m: EmbedRequest) {
+    this.sent.push(m);
+  }
+  terminate() {
+    this.terminated = true;
+  }
+  emit(m: EmbedResponse) {
+    this.onmessage?.({ data: m } as MessageEvent<EmbedResponse>);
+  }
+  fail() {
+    this.onerror?.(new Event("error") as ErrorEvent);
+  }
 }
 const asWorker = (f: FakeWorker) => f as unknown as Worker;
 const lastEmbed = (f: FakeWorker) => f.sent.at(-1) as Extract<EmbedRequest, { type: "embed" }>;
@@ -25,7 +33,10 @@ describe("embedderClient", () => {
     await expect(c.embedQuery("x")).rejects.toThrow("embedder-not-ready");
     c.load();
     expect(c.getState().status).toBe("loading");
-    expect(fake.sent[0]).toMatchObject({ type: "load", wasmPaths: expect.stringMatching(/ort\/$/) });
+    expect(fake.sent[0]).toMatchObject({
+      type: "load",
+      wasmPaths: expect.stringMatching(/ort\/$/),
+    });
     fake.emit({ type: "progress", loaded: 10, total: 100 });
     expect(c.getState()).toMatchObject({ loaded: 10, total: 100 });
     fake.emit({ type: "ready" });
@@ -45,10 +56,21 @@ describe("embedderClient", () => {
     const docs = Array.from({ length: 10 }, (_, i) => ({ title: `t${i}`, body: null }));
     const progress: number[] = [];
     const p = c.embedPassages(docs, (done) => progress.push(done));
-    expect(lastEmbed(fake)).toMatchObject({ type: "embed", texts: docs.slice(0, 8).map(passageText) });
-    fake.emit({ type: "result", id: lastEmbed(fake).id, vectors: docs.slice(0, 8).map(() => new Float32Array([1])) });
+    expect(lastEmbed(fake)).toMatchObject({
+      type: "embed",
+      texts: docs.slice(0, 8).map(passageText),
+    });
+    fake.emit({
+      type: "result",
+      id: lastEmbed(fake).id,
+      vectors: docs.slice(0, 8).map(() => new Float32Array([1])),
+    });
     await vi.waitFor(() => expect(lastEmbed(fake).texts).toHaveLength(2));
-    fake.emit({ type: "result", id: lastEmbed(fake).id, vectors: [new Float32Array([1]), new Float32Array([1])] });
+    fake.emit({
+      type: "result",
+      id: lastEmbed(fake).id,
+      vectors: [new Float32Array([1]), new Float32Array([1])],
+    });
     expect(await p).toHaveLength(10);
     expect(progress).toEqual([8, 10]);
   });
@@ -67,9 +89,14 @@ describe("embedderClient", () => {
   it("does not create a second worker while loading or ready", () => {
     let made = 0;
     const fake = new FakeWorker();
-    const c = createEmbedderClient(() => { made++; return asWorker(fake); });
-    c.load(); c.load();
-    fake.emit({ type: "ready" }); c.load();
+    const c = createEmbedderClient(() => {
+      made++;
+      return asWorker(fake);
+    });
+    c.load();
+    c.load();
+    fake.emit({ type: "ready" });
+    c.load();
     expect(made).toBe(1);
   });
 
@@ -91,12 +118,15 @@ describe("embedderClient", () => {
   it("treats a worker onerror as failed", () => {
     const fake = new FakeWorker();
     const c = createEmbedderClient(() => asWorker(fake));
-    c.load(); fake.fail();
+    c.load();
+    fake.fail();
     expect(c.getState().status).toBe("failed");
   });
 
   it("treats a throwing worker factory as failed", () => {
-    const c = createEmbedderClient(() => { throw new Error("no worker"); });
+    const c = createEmbedderClient(() => {
+      throw new Error("no worker");
+    });
     c.load();
     expect(c.getState().status).toBe("failed");
   });
@@ -104,7 +134,8 @@ describe("embedderClient", () => {
   it("rejects pending queries on failed, and only the matching one on error", async () => {
     const fake = new FakeWorker();
     const c = createEmbedderClient(() => asWorker(fake));
-    c.load(); fake.emit({ type: "ready" });
+    c.load();
+    fake.emit({ type: "ready" });
     const p1 = c.embedQuery("a");
     const id1 = lastEmbed(fake).id;
     const p2 = c.embedQuery("b");
@@ -133,7 +164,10 @@ describe("embedderClient", () => {
   });
 
   describe("default worker factory", () => {
-    afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    });
 
     it("is not evaluated until load()", () => {
       const ctor = vi.fn();
@@ -144,11 +178,20 @@ describe("embedderClient", () => {
 
     it("starts a module worker from a blob that only imports the absolute worker asset URL", async () => {
       const blobs: Blob[] = [];
-      vi.spyOn(URL, "createObjectURL").mockImplementation((b) => { blobs.push(b as Blob); return "blob:test/1"; });
-      const made: { url: string | URL; opts?: WorkerOptions }[] = [];
-      vi.stubGlobal("Worker", class extends FakeWorker {
-        constructor(url: string | URL, opts?: WorkerOptions) { super(); made.push({ url, opts }); }
+      vi.spyOn(URL, "createObjectURL").mockImplementation((b) => {
+        blobs.push(b as Blob);
+        return "blob:test/1";
       });
+      const made: { url: string | URL; opts?: WorkerOptions }[] = [];
+      vi.stubGlobal(
+        "Worker",
+        class extends FakeWorker {
+          constructor(url: string | URL, opts?: WorkerOptions) {
+            super();
+            made.push({ url, opts });
+          }
+        },
+      );
       const c = createEmbedderClient();
       c.load();
       expect(c.getState().status).toBe("loading");

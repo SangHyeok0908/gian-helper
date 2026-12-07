@@ -15,7 +15,14 @@ if (!parsed.ok) throw new Error("fixture must parse");
 const file = parsed.data;
 const sample: AppData = {
   loaded: {
-    meta: { dataVersion: file.dataVersion, school: file.school, createdAt: file.createdAt, embedding: file.embedding, docCount: file.documents.length, loadedAt: "2026-11-25T00:00:00.000Z" },
+    meta: {
+      dataVersion: file.dataVersion,
+      school: file.school,
+      createdAt: file.createdAt,
+      embedding: file.embedding,
+      docCount: file.documents.length,
+      loadedAt: "2026-11-25T00:00:00.000Z",
+    },
     docTypes: file.docTypes,
     documents: file.documents,
   },
@@ -32,7 +39,10 @@ const failedEmbedder: EmbedderClient = {
 };
 
 const user = userEvent.setup();
-const renderWrite = () => render(<WriteScreen data={sample} embedder={failedEmbedder} now={() => new Date(2026, 10, 25)} />);
+const renderWrite = () =>
+  render(
+    <WriteScreen data={sample} embedder={failedEmbedder} now={() => new Date(2026, 10, 25)} />,
+  );
 const searchBox = () => screen.getByRole("textbox", { name: "검색어" });
 const search = async (q: string) => {
   await user.clear(searchBox());
@@ -63,7 +73,9 @@ test("검색 → 결과 목록 → 원문 강조 → 입력란", async () => {
   expect(items[0]).toHaveTextContent("유사도 높음");
   expect(items[0]).toHaveAttribute("aria-selected", "true");
   expect(screen.getByText("키워드 검색 사용 중")).toBeInTheDocument();
-  expect(screen.getByText("노란색으로 표시된 부분은 이번 기안에서 수정이 필요한 항목입니다.")).toBeInTheDocument();
+  expect(
+    screen.getByText("노란색으로 표시된 부분은 이번 기안에서 수정이 필요한 항목입니다."),
+  ).toBeInTheDocument();
 
   expect(within(sourceCard()).getAllByTestId("highlight-field").length).toBeGreaterThanOrEqual(7);
   expect(within(sourceCard()).getByRole("table")).toBeInTheDocument();
@@ -72,7 +84,9 @@ test("검색 → 결과 목록 → 원문 강조 → 입력란", async () => {
   expect(inputs[0]).toHaveAccessibleName("행사명");
   expect(inputs[0]).toHaveValue("AI 해커톤");
   expect(within(changeCard()).getByText("과거 기안과 같음")).toBeInTheDocument();
-  expect(within(changeCard()).getAllByPlaceholderText("비워 두면 [확인 필요]로 표시됩니다").length).toBeGreaterThan(0);
+  expect(
+    within(changeCard()).getAllByPlaceholderText("비워 두면 [확인 필요]로 표시됩니다").length,
+  ).toBeGreaterThan(0);
   expect(within(changeCard()).getByText("2026학년도 자동 적용")).toBeInTheDocument();
 
   await user.click(within(changeCard()).getByRole("button", { name: "그대로 사용" }));
@@ -99,7 +113,9 @@ test("학년도 칩을 누르면 숫자를 고칠 수 있다", async () => {
   expect(year).toHaveValue(2026);
   await user.clear(year);
   await user.type(year, "2027");
-  expect(within(changeCard()).getByRole("button", { name: "2027학년도 자동 적용" })).toBeInTheDocument();
+  expect(
+    within(changeCard()).getByRole("button", { name: "2027학년도 자동 적용" }),
+  ).toBeInTheDocument();
 });
 
 test("학년도를 고친 뒤 다른 기안을 고르면 자동 학년도로 돌아가고 열린 입력란이 남지 않는다", async () => {
@@ -110,9 +126,13 @@ test("학년도를 고친 뒤 다른 기안을 고르면 자동 학년도로 돌
   const year = within(changeCard()).getByRole("spinbutton");
   await user.clear(year);
   await user.type(year, "2027");
-  expect(within(changeCard()).getByRole("button", { name: "2027학년도 자동 적용" })).toBeInTheDocument();
+  expect(
+    within(changeCard()).getByRole("button", { name: "2027학년도 자동 적용" }),
+  ).toBeInTheDocument();
   await user.click(items[1]);
-  expect(within(changeCard()).getByRole("button", { name: "2026학년도 자동 적용" })).toBeInTheDocument();
+  expect(
+    within(changeCard()).getByRole("button", { name: "2026학년도 자동 적용" }),
+  ).toBeInTheDocument();
   expect(within(changeCard()).queryByRole("spinbutton")).not.toBeInTheDocument();
 });
 
@@ -137,13 +157,28 @@ test("찾지 못함 → 유형 선택: 기본 서식과 그 유형의 최근 기
   expect(options).toHaveLength(11);
   expect(options[0]).toHaveTextContent("기본 서식");
   expect(options[0]).toHaveAttribute("aria-selected", "true");
-  const ids = ["d-0010", "d-0007", "d-0001", "d-0003", "d-0013", "d-0005", "d-0011", "d-0009", "d-0008", "d-0006"];
+  const ids = [
+    "d-0010",
+    "d-0007",
+    "d-0001",
+    "d-0003",
+    "d-0013",
+    "d-0005",
+    "d-0011",
+    "d-0009",
+    "d-0008",
+    "d-0006",
+  ];
   const titles = ids.map((id) => sample.loaded.documents.find((d) => d.id === id)!.title);
-  expect(options.slice(1).map((o) => within(o).getByText(/운영 계획$/).textContent)).toEqual(titles);
+  expect(options.slice(1).map((o) => within(o).getByText(/운영 계획$/).textContent)).toEqual(
+    titles,
+  );
   expect(list).not.toHaveTextContent("유사도");
 
   await user.click(options[3]); // d-0001
-  expect(within(screen.getByRole("listbox", { name: "이 유형의 최근 기안" })).getAllByRole("option")[3]).toHaveAttribute("aria-selected", "true");
+  expect(
+    within(screen.getByRole("listbox", { name: "이 유형의 최근 기안" })).getAllByRole("option")[3],
+  ).toHaveAttribute("aria-selected", "true");
   expect(sourceCard()).toHaveTextContent(titles[2]); // the title is split by highlighted fields
   expect(within(changeCard()).getByRole("button", { name: "그대로 사용" })).toBeInTheDocument();
 
@@ -158,7 +193,11 @@ test("찾지 못한 뒤에 고른 유형만 기록하고 검색어는 기록하�
   await screen.findByText("유사한 기안을 찾지 못했습니다");
   await user.click(screen.getByRole("button", { name: "결과 보고" }));
   const calls = vi.mocked(appendUsage).mock.calls.map((c) => c[0]);
-  expect(calls).toContainEqual({ type: "typePick", at: expect.any(String), typeId: "result-report" });
+  expect(calls).toContainEqual({
+    type: "typePick",
+    at: expect.any(String),
+    typeId: "result-report",
+  });
   expect(JSON.stringify(calls)).not.toContain("급식실");
 });
 
@@ -189,6 +228,11 @@ test("검색할 때마다 사용 기록을 남기되 검색어는 담지 않는�
   const calls = vi.mocked(appendUsage).mock.calls.map((c) => c[0]);
   expect(calls).toHaveLength(2);
   expect(calls[0]).toMatchObject({ type: "search", mode: "keyword", topLevel: "high" });
-  expect(calls[1]).toMatchObject({ type: "search", mode: "keyword", resultCount: 0, topLevel: "none" });
+  expect(calls[1]).toMatchObject({
+    type: "search",
+    mode: "keyword",
+    resultCount: 0,
+    topLevel: "none",
+  });
   expect(JSON.stringify(calls)).not.toContain("해커톤");
 });

@@ -15,13 +15,25 @@ import sampleFile from "../../../fixtures/dist/gian-sample-2026-11.json";
 
 function fakeEmbedder(): EmbedderClient {
   const state: EmbedderState = { status: "idle", loaded: 0, total: 0 };
-  return { getState: () => state, subscribe: () => () => undefined, load: vi.fn(), embedQuery: vi.fn(), embedPassages: vi.fn() };
+  return {
+    getState: () => state,
+    subscribe: () => () => undefined,
+    load: vi.fn(),
+    embedQuery: vi.fn(),
+    embedPassages: vi.fn(),
+  };
 }
 
 type User = ReturnType<typeof userEvent.setup>;
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-const registerCsv = () => new File([readFileSync(join(ROOT, "fixtures/admin/register-2026-11.csv"))], "register-2026-11.csv", { type: "text/csv" });
-const jsonFile = (obj: unknown) => new File([JSON.stringify(obj)], "data.json", { type: "application/json" });
+const registerCsv = () =>
+  new File(
+    [readFileSync(join(ROOT, "fixtures/admin/register-2026-11.csv"))],
+    "register-2026-11.csv",
+    { type: "text/csv" },
+  );
+const jsonFile = (obj: unknown) =>
+  new File([JSON.stringify(obj)], "data.json", { type: "application/json" });
 function bodyFile(docNumber: string): File {
   const path = sourcePath(docNumber);
   return new File([readFileSync(path)], basename(path));
@@ -29,7 +41,10 @@ function bodyFile(docNumber: string): File {
 /** An .odt whose content has no 본문 bookmarks. */
 function noBookmarkOdt(): File {
   const content = `<?xml version="1.0" encoding="UTF-8"?><office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" office:version="1.2"><office:body><office:text><text:p>책갈피 없는 문단</text:p></office:text></office:body></office:document-content>`;
-  const zip = zipSync({ mimetype: [strToU8("application/vnd.oasis.opendocument.text"), { level: 0 }], "content.xml": strToU8(content) });
+  const zip = zipSync({
+    mimetype: [strToU8("application/vnd.oasis.opendocument.text"), { level: 0 }],
+    "content.xml": strToU8(content),
+  });
   return new File([zip as BlobPart], "(가상고등학교-10001 (본문)) 책갈피 없음.odt");
 }
 
@@ -38,16 +53,21 @@ const T15 = "2024학년도 진로 특강 외부 강사 수당 지급 품의";
 const BODY_INPUT = "본문 파일 선택 입력";
 
 const unitElement = (key: string) => document.querySelector(`[data-unit="${key}"]`) as HTMLElement;
-const section = (name: string) => within(screen.getByRole("heading", { name }).closest("section") as HTMLElement);
+const section = (name: string) =>
+  within(screen.getByRole("heading", { name }).closest("section") as HTMLElement);
 const statusTag = () => screen.getByTestId("doc-status");
-const stored = async (docNumber: string) => (await loadAdmin()).docs.find((d) => d.docNumber === docNumber);
+const stored = async (docNumber: string) =>
+  (await loadAdmin()).docs.find((d) => d.docNumber === docNumber);
 
 /** Selects the first occurrence of `text` under `el`, walking its text nodes in order. */
 function selectText(el: HTMLElement, text: string) {
   const nodes: Text[] = [];
   const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
   while (walk.nextNode()) nodes.push(walk.currentNode as Text);
-  const at = nodes.map((n) => n.data).join("").indexOf(text);
+  const at = nodes
+    .map((n) => n.data)
+    .join("")
+    .indexOf(text);
   if (at < 0) throw new Error(`text not found: ${text}`);
   const point = (offset: number): [Text, number] => {
     let rest = offset;
@@ -63,7 +83,9 @@ function selectText(el: HTMLElement, text: string) {
   const sel = document.getSelection() as Selection;
   sel.removeAllRanges();
   sel.addRange(range);
-  act(() => { document.dispatchEvent(new Event("selectionchange")); });
+  act(() => {
+    document.dispatchEvent(new Event("selectionchange"));
+  });
 }
 
 beforeEach(() => {
@@ -120,7 +142,9 @@ async function prepare15(): Promise<User> {
 test("후보를 처리하고 주제를 지정한 뒤 검수 완료, 이후 편집하면 검수 완료가 풀림", async () => {
   const user = await prepare15();
   expect(statusTag()).toHaveTextContent("본문 입력됨");
-  expect(unitElement("b3").querySelector('[title="가림: [전화번호]"]')).toHaveTextContent("010-1234-5678");
+  expect(unitElement("b3").querySelector('[title="가림: [전화번호]"]')).toHaveTextContent(
+    "010-1234-5678",
+  );
   expect(unitElement("title").querySelector('[title="행사명"]')).toHaveTextContent("진로 특강");
 
   await user.click(screen.getByRole("button", { name: "검수 완료" }));
@@ -153,8 +177,14 @@ test("다른 문서번호의 본문을 다시 넣으면 두 번 확인하고, �
   const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(true).mockReturnValueOnce(false);
   await user.upload(screen.getByLabelText(BODY_INPUT), bodyFile("가상고등학교-10027"));
   await vi.waitFor(() => expect(confirm).toHaveBeenCalledTimes(2));
-  expect(confirm).toHaveBeenNthCalledWith(1, `선택한 파일의 문서번호(가상고등학교-10027)가 이 기안의 문서번호(${N15})와 다릅니다. 그래도 넣을까요?`);
-  expect(confirm).toHaveBeenNthCalledWith(2, "본문을 바꾸면 본문에 지정한 항목이 모두 지워집니다. 계속할까요?");
+  expect(confirm).toHaveBeenNthCalledWith(
+    1,
+    `선택한 파일의 문서번호(가상고등학교-10027)가 이 기안의 문서번호(${N15})와 다릅니다. 그래도 넣을까요?`,
+  );
+  expect(confirm).toHaveBeenNthCalledWith(
+    2,
+    "본문을 바꾸면 본문에 지정한 항목이 모두 지워집니다. 계속할까요?",
+  );
   expect(unitElement("b4").textContent).toBe(before);
 
   confirm.mockReturnValue(true);
@@ -168,7 +198,9 @@ test("다른 문서번호의 본문을 다시 넣으면 두 번 확인하고, �
   await vi.waitFor(async () => {
     const doc = await stored(N15);
     expect(doc?.masks).toEqual([]);
-    expect(doc?.fields.find((f) => f.kind === "subject")?.spans).toEqual([{ in: "title", start: 8, end: 13 }]);
+    expect(doc?.fields.find((f) => f.kind === "subject")?.spans).toEqual([
+      { in: "title", start: 8, end: 13 },
+    ]);
   });
 });
 
@@ -181,7 +213,9 @@ test("본문 책갈피가 없는 파일은 거절하고, 표는 글자 줄로 �
   expect(screen.getByText("본문이 없습니다. 목록만 있는 기안으로 내보냅니다.")).toBeInTheDocument();
 
   await user.upload(screen.getByLabelText(BODY_INPUT), noBookmarkOdt());
-  expect(await screen.findByRole("alert")).toHaveTextContent(/^이 파일에서 본문 영역을 찾지 못했습니다\./);
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    /^이 파일에서 본문 영역을 찾지 못했습니다\./,
+  );
   expect(screen.getByText("본문이 없습니다. 목록만 있는 기안으로 내보냅니다.")).toBeInTheDocument();
 
   const confirm = vi.spyOn(window, "confirm");
@@ -190,7 +224,11 @@ test("본문 책갈피가 없는 파일은 거절하고, 표는 글자 줄로 �
   expect(confirm).not.toHaveBeenCalled();
   const body = section("본문");
   expect(body.getByRole("table")).toBeInTheDocument();
-  expect(body.getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["항목", "산출 내역", "금액"]);
+  expect(body.getAllByRole("columnheader").map((h) => h.textContent)).toEqual([
+    "항목",
+    "산출 내역",
+    "금액",
+  ]);
   expect(unitElement("b6:3:0")).toHaveAttribute("colspan", "2");
 
   await user.click(body.getByRole("button", { name: "글자 줄로 바꾸기" }));
@@ -211,14 +249,20 @@ test("여러 단위에 걸친 선택은 안내하고, 거절된 지정은 그 �
   range.setEnd(unitElement("b4"), 1);
   document.getSelection()?.removeAllRanges();
   document.getSelection()?.addRange(range);
-  act(() => { document.dispatchEvent(new Event("selectionchange")); });
-  expect(screen.getByText("글자 단위 하나(제목, 문단 하나, 표의 칸 하나) 안에서만 선택할 수 있습니다.")).toBeInTheDocument();
+  act(() => {
+    document.dispatchEvent(new Event("selectionchange"));
+  });
+  expect(
+    screen.getByText("글자 단위 하나(제목, 문단 하나, 표의 칸 하나) 안에서만 선택할 수 있습니다."),
+  ).toBeInTheDocument();
 
   selectText(unitElement("b4"), "장소");
   await user.type(screen.getByLabelText("항목 이름"), "연도");
   await user.selectOptions(screen.getByLabelText("항목 종류"), "학년도");
   await user.click(screen.getByRole("button", { name: "강조 항목으로 지정" }));
-  expect(screen.getByRole("alert")).toHaveTextContent("학년도 항목은 연도 숫자 네 자리만 선택해 주세요.");
+  expect(screen.getByRole("alert")).toHaveTextContent(
+    "학년도 항목은 연도 숫자 네 자리만 선택해 주세요.",
+  );
 
   await user.selectOptions(screen.getByLabelText("가림 종류"), "주소");
   await user.click(section("본문").getByRole("button", { name: "가리기" }));
@@ -231,7 +275,9 @@ test("불러온 기안은 본문과 가린 부분을 고칠 수 없음", async (
   window.location.hash = "#/admin/doc/d-0001";
   await screen.findByRole("heading", { name: "2025학년도 2학기 AI 해커톤 운영 계획", level: 2 });
   expect(statusTag()).toHaveTextContent("불러온 기안");
-  expect(screen.getByText("불러온 기안은 본문과 가린 부분을 고칠 수 없습니다.")).toBeInTheDocument();
+  expect(
+    screen.getByText("불러온 기안은 본문과 가린 부분을 고칠 수 없습니다."),
+  ).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "본문 파일 선택" })).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "가리기" })).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "글자 줄로 바꾸기" })).not.toBeInTheDocument();
@@ -242,10 +288,14 @@ test("불러온 기안은 본문과 가린 부분을 고칠 수 없음", async (
   await user.clear(name);
   await user.type(name, "새 이름{enter}");
   expect(statusTag()).toHaveTextContent("본문 입력됨");
-  await vi.waitFor(async () => expect((await loadAdmin()).docs.find((d) => d.id === "d-0001")?.reviewed).toBe(false));
+  await vi.waitFor(async () =>
+    expect((await loadAdmin()).docs.find((d) => d.id === "d-0001")?.reviewed).toBe(false),
+  );
   window.location.hash = "#/admin";
   const others = await screen.findByRole("table", { name: "목록에 없는 기안" });
-  const row = within(others).getByRole("link", { name: "2025학년도 2학기 AI 해커톤 운영 계획" }).closest("tr") as HTMLElement;
+  const row = within(others)
+    .getByRole("link", { name: "2025학년도 2학기 AI 해커톤 운영 계획" })
+    .closest("tr") as HTMLElement;
   expect(within(row).getByText("본문 입력됨")).toBeInTheDocument();
   expect(within(others).getAllByText("불러온 기안")).toHaveLength(35);
 });
@@ -266,7 +316,11 @@ test("본문을 바꾸면 이전 선택은 버려지고, 그 위치를 가릴 �
   expect(mask).toBeDisabled();
   await user.click(mask);
   expect(document.querySelector('[title^="가림:"]')).toBeNull();
-  await vi.waitFor(async () => expect((await loadAdmin()).docs.find((d) => d.docNumber === "가상고등학교-10001")?.masks).toEqual([]));
+  await vi.waitFor(async () =>
+    expect(
+      (await loadAdmin()).docs.find((d) => d.docNumber === "가상고등학교-10001")?.masks,
+    ).toEqual([]),
+  );
 });
 
 test("없는 기안", async () => {

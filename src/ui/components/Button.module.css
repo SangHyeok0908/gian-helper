@@ -1,7 +1,35 @@
-.button { height: 40px; padding: 0 var(--space-4); border-radius: var(--radius-md); border: 1px solid transparent; font: inherit; font-size: var(--text-sm); font-weight: 500; cursor: pointer; white-space: nowrap; }
-.button:disabled { opacity: 0.5; cursor: not-allowed; }
-.primary { background: var(--color-primary); color: var(--color-primary-text); }
-.secondary { background: var(--color-secondary-bg); color: var(--color-text); border-color: var(--color-secondary-border); }
-.ghost { background: transparent; color: var(--color-text); }
-.ghost:hover:not(:disabled) { background: var(--color-tag-bg); }
-.button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.button {
+  height: 40px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.primary {
+  background: var(--color-primary);
+  color: var(--color-primary-text);
+}
+.secondary {
+  background: var(--color-secondary-bg);
+  color: var(--color-text);
+  border-color: var(--color-secondary-border);
+}
+.ghost {
+  background: transparent;
+  color: var(--color-text);
+}
+.ghost:hover:not(:disabled) {
+  background: var(--color-tag-bg);
+}
+.button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}

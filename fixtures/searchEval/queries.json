@@ -1,432 +1,2170 @@
 [
-  {"id": "q-001", "query": "코딩 캠프 운영 계획", "groups": ["coding-camp:event-plan"]},
-  {"id": "q-002", "query": "작년 해커톤 끝나고 올린 결과 보고", "groups": ["ai-hackathon:result-report"]},
-  {"id": "q-003", "query": "인공지능 특강 강사 수당 지급", "groups": []},
-  {"id": "q-004", "query": "코딩 대회 심사해 주신 분 수당 드린 기안", "groups": ["ai-hackathon:instructor-fee"], "excluded": "정답이 애매함"},
-  {"id": "q-005", "query": "아두이노 키트 구입비 지급", "groups": ["robot-class:operating-expense", "coding-camp:operating-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-006", "query": "해커톤 때 애들 간식 산 거 품의", "groups": ["ai-hackathon:operating-expense"]},
-  {"id": "q-007", "query": "정보 교과 협의회 식비 지급", "groups": ["coding-camp:meeting-expense", "ai-hackathon:meeting-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-008", "query": "2026 SW 교육 주간 어떻게 계획했는지", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-009", "query": "진로 체험의 날 운영 계획", "groups": ["job-experience:event-plan"]},
-  {"id": "q-010", "query": "직업인 초청 강연 강사비 지급", "groups": ["career-lecture:instructor-fee"]},
-  {"id": "q-011", "query": "선배들 불러서 직업 얘기 들은 행사 결과", "groups": ["career-lecture:result-report", "job-experience:result-report"], "excluded": "정답이 애매함"},
-  {"id": "q-012", "query": "진로 캠프 결과 보고", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-013", "query": "진로 검사지 인쇄비 지급 요청", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-014", "query": "진로 캠프 때 쓴 재료값 청구한 기안", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-015", "query": "진로부 선생님들 회의하고 밥값 올린 것", "groups": ["career-lecture:meeting-expense", "job-experience:meeting-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-016", "query": "2025 학과 탐색 박람회 계획안", "groups": ["college-fair:event-plan"]},
-  {"id": "q-017", "query": "대입 설명회 운영 계획", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-018", "query": "모의 면접 면접관 수당 지급", "groups": ["interview-class:instructor-fee"]},
-  {"id": "q-019", "query": "입시 설명회 와 주신 강사님 수당 기안", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-020", "query": "수시 상담 주간 끝나고 낸 보고서", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-021", "query": "모의 면접 실시 결과 보고", "groups": []},
-  {"id": "q-022", "query": "대학 자료집 인쇄비 지급", "groups": ["college-fair:operating-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-023", "query": "3학년 담임 진학 협의회 식비", "groups": ["interview-class:meeting-expense", "college-fair:meeting-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-024", "query": "면접 연습할 때 물이랑 다과 산 비용", "groups": ["interview-class:operating-expense"]},
-  {"id": "q-025", "query": "작가와의 만남 운영 계획", "groups": ["author-talk:event-plan"]},
-  {"id": "q-026", "query": "작가 초청 강연료 지급 건", "groups": ["author-talk:instructor-fee"]},
-  {"id": "q-027", "query": "독서 토론 대회 결과 보고", "groups": ["reading-debate:result-report"]},
-  {"id": "q-028", "query": "토론 대회 심사위원 수당 준 기안 찾아줘", "groups": ["reading-debate:instructor-fee"]},
-  {"id": "q-029", "query": "밤샘 책 읽기 행사 간식비", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-030", "query": "독서 캠프 도서 구입비 지급", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-031", "query": "국어과 선생님들 협의회 하고 식사비 낸 것", "groups": ["reading-debate:meeting-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-032", "query": "2026년 인문학 기행 가려고 올린 계획", "groups": ["history-tour:event-plan"], "excluded": "정답이 애매함"},
-  {"id": "q-033", "query": "과학의 날 행사 계획", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-034", "query": "과학 탐구 대회 심사 수당 지급", "groups": ["science-fair:instructor-fee"]},
-  {"id": "q-035", "query": "별 보는 행사 하고 나서 쓴 결과 보고", "groups": ["astronomy-night:result-report"]},
-  {"id": "q-036", "query": "천체 관측 강사료 지급했던 기안", "groups": ["astronomy-night:instructor-fee"]},
-  {"id": "q-037", "query": "실험 캠프 시약 재료비 지급", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-038", "query": "과학 축전 때 부스 재료 산 돈 청구", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-039", "query": "과학과 협의회 식비 지급 요청", "groups": ["science-fair:meeting-expense", "lab-club:meeting-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-040", "query": "2025 탐구 대회 어떻게 운영했는지 보고", "groups": ["science-fair:result-report"]},
-  {"id": "q-041", "query": "수학 체험전 운영 계획", "groups": ["math-festival:event-plan"]},
-  {"id": "q-042", "query": "수학 체험 부스 만들 때 재료비 올린 것", "groups": ["math-festival:operating-expense"]},
-  {"id": "q-043", "query": "수학 경시 대회 결과 보고", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-044", "query": "수리 논술 특강 강사 수당", "groups": ["essay-class:instructor-fee"], "excluded": "정답이 애매함"},
-  {"id": "q-045", "query": "수학 캠프 다녀와서 낸 보고", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-046", "query": "수학 문제 풀이 대회 문제지 인쇄비", "groups": []},
-  {"id": "q-047", "query": "수학과 교사 협의회 식비 지급", "groups": ["math-festival:meeting-expense", "math-mentoring:meeting-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-048", "query": "수학 특강 오신 교수님 강의료 드린 기안", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-049", "query": "영어 말하기 대회 운영 계획", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-050", "query": "영어 스피치 심사위원 수당 지급 기안", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-051", "query": "원어민 영어 캠프 결과 보고", "groups": ["english-camp:result-report"]},
-  {"id": "q-052", "query": "방학 때 영어 캠프 하겠다고 올린 계획서", "groups": ["english-camp:event-plan"]},
-  {"id": "q-053", "query": "일본 문화 체험 재료비 지급", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-054", "query": "중국어 시간에 음식 만들기 재료 산 것", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-055", "query": "영어과 협의회 식비", "groups": ["english-camp:meeting-expense", "global-exchange:meeting-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-056", "query": "영어 캠프 외부 강사님 수당 드렸던 건", "groups": ["english-camp:instructor-fee"]},
-  {"id": "q-057", "query": "체육 대회 운영 계획", "groups": ["sports-day:event-plan"]},
-  {"id": "q-058", "query": "운동회 끝나고 올린 결과 보고", "groups": ["sports-day:result-report"]},
-  {"id": "q-059", "query": "스포츠 클럽 리그 심판 수당 지급", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-060", "query": "반 대항 축구 심판 봐 주신 분 수당", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-061", "query": "체육 대회 음료 및 간식비 지급", "groups": ["sports-day:operating-expense"]},
-  {"id": "q-062", "query": "스포츠 클럽 대회 나갈 때 유니폼 값 청구", "groups": ["sports-league:operating-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-063", "query": "체육과 선생님들 회의 식사비 처리한 것", "groups": ["sports-day:meeting-expense", "sports-league:meeting-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-064", "query": "2026 교내 리그 운영 결과", "groups": []},
-  {"id": "q-065", "query": "동아리 발표회 계획", "groups": ["club-showcase:event-plan"]},
-  {"id": "q-066", "query": "동아리 활동 결과 보고서 올린 기안", "groups": ["club-showcase:result-report", "band-club:result-report"], "excluded": "정답이 애매함"},
-  {"id": "q-067", "query": "밴드부 지도 강사 수당 지급", "groups": ["band-club:instructor-fee"]},
-  {"id": "q-068", "query": "동아리에 외부 선생님 모셔서 강사비 준 것", "groups": ["club-showcase:instructor-fee", "band-club:instructor-fee"], "excluded": "정답이 애매함"},
-  {"id": "q-069", "query": "동아리 활동 재료비 지급 요청", "groups": ["club-showcase:operating-expense", "lab-club:operating-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-070", "query": "동아리 홍보 포스터 뽑은 인쇄비", "groups": ["club-showcase:operating-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-071", "query": "동아리 담당 교사 협의회 식비", "groups": ["club-showcase:meeting-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-072", "query": "신입생 동아리 모집 행사 어떻게 했더라", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-073", "query": "교내 합창 대회 운영 계획", "groups": ["choir:event-plan"]},
-  {"id": "q-074", "query": "합창 대회 심사위원 수당", "groups": ["choir:instructor-fee"]},
-  {"id": "q-075", "query": "반별 노래 대회 끝내고 쓴 결과 보고", "groups": ["choir:result-report"]},
-  {"id": "q-076", "query": "미술 작품 전시회 결과 보고", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-077", "query": "학생 그림 전시할 때 액자랑 재료 산 비용", "groups": ["art-exhibit:operating-expense"]},
-  {"id": "q-078", "query": "오케스트라 악보 인쇄비 지급", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-079", "query": "연극 수업 예술 강사 수당 지급 기안", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-080", "query": "예술 교과 선생님들 협의회 밥값", "groups": ["art-exhibit:meeting-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-081", "query": "학부모 연수 운영 계획", "groups": ["parent-training:event-plan"]},
-  {"id": "q-082", "query": "학부모 대상 특강 강사 수당 지급", "groups": ["parent-training:instructor-fee"]},
-  {"id": "q-083", "query": "부모님들 모시고 강연한 뒤 올린 결과", "groups": ["parent-training:result-report"]},
-  {"id": "q-084", "query": "학부모 총회 결과 보고", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-085", "query": "학부모 총회 자료 인쇄비", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-086", "query": "학부모 설명회 때 다과 준비한 비용 청구", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-087", "query": "학부모회 담당 교사 협의회 식비 지급", "groups": []},
-  {"id": "q-088", "query": "2026 학부모 아카데미 열겠다는 계획", "groups": ["parent-training:event-plan"], "excluded": "정답이 애매함"},
-  {"id": "q-089", "query": "교직원 연수 운영 계획", "groups": ["teacher-training:event-plan"]},
-  {"id": "q-090", "query": "선생님들 대상 연수 강사 모시고 수당 준 것", "groups": ["teacher-training:instructor-fee"]},
-  {"id": "q-091", "query": "디지털 역량 연수 결과 보고", "groups": ["teacher-training:result-report"], "excluded": "요청의 연수 주제가 묶음의 사업과 일치하는지 불분명함"},
-  {"id": "q-092", "query": "AI 도구 연수 마치고 낸 보고서", "groups": ["teacher-training:result-report"], "excluded": "정답이 애매함"},
-  {"id": "q-093", "query": "연수 자료집 인쇄비 지급", "groups": ["teacher-training:operating-expense", "parent-training:operating-expense"]},
-  {"id": "q-094", "query": "교원 연수 때 다과비 썼던 기안", "groups": ["teacher-training:operating-expense"]},
-  {"id": "q-095", "query": "신규 교사 멘토링 협의회 식비", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-096", "query": "2025 자율 연수 강사료 지급", "groups": ["teacher-training:instructor-fee"], "excluded": "정답이 애매함"},
-  {"id": "q-097", "query": "수업 공개 주간 운영 계획", "groups": ["class-open:event-plan"]},
-  {"id": "q-098", "query": "수업 나눔 하고 나서 쓴 결과 보고", "groups": ["class-open:result-report", "plc:result-report"], "excluded": "정답이 애매함"},
-  {"id": "q-099", "query": "전문적 학습 공동체 운영 결과", "groups": ["plc:result-report"]},
-  {"id": "q-100", "query": "수업 컨설팅 오신 장학사님 수당", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-101", "query": "전학공 외부 강사 수당 지급", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-102", "query": "교사 공부 모임에서 책 산 비용 청구", "groups": ["plc:operating-expense"]},
-  {"id": "q-103", "query": "수업 연구회 자료 인쇄비", "groups": ["plc:operating-expense", "class-open:operating-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-104", "query": "수업 협의회 끝나고 식사한 비용 올린 것", "groups": ["class-open:meeting-expense", "plc:meeting-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-105", "query": "공동교육과정 운영 계획", "groups": ["shared-campus:event-plan"]},
-  {"id": "q-106", "query": "다른 학교 애들이랑 같이 듣는 수업 계획", "groups": ["shared-campus:event-plan"]},
-  {"id": "q-107", "query": "공동교육과정 강사 수당 지급", "groups": ["shared-campus:instructor-fee"]},
-  {"id": "q-108", "query": "거점 학교 수업 맡은 외부 강사비 준 것", "groups": ["shared-campus:instructor-fee"]},
-  {"id": "q-109", "query": "온라인 공동 수업 끝나고 낸 결과 보고", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-110", "query": "연합 수업 실습 재료비 지급", "groups": ["shared-campus:operating-expense"]},
-  {"id": "q-111", "query": "주말 공동 수업 교재 뽑은 인쇄비 청구", "groups": ["shared-campus:operating-expense"]},
-  {"id": "q-112", "query": "공동교육과정 담당자 협의회 식비", "groups": ["shared-campus:meeting-expense"]},
-  {"id": "q-113", "query": "학생회 임원 선거 계획", "groups": ["election:event-plan"]},
-  {"id": "q-114", "query": "회장 선거 치르고 나서 올린 결과", "groups": ["election:result-report"]},
-  {"id": "q-115", "query": "리더십 캠프 강사 수당 지급", "groups": ["student-council:instructor-fee"]},
-  {"id": "q-116", "query": "학생회 수련회 때 오신 강사님 강의료", "groups": ["student-council:instructor-fee"]},
-  {"id": "q-117", "query": "대의원회 간식비 지급", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-118", "query": "선거 공보물 인쇄비", "groups": ["election:operating-expense"]},
-  {"id": "q-119", "query": "학생 자치 담당 교사 협의회 식비 낸 것", "groups": ["student-council:meeting-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-120", "query": "2026 학생 대토론회 어떻게 진행했는지", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-121", "query": "학생 봉사 활동 운영 계획", "groups": ["volunteer:event-plan"]},
-  {"id": "q-122", "query": "연탄 나눔 봉사 결과 보고", "groups": ["volunteer:result-report"], "excluded": "정답이 애매함"},
-  {"id": "q-123", "query": "요양원 찾아가서 봉사한 뒤 낸 보고", "groups": ["volunteer:result-report"], "excluded": "정답이 애매함"},
-  {"id": "q-124", "query": "봉사 소양 교육 강사 수당", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-125", "query": "수어 가르쳐 주신 강사님 수당 드린 것", "groups": []},
-  {"id": "q-126", "query": "김장 나눔 재료비 지급", "groups": ["volunteer:operating-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-127", "query": "봉사 가는 날 학생들 간식 산 돈", "groups": ["volunteer:operating-expense"]},
-  {"id": "q-128", "query": "봉사 활동 담당자 협의회 식비 지급", "groups": ["volunteer:meeting-expense"]},
-  {"id": "q-129", "query": "심폐소생술 교육 계획", "groups": ["safety-edu:event-plan"]},
-  {"id": "q-130", "query": "응급 처치 실습 강사 수당 지급", "groups": ["safety-edu:instructor-fee"]},
-  {"id": "q-131", "query": "재난 대피 훈련 결과 보고", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-132", "query": "불 났을 때 대피하는 훈련 하겠다는 기안", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-133", "query": "흡연 예방 캠페인 물품 구입비", "groups": ["health-week:operating-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-134", "query": "금연 행사 때 홍보물 뽑은 비용", "groups": ["health-week:operating-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-135", "query": "성교육 외부 강사님 강의료 올렸던 것", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-136", "query": "안전 교육 담당 교사 협의회 식비", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-137", "query": "학교 폭력 예방 교육 계획", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-138", "query": "학폭 예방 강연 오신 분 강사비", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-139", "query": "또래 상담자 연수 결과 보고", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-140", "query": "집단 상담 프로그램 강사 수당 지급", "groups": ["peer-counsel:instructor-fee"], "excluded": "정답이 애매함"},
-  {"id": "q-141", "query": "친구 사랑 주간 끝나고 쓴 보고", "groups": []},
-  {"id": "q-142", "query": "또래 상담부 활동 간식비", "groups": ["peer-counsel:operating-expense"]},
-  {"id": "q-143", "query": "상담실 행사 때 심리 검사지 산 비용", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-144", "query": "생활 지도 협의회 하고 밥 먹은 것 처리", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-145", "query": "환경의 날 행사 운영 계획", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-146", "query": "탄소 중립 실천 주간 결과 보고", "groups": ["carbon-week:result-report"]},
-  {"id": "q-147", "query": "쓰레기 주우며 걷는 행사 하고 낸 결과", "groups": ["carbon-week:result-report"], "excluded": "정답이 애매함"},
-  {"id": "q-148", "query": "기후 위기 특강 강사 수당", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-149", "query": "생태 교육 해 주신 선생님 수당 지급 건", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-150", "query": "학교 텃밭 모종 구입비 지급", "groups": ["school-garden:operating-expense"]},
-  {"id": "q-151", "query": "플로깅 때 장갑이랑 봉투 산 돈 청구", "groups": ["carbon-week:operating-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-152", "query": "환경 교육 협의회 식비 지급 요청", "groups": ["school-garden:meeting-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-153", "query": "수학여행 운영 계획", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-154", "query": "2학년 제주도 갔다 와서 올린 결과 보고", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-155", "query": "수련 활동 결과 보고", "groups": ["retreat:result-report"]},
-  {"id": "q-156", "query": "봄 소풍 어디로 갈지 올린 계획서", "groups": []},
-  {"id": "q-157", "query": "체험 학습 안전 요원 수당 지급", "groups": ["history-tour:instructor-fee"], "excluded": "정답이 애매함"},
-  {"id": "q-158", "query": "현장 체험 학습 간식비 지급", "groups": ["history-tour:operating-expense", "retreat:operating-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-159", "query": "수학여행 안내 책자 만든 인쇄비", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-160", "query": "체험 학습 사전 답사 협의회 식비 쓴 것", "groups": ["history-tour:meeting-expense", "retreat:meeting-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-161", "query": "학교 축제 운영 계획", "groups": ["festival:event-plan"]},
-  {"id": "q-162", "query": "축제 끝나고 올린 결과 보고 찾아줘", "groups": ["festival:result-report"]},
-  {"id": "q-163", "query": "축제 무대 공연 심사위원 수당", "groups": ["festival:instructor-fee"]},
-  {"id": "q-164", "query": "가요제 심사해 주신 분들 수당 지급", "groups": ["festival:instructor-fee", "choir:instructor-fee"], "excluded": "정답이 애매함"},
-  {"id": "q-165", "query": "축제 부스 운영 재료비 지급", "groups": ["festival:operating-expense"]},
-  {"id": "q-166", "query": "학급 부스에서 음식 만들 재료 산 비용", "groups": ["festival:operating-expense"]},
-  {"id": "q-167", "query": "축제 팸플릿 인쇄비", "groups": ["festival:operating-expense"]},
-  {"id": "q-168", "query": "축제 준비 위원회 선생님들 저녁 식비", "groups": ["festival:meeting-expense"]},
-  {"id": "q-169", "query": "졸업식 운영 계획", "groups": ["graduation:event-plan"]},
-  {"id": "q-170", "query": "입학식 어떻게 진행할지 올린 기안", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-171", "query": "신입생 오리엔테이션 결과 보고", "groups": ["orientation:result-report"]},
-  {"id": "q-172", "query": "개교 기념 행사 마치고 쓴 보고", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-173", "query": "졸업식 축하 공연 강사 수당", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-174", "query": "졸업장 케이스랑 꽃 산 비용 지급", "groups": ["graduation:operating-expense"]},
-  {"id": "q-175", "query": "입학식 안내장 인쇄비 지급", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-176", "query": "행사 준비 협의회 식비", "groups": ["festival:meeting-expense", "graduation:meeting-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-177", "query": "방과후 학교 운영 계획", "groups": ["afterschool:event-plan"]},
-  {"id": "q-178", "query": "방과후 수업 외부 강사 수당 지급", "groups": ["afterschool:instructor-fee"]},
-  {"id": "q-179", "query": "여름 방학 보충 수업 끝내고 낸 결과", "groups": ["afterschool:result-report"], "excluded": "정답이 애매함"},
-  {"id": "q-180", "query": "방과후 학교 운영 결과 보고", "groups": ["afterschool:result-report"]},
-  {"id": "q-181", "query": "방과후 강좌 교재 인쇄비", "groups": ["afterschool:operating-expense"]},
-  {"id": "q-182", "query": "방과후 요리반 재료 사고 올린 지급 건", "groups": ["afterschool:operating-expense"]},
-  {"id": "q-183", "query": "방과후 담당 교사 협의회 식비 지급", "groups": ["afterschool:meeting-expense"]},
-  {"id": "q-184", "query": "2026 겨울 방학 특강 열겠다는 계획", "groups": ["afterschool:event-plan"], "excluded": "정답이 애매함"},
-  {"id": "q-185", "query": "기초 학력 향상 프로그램 계획", "groups": ["study-help:event-plan"]},
-  {"id": "q-186", "query": "공부 어려워하는 애들 따로 지도한 결과", "groups": ["study-help:result-report"]},
-  {"id": "q-187", "query": "학습 멘토링 운영 결과 보고", "groups": ["study-help:result-report", "math-mentoring:result-report"], "excluded": "정답이 애매함"},
-  {"id": "q-188", "query": "학습 코칭 강사 수당 지급", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-189", "query": "대학생 멘토 수당 줬던 기안", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-190", "query": "기초 학력 교재 구입비 지급", "groups": ["study-help:operating-expense"]},
-  {"id": "q-191", "query": "멘토링 하는 날 간식 산 비용 올린 것", "groups": ["math-mentoring:operating-expense", "study-help:operating-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-192", "query": "기초 학력 지원 협의회 식비", "groups": ["study-help:meeting-expense"]},
-  {"id": "q-193", "query": "모의 재판 대회 운영 계획", "groups": []},
-  {"id": "q-194", "query": "금융 교육 특강 강사 수당", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-195", "query": "돈 관리 수업 해 주신 강사님 수당 지급", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-196", "query": "모의 유엔 결과 보고", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-197", "query": "학생 창업 장터 열고 나서 쓴 보고서", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-198", "query": "경제 골든벨 상품이랑 간식 구입비", "groups": ["economy-quiz:operating-expense"]},
-  {"id": "q-199", "query": "모의 재판 대본 인쇄비 지급 요청", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-200", "query": "사회과 교사 협의회 식비 지급한 것", "groups": ["history-tour:meeting-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-201", "query": "급식실 조리 기구 교체", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-202", "query": "교과서 주문 내역", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-203", "query": "통학 버스 임차 계약", "groups": []},
-  {"id": "q-204", "query": "정보 보안 점검 결과 보고", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-205", "query": "화장실 공사 하겠다고 올린 기안", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-206", "query": "전학생 학적 처리 어떻게 올렸는지", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-207", "query": "교실 냉난방기 수리 요청", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-208", "query": "석면 해체 공사 계획", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-209", "query": "개인 정보 보호 교육 실시 결과", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-210", "query": "급식 식재료 납품 업체 선정한 것", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-211", "query": "학교 운영 위원회 개최 알림", "groups": []},
-  {"id": "q-212", "query": "시간 강사 채용 공고 낸 기안", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-213", "query": "기간제 교사 계약 연장", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-214", "query": "교복 구매 업체 선정 결과", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-215", "query": "장학금 대상자 추천했던 공문", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-216", "query": "소방 시설 점검 결과", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-217", "query": "엘리베이터 정기 검사 받은 것", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-218", "query": "운동장 인조 잔디 보수 공사", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-219", "query": "노후 컴퓨터 폐기 처리한 기안", "groups": []},
-  {"id": "q-220", "query": "학교 생활 기록부 정정 대장", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-221", "query": "정수기 수질 검사 결과 보고", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-222", "query": "방역 소독 업체랑 계약한 것", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-223", "query": "교무실 복사기 임대 계약 갱신", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-224", "query": "졸업 앨범 제작 업체 선정", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-225", "query": "학기 중 시간표 바꾸겠다고 올린 것", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-226", "query": "학교 홈페이지 유지 보수 계약", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-227", "query": "자퇴 학생 서류 처리했던 기안", "groups": []},
-  {"id": "q-228", "query": "교원 복무 점검 결과", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-229", "query": "도서관 서가 구입 요청", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-230", "query": "2025 수능 감독관 명단 제출한 공문", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-231", "query": "앱 개발 공모전 운영 계획", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-232", "query": "디지털 윤리 교육 하겠다고 올린 계획", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-233", "query": "코딩 캠프 마치고 쓴 결과 보고서", "groups": ["coding-camp:result-report"]},
-  {"id": "q-234", "query": "앱 공모전 심사위원 수당 지급 요청", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-235", "query": "로봇 수업 오신 강사님 강의료 올린 것", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-236", "query": "해커톤 참가 학생 간식비", "groups": ["ai-hackathon:operating-expense"]},
-  {"id": "q-237", "query": "로봇 부품 사고 지급 올렸던 기안", "groups": ["robot-class:operating-expense"]},
-  {"id": "q-238", "query": "해커톤 준비 협의회 식비", "groups": ["ai-hackathon:meeting-expense"]},
-  {"id": "q-239", "query": "전공 체험의 날 계획", "groups": ["college-fair:event-plan", "job-experience:event-plan"], "excluded": "정답이 애매함"},
-  {"id": "q-240", "query": "대학 탐방 다녀온 뒤 올린 보고", "groups": []},
-  {"id": "q-241", "query": "2026 진로 멘토링 운영 결과", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-242", "query": "직업 체험 부스 강사 수당 지급 건", "groups": ["job-experience:instructor-fee"]},
-  {"id": "q-243", "query": "진로 특강 해 주신 분 수당 드린 기안", "groups": ["career-lecture:instructor-fee"]},
-  {"id": "q-244", "query": "진로 박람회 안내 책자 인쇄비", "groups": ["college-fair:operating-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-245", "query": "직업 체험 날 재료 산 돈 처리한 것", "groups": ["job-experience:operating-expense"]},
-  {"id": "q-246", "query": "진로 캠프 준비 회의 때 쓴 식비", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-247", "query": "입학 사정관 초청 설명회 계획", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-248", "query": "선배들이 와서 입시 얘기해 준 행사 계획", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-249", "query": "졸업생 멘토링 운영 결과 보고", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-250", "query": "입학 사정관 강의 수당 지급", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-251", "query": "진학 컨설팅 해 주신 외부 전문가 수당", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-252", "query": "수능 응원 간식 구입비 지급", "groups": []},
-  {"id": "q-253", "query": "모의 면접 질문지 뽑느라 쓴 인쇄비", "groups": ["interview-class:operating-expense"]},
-  {"id": "q-254", "query": "대입 설명회 준비 협의회 식사비 올린 것", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-255", "query": "인문학 특강 운영 계획", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-256", "query": "도서관 책 축제 끝나고 낸 결과 보고", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-257", "query": "서평 쓰기 대회 결과", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-258", "query": "인문학 강좌 강사 수당 지급 기안", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-259", "query": "글쓰기 대회 심사하신 분 수당 드린 것", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-260", "query": "독서 마라톤 완주 상품 구입비", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-261", "query": "책 축제 때 홍보물 뽑은 비용 청구", "groups": []},
-  {"id": "q-262", "query": "문학 기행 사전 협의회 식비 지급", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-263", "query": "과학자 초청 강연 계획", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-264", "query": "발명 아이디어 대회 하겠다고 올린 기안", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-265", "query": "실험 캠프 운영 결과 보고", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-266", "query": "과학관 다녀와서 쓴 보고", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-267", "query": "과학 강연 강사료 지급", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-268", "query": "발명품 대회 심사위원 수당 드린 건", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-269", "query": "탐구 실험 재료 구입비 지급 요청", "groups": ["science-fair:operating-expense", "lab-club:operating-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-270", "query": "과학 축전 준비하면서 회의하고 먹은 밥값", "groups": []},
-  {"id": "q-271", "query": "파이 데이 행사 운영 계획", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-272", "query": "수학 축제 하고 난 뒤 올린 결과", "groups": ["math-festival:result-report"]},
-  {"id": "q-273", "query": "수학 탐구 발표 대회 결과 보고", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-274", "query": "수학 체험전 외부 강사 수당 지급", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-275", "query": "통계 특강 와 주신 분 강의료 처리", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-276", "query": "수학 구조물 만들기 재료비", "groups": ["math-festival:operating-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-277", "query": "파이 데이 때 나눠 준 간식 산 돈", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-278", "query": "수학 체험전 준비 협의회 식비 올린 기안", "groups": ["math-festival:meeting-expense"]},
-  {"id": "q-279", "query": "영어 에세이 쓰기 대회 계획", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-280", "query": "외국 학교랑 화상 교류 하려고 올린 계획", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-281", "query": "영어 말하기 대회 결과 보고", "groups": []},
-  {"id": "q-282", "query": "영어 연극 발표회 끝나고 쓴 보고서", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-283", "query": "영어 에세이 심사 수당 지급", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-284", "query": "영어 연극 지도해 주신 강사님 수당", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-285", "query": "영어 캠프 교재 인쇄비 지급", "groups": ["english-camp:operating-expense"]},
-  {"id": "q-286", "query": "영어 캠프 준비 회의하고 식사한 비용", "groups": ["english-camp:meeting-expense"]},
-  {"id": "q-287", "query": "2026 교내 마라톤 대회 계획", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-288", "query": "학생 건강 체력 평가 결과 보고", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-289", "query": "배드민턴 대회 열고 나서 올린 결과", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-290", "query": "체육 대회 심판 수당 지급 기안", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-291", "query": "방과후 농구 지도 강사비 드린 것", "groups": ["afterschool:instructor-fee"]},
-  {"id": "q-292", "query": "체육 대회 경기 용품 구입비", "groups": ["sports-day:operating-expense"]},
-  {"id": "q-293", "query": "달리기 대회 날 물이랑 간식 산 비용", "groups": []},
-  {"id": "q-294", "query": "체육 대회 준비 협의회 식비", "groups": ["sports-day:meeting-expense"]},
-  {"id": "q-295", "query": "동아리 전일제 활동 계획", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-296", "query": "동아리 연합 캠프 가려고 올린 계획서", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-297", "query": "동아리 발표회 결과 보고", "groups": ["club-showcase:result-report"]},
-  {"id": "q-298", "query": "동아리 박람회 하고 나서 쓴 보고", "groups": ["club-showcase:result-report"], "excluded": "정답이 애매함"},
-  {"id": "q-299", "query": "댄스 동아리 외부 강사 수당 지급", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-300", "query": "방송반 가르쳐 주신 강사님 수당 올린 건", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-301", "query": "요리 동아리 재료 구입비", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-302", "query": "동아리 발표회 준비 회의 때 밥값 처리", "groups": ["club-showcase:meeting-expense"]},
-  {"id": "q-303", "query": "찾아오는 음악회 운영 계획", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-304", "query": "학생 사진 공모전 열겠다는 기안", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-305", "query": "뮤지컬 관람 체험 결과 보고", "groups": []},
-  {"id": "q-306", "query": "교내 음악회 마친 뒤에 올린 결과", "groups": ["band-club:result-report", "choir:result-report"], "excluded": "정답이 애매함"},
-  {"id": "q-307", "query": "사진 공모전 심사 수당 지급", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-308", "query": "국악 수업 와 주신 선생님 강사비", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-309", "query": "미술 전시회 도록 인쇄비 지급", "groups": ["art-exhibit:operating-expense"]},
-  {"id": "q-310", "query": "합창 대회 준비 협의회 하고 낸 식비", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-311", "query": "학부모 수업 공개의 날 계획", "groups": ["class-open:event-plan"]},
-  {"id": "q-312", "query": "학부모 독서 모임 만들겠다고 올린 것", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-313", "query": "학부모 연수 결과 보고", "groups": ["parent-training:result-report"]},
-  {"id": "q-314", "query": "학교 공개의 날 마치고 쓴 보고서", "groups": ["class-open:result-report"], "excluded": "정답이 애매함"},
-  {"id": "q-315", "query": "자녀 대화법 연수 강사 수당 지급", "groups": ["parent-training:instructor-fee"]},
-  {"id": "q-316", "query": "학부모 진로 강연 오신 분 수당 처리", "groups": ["parent-training:instructor-fee", "career-lecture:instructor-fee"], "excluded": "정답이 애매함"},
-  {"id": "q-317", "query": "학부모 연수 자료 및 다과 구입비", "groups": ["parent-training:operating-expense"]},
-  {"id": "q-318", "query": "학부모 총회 준비 협의회 식비 올린 기안", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-319", "query": "교직원 워크숍 운영 계획", "groups": ["teacher-training:event-plan"], "excluded": "정답이 애매함"},
-  {"id": "q-320", "query": "학생부 기재 요령 연수 하겠다는 기안", "groups": ["teacher-training:event-plan"], "excluded": "정답이 애매함"},
-  {"id": "q-321", "query": "2025 청렴 연수 실시 결과 보고", "groups": ["teacher-training:result-report"], "excluded": "정답이 애매함"},
-  {"id": "q-322", "query": "새 학년 준비 워크숍 다녀와서 낸 결과", "groups": ["teacher-training:result-report"], "excluded": "정답이 애매함"},
-  {"id": "q-323", "query": "교직원 응급 처치 연수 강사 수당", "groups": ["teacher-training:instructor-fee", "safety-edu:instructor-fee"], "excluded": "정답이 애매함"},
-  {"id": "q-324", "query": "워크숍 때 강의해 주신 분 강사료 드린 것", "groups": ["teacher-training:instructor-fee"], "excluded": "정답이 애매함"},
-  {"id": "q-325", "query": "워크숍 자료 인쇄비 지급", "groups": ["teacher-training:operating-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-326", "query": "워크숍 준비 모임 하고 식사비 쓴 것", "groups": ["teacher-training:meeting-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-327", "query": "동료 장학 운영 계획", "groups": ["class-open:event-plan", "plc:event-plan"], "excluded": "정답이 애매함"},
-  {"id": "q-328", "query": "융합 수업 같이 해 보려고 올린 계획", "groups": ["plc:event-plan"], "excluded": "정답이 애매함"},
-  {"id": "q-329", "query": "수업 사례 발표회 결과 보고", "groups": ["plc:result-report", "class-open:result-report"], "excluded": "정답이 애매함"},
-  {"id": "q-330", "query": "공개 수업 주간 지나고 올린 결과", "groups": ["class-open:result-report"]},
-  {"id": "q-331", "query": "수업 나눔 외부 강사 수당 지급 요청", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-332", "query": "수업 코칭 해 주신 수석 교사 수당", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-333", "query": "교사 독서 모임 도서 구입비 지급", "groups": ["plc:operating-expense"]},
-  {"id": "q-334", "query": "수업 발표회 준비 협의회 식비", "groups": ["plc:meeting-expense", "class-open:meeting-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-335", "query": "공동교육과정 수강 신청 안내 계획", "groups": ["shared-campus:event-plan"], "excluded": "정답이 애매함"},
-  {"id": "q-336", "query": "2학기 연합 수업 열려고 올린 계획", "groups": ["shared-campus:event-plan"]},
-  {"id": "q-337", "query": "거점형 공동교육과정 결과 보고", "groups": ["shared-campus:result-report"]},
-  {"id": "q-338", "query": "공동 수업 성과 발표회 마치고 쓴 보고", "groups": ["shared-campus:result-report"], "excluded": "요청의 발표회가 묶음의 사업에 있었는지 불분명함"},
-  {"id": "q-339", "query": "온라인 공동교육과정 강사 수당", "groups": []},
-  {"id": "q-340", "query": "주말 연합 수업 선생님 강사비 처리한 것", "groups": ["shared-campus:instructor-fee"]},
-  {"id": "q-341", "query": "공동 수업 발표회 때 간식 산 비용", "groups": ["shared-campus:operating-expense"]},
-  {"id": "q-342", "query": "공동교육과정 개설 준비 협의회 식비 지급", "groups": ["shared-campus:meeting-expense"]},
-  {"id": "q-343", "query": "학생 자치 법정 운영 계획", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-344", "query": "학생회 등굣길 캠페인 하겠다는 기안", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-345", "query": "리더십 캠프 결과 보고", "groups": ["student-council:result-report"]},
-  {"id": "q-346", "query": "교장 선생님과 학생회 간담회 한 결과", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-347", "query": "자치 법정 지도 변호사 수당 지급", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-348", "query": "간부 수련회 강의하신 분 수당 올린 것", "groups": ["student-council:instructor-fee"]},
-  {"id": "q-349", "query": "학생회 캠페인 물품 구입비 지급", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-350", "query": "임원 선거 준비 협의회 식비", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-351", "query": "벽화 그리기 봉사 계획", "groups": ["volunteer:event-plan"], "excluded": "정답이 애매함"},
-  {"id": "q-352", "query": "지역 아동 센터 공부 도우미 가려는 계획", "groups": ["volunteer:event-plan"], "excluded": "정답이 애매함"},
-  {"id": "q-353", "query": "환경 정화 봉사 결과 보고", "groups": ["volunteer:result-report"], "excluded": "정답이 애매함"},
-  {"id": "q-354", "query": "김장 나눔 하고 나서 올린 결과 보고", "groups": ["volunteer:result-report"], "excluded": "정답이 애매함"},
-  {"id": "q-355", "query": "봉사자 사전 교육 강사 수당 지급", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-356", "query": "벽화 지도해 주신 화가분 수당 드린 기안", "groups": []},
-  {"id": "q-357", "query": "벽화 페인트 구입비", "groups": ["volunteer:operating-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-358", "query": "연탄 봉사 준비 회의하고 쓴 식비", "groups": ["volunteer:meeting-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-359", "query": "약물 오남용 예방 교육 계획", "groups": ["health-week:event-plan"], "excluded": "정답이 애매함"},
-  {"id": "q-360", "query": "헌혈 행사 하려고 올린 계획서", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-361", "query": "심폐소생술 실습 결과 보고", "groups": ["safety-edu:result-report"]},
-  {"id": "q-362", "query": "지진 대피 훈련 마치고 쓴 결과", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-363", "query": "교통 안전 교육 강사 수당", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-364", "query": "마약 예방 강연 와 주신 분 강사비 지급", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-365", "query": "응급 처치 실습 인형 소모품 구입비", "groups": ["safety-edu:operating-expense"]},
-  {"id": "q-366", "query": "대피 훈련 준비 협의회 식비 처리한 것", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-367", "query": "생명 존중 교육 운영 계획", "groups": ["life-respect:event-plan"]},
-  {"id": "q-368", "query": "선생님이랑 학생이 같이 등산하는 행사 계획", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-369", "query": "학교 폭력 예방 캠페인 결과 보고", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-370", "query": "집단 상담 끝내고 올린 보고서", "groups": []},
-  {"id": "q-371", "query": "자살 예방 교육 강사 수당 지급", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-372", "query": "미술 치료 해 주신 선생님 수당 올린 건", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-373", "query": "사제 동행 활동 간식비 지급", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-374", "query": "친구 사랑 주간 준비 협의회 식비", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-375", "query": "업사이클링 체험 운영 계획", "groups": ["carbon-week:event-plan"], "excluded": "정답이 애매함"},
-  {"id": "q-376", "query": "숲 탐방 가려고 올린 계획", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-377", "query": "환경의 날 행사 결과 보고", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-378", "query": "분리배출 캠페인 하고 난 뒤 쓴 보고", "groups": ["carbon-week:result-report"], "excluded": "정답이 애매함"},
-  {"id": "q-379", "query": "업사이클링 공예 강사 수당 지급", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-380", "query": "숲 해설사 선생님 수당 드렸던 기안", "groups": []},
-  {"id": "q-381", "query": "환경 캠페인 피켓 재료비", "groups": ["carbon-week:operating-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-382", "query": "환경 주간 준비 회의 때 식사한 비용", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-383", "query": "문화 유적 답사 계획", "groups": ["history-tour:event-plan"]},
-  {"id": "q-384", "query": "3학년 졸업 여행 가겠다고 올린 기안", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-385", "query": "소규모 테마 여행 결과 보고", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-386", "query": "가을 소풍 갔다 와서 쓴 결과", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-387", "query": "수련회 레크리에이션 강사 수당", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-388", "query": "답사 때 해설해 주신 분 수당 지급한 것", "groups": ["history-tour:instructor-fee"]},
-  {"id": "q-389", "query": "체험 학습 구급 약품 구입비 지급", "groups": ["history-tour:operating-expense", "retreat:operating-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-390", "query": "수학여행 준비 협의회 식비", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-391", "query": "축제 장기 자랑 예선 계획", "groups": ["festival:event-plan"], "excluded": "정답이 애매함"},
-  {"id": "q-392", "query": "올해 축제 어떻게 할지 올린 기본 계획", "groups": ["festival:event-plan"]},
-  {"id": "q-393", "query": "2025 학교 축제 결과 보고", "groups": ["festival:result-report"]},
-  {"id": "q-394", "query": "축제 전시 마당 운영하고 낸 결과", "groups": ["festival:result-report"]},
-  {"id": "q-395", "query": "축제 초청 공연팀 출연 수당 지급", "groups": ["festival:instructor-fee"]},
-  {"id": "q-396", "query": "축제 댄스 지도 강사님 수당 올린 것", "groups": ["festival:instructor-fee"]},
-  {"id": "q-397", "query": "축제 무대 장식 재료 구입비", "groups": ["festival:operating-expense"]},
-  {"id": "q-398", "query": "축제 기획 회의하면서 쓴 식비 처리", "groups": ["festival:meeting-expense"]},
-  {"id": "q-399", "query": "신입생 입학 설명회 계획", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-400", "query": "스승의 날 행사 하려고 올린 것", "groups": []},
-  {"id": "q-401", "query": "졸업식 결과 보고", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-402", "query": "입학식 치르고 나서 올린 보고", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-403", "query": "입학 설명회 특강 강사 수당 지급", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-404", "query": "개교 기념식 축하 연주자 수당 드린 건", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-405", "query": "입학 설명회 홍보 책자 인쇄비", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-406", "query": "졸업식 준비 협의회 식비 지급 기안", "groups": ["graduation:meeting-expense"]},
-  {"id": "q-407", "query": "토요 방과후 프로그램 계획", "groups": ["afterschool:event-plan"], "excluded": "정답이 애매함"},
-  {"id": "q-408", "query": "1학기 방과후 수강 신청 받으려는 계획", "groups": ["afterschool:event-plan"], "excluded": "정답이 애매함"},
-  {"id": "q-409", "query": "방과후 만족도 조사 결과 보고", "groups": ["afterschool:result-report"], "excluded": "정답이 애매함"},
-  {"id": "q-410", "query": "겨울 방학 방과후 마치고 쓴 결과", "groups": ["afterschool:result-report"]},
-  {"id": "q-411", "query": "방과후 기타반 강사 수당", "groups": ["afterschool:instructor-fee"]},
-  {"id": "q-412", "query": "토요 프로그램 선생님 강사료 올린 기안", "groups": ["afterschool:instructor-fee"], "excluded": "정답이 애매함"},
-  {"id": "q-413", "query": "방과후 미술반 재료 구입비 지급", "groups": ["afterschool:operating-expense"]},
-  {"id": "q-414", "query": "방과후 강좌 개설 협의회 때 쓴 식비", "groups": ["afterschool:meeting-expense"]},
-  {"id": "q-415", "query": "방학 기초 학력 캠프 운영 계획", "groups": ["study-help:event-plan"], "excluded": "정답이 애매함"},
-  {"id": "q-416", "query": "또래 튜터링 해 보려고 올린 계획서", "groups": ["math-mentoring:event-plan", "study-help:event-plan"], "excluded": "정답이 애매함"},
-  {"id": "q-417", "query": "기초 학력 진단 평가 결과 보고", "groups": ["study-help:result-report"], "excluded": "정답이 애매함"},
-  {"id": "q-418", "query": "방학 때 보충 지도한 것 결과 올린 기안", "groups": ["study-help:result-report", "afterschool:result-report"], "excluded": "정답이 애매함"},
-  {"id": "q-419", "query": "학습 상담 전문가 수당 지급", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-420", "query": "공부 방법 특강 해 주신 분 강사비", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-421", "query": "또래 튜터링 간식비 지급", "groups": ["math-mentoring:operating-expense", "study-help:operating-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-422", "query": "기초 학력 캠프 준비 협의회 식비", "groups": ["study-help:meeting-expense"], "excluded": "정답이 애매함"},
-  {"id": "q-423", "query": "모의 선거 체험 운영 계획", "groups": []},
-  {"id": "q-424", "query": "노동 인권 교육 하겠다고 올린 기안", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-425", "query": "금융 교육 실시 결과 보고", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-426", "query": "모의 재판 대회 끝나고 쓴 결과", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-427", "query": "모의 재판 지도 변호사 수당 지급", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-428", "query": "노동 인권 수업 오신 노무사님 강의료", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-429", "query": "창업 장터 준비물 구입비", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"},
-  {"id": "q-430", "query": "모의 유엔 준비 회의 때 먹은 식비 올린 것", "groups": [], "excluded": "정답이 없는 요청의 수를 맞춤"}
+  { "id": "q-001", "query": "코딩 캠프 운영 계획", "groups": ["coding-camp:event-plan"] },
+  {
+    "id": "q-002",
+    "query": "작년 해커톤 끝나고 올린 결과 보고",
+    "groups": ["ai-hackathon:result-report"]
+  },
+  { "id": "q-003", "query": "인공지능 특강 강사 수당 지급", "groups": [] },
+  {
+    "id": "q-004",
+    "query": "코딩 대회 심사해 주신 분 수당 드린 기안",
+    "groups": ["ai-hackathon:instructor-fee"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-005",
+    "query": "아두이노 키트 구입비 지급",
+    "groups": ["robot-class:operating-expense", "coding-camp:operating-expense"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-006",
+    "query": "해커톤 때 애들 간식 산 거 품의",
+    "groups": ["ai-hackathon:operating-expense"]
+  },
+  {
+    "id": "q-007",
+    "query": "정보 교과 협의회 식비 지급",
+    "groups": ["coding-camp:meeting-expense", "ai-hackathon:meeting-expense"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-008",
+    "query": "2026 SW 교육 주간 어떻게 계획했는지",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  { "id": "q-009", "query": "진로 체험의 날 운영 계획", "groups": ["job-experience:event-plan"] },
+  {
+    "id": "q-010",
+    "query": "직업인 초청 강연 강사비 지급",
+    "groups": ["career-lecture:instructor-fee"]
+  },
+  {
+    "id": "q-011",
+    "query": "선배들 불러서 직업 얘기 들은 행사 결과",
+    "groups": ["career-lecture:result-report", "job-experience:result-report"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-012",
+    "query": "진로 캠프 결과 보고",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-013",
+    "query": "진로 검사지 인쇄비 지급 요청",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-014",
+    "query": "진로 캠프 때 쓴 재료값 청구한 기안",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-015",
+    "query": "진로부 선생님들 회의하고 밥값 올린 것",
+    "groups": ["career-lecture:meeting-expense", "job-experience:meeting-expense"],
+    "excluded": "정답이 애매함"
+  },
+  { "id": "q-016", "query": "2025 학과 탐색 박람회 계획안", "groups": ["college-fair:event-plan"] },
+  {
+    "id": "q-017",
+    "query": "대입 설명회 운영 계획",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-018",
+    "query": "모의 면접 면접관 수당 지급",
+    "groups": ["interview-class:instructor-fee"]
+  },
+  {
+    "id": "q-019",
+    "query": "입시 설명회 와 주신 강사님 수당 기안",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-020",
+    "query": "수시 상담 주간 끝나고 낸 보고서",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  { "id": "q-021", "query": "모의 면접 실시 결과 보고", "groups": [] },
+  {
+    "id": "q-022",
+    "query": "대학 자료집 인쇄비 지급",
+    "groups": ["college-fair:operating-expense"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-023",
+    "query": "3학년 담임 진학 협의회 식비",
+    "groups": ["interview-class:meeting-expense", "college-fair:meeting-expense"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-024",
+    "query": "면접 연습할 때 물이랑 다과 산 비용",
+    "groups": ["interview-class:operating-expense"]
+  },
+  { "id": "q-025", "query": "작가와의 만남 운영 계획", "groups": ["author-talk:event-plan"] },
+  { "id": "q-026", "query": "작가 초청 강연료 지급 건", "groups": ["author-talk:instructor-fee"] },
+  {
+    "id": "q-027",
+    "query": "독서 토론 대회 결과 보고",
+    "groups": ["reading-debate:result-report"]
+  },
+  {
+    "id": "q-028",
+    "query": "토론 대회 심사위원 수당 준 기안 찾아줘",
+    "groups": ["reading-debate:instructor-fee"]
+  },
+  {
+    "id": "q-029",
+    "query": "밤샘 책 읽기 행사 간식비",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-030",
+    "query": "독서 캠프 도서 구입비 지급",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-031",
+    "query": "국어과 선생님들 협의회 하고 식사비 낸 것",
+    "groups": ["reading-debate:meeting-expense"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-032",
+    "query": "2026년 인문학 기행 가려고 올린 계획",
+    "groups": ["history-tour:event-plan"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-033",
+    "query": "과학의 날 행사 계획",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-034",
+    "query": "과학 탐구 대회 심사 수당 지급",
+    "groups": ["science-fair:instructor-fee"]
+  },
+  {
+    "id": "q-035",
+    "query": "별 보는 행사 하고 나서 쓴 결과 보고",
+    "groups": ["astronomy-night:result-report"]
+  },
+  {
+    "id": "q-036",
+    "query": "천체 관측 강사료 지급했던 기안",
+    "groups": ["astronomy-night:instructor-fee"]
+  },
+  {
+    "id": "q-037",
+    "query": "실험 캠프 시약 재료비 지급",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-038",
+    "query": "과학 축전 때 부스 재료 산 돈 청구",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-039",
+    "query": "과학과 협의회 식비 지급 요청",
+    "groups": ["science-fair:meeting-expense", "lab-club:meeting-expense"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-040",
+    "query": "2025 탐구 대회 어떻게 운영했는지 보고",
+    "groups": ["science-fair:result-report"]
+  },
+  { "id": "q-041", "query": "수학 체험전 운영 계획", "groups": ["math-festival:event-plan"] },
+  {
+    "id": "q-042",
+    "query": "수학 체험 부스 만들 때 재료비 올린 것",
+    "groups": ["math-festival:operating-expense"]
+  },
+  {
+    "id": "q-043",
+    "query": "수학 경시 대회 결과 보고",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-044",
+    "query": "수리 논술 특강 강사 수당",
+    "groups": ["essay-class:instructor-fee"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-045",
+    "query": "수학 캠프 다녀와서 낸 보고",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  { "id": "q-046", "query": "수학 문제 풀이 대회 문제지 인쇄비", "groups": [] },
+  {
+    "id": "q-047",
+    "query": "수학과 교사 협의회 식비 지급",
+    "groups": ["math-festival:meeting-expense", "math-mentoring:meeting-expense"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-048",
+    "query": "수학 특강 오신 교수님 강의료 드린 기안",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-049",
+    "query": "영어 말하기 대회 운영 계획",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-050",
+    "query": "영어 스피치 심사위원 수당 지급 기안",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-051",
+    "query": "원어민 영어 캠프 결과 보고",
+    "groups": ["english-camp:result-report"]
+  },
+  {
+    "id": "q-052",
+    "query": "방학 때 영어 캠프 하겠다고 올린 계획서",
+    "groups": ["english-camp:event-plan"]
+  },
+  {
+    "id": "q-053",
+    "query": "일본 문화 체험 재료비 지급",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-054",
+    "query": "중국어 시간에 음식 만들기 재료 산 것",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-055",
+    "query": "영어과 협의회 식비",
+    "groups": ["english-camp:meeting-expense", "global-exchange:meeting-expense"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-056",
+    "query": "영어 캠프 외부 강사님 수당 드렸던 건",
+    "groups": ["english-camp:instructor-fee"]
+  },
+  { "id": "q-057", "query": "체육 대회 운영 계획", "groups": ["sports-day:event-plan"] },
+  {
+    "id": "q-058",
+    "query": "운동회 끝나고 올린 결과 보고",
+    "groups": ["sports-day:result-report"]
+  },
+  {
+    "id": "q-059",
+    "query": "스포츠 클럽 리그 심판 수당 지급",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-060",
+    "query": "반 대항 축구 심판 봐 주신 분 수당",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-061",
+    "query": "체육 대회 음료 및 간식비 지급",
+    "groups": ["sports-day:operating-expense"]
+  },
+  {
+    "id": "q-062",
+    "query": "스포츠 클럽 대회 나갈 때 유니폼 값 청구",
+    "groups": ["sports-league:operating-expense"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-063",
+    "query": "체육과 선생님들 회의 식사비 처리한 것",
+    "groups": ["sports-day:meeting-expense", "sports-league:meeting-expense"],
+    "excluded": "정답이 애매함"
+  },
+  { "id": "q-064", "query": "2026 교내 리그 운영 결과", "groups": [] },
+  { "id": "q-065", "query": "동아리 발표회 계획", "groups": ["club-showcase:event-plan"] },
+  {
+    "id": "q-066",
+    "query": "동아리 활동 결과 보고서 올린 기안",
+    "groups": ["club-showcase:result-report", "band-club:result-report"],
+    "excluded": "정답이 애매함"
+  },
+  { "id": "q-067", "query": "밴드부 지도 강사 수당 지급", "groups": ["band-club:instructor-fee"] },
+  {
+    "id": "q-068",
+    "query": "동아리에 외부 선생님 모셔서 강사비 준 것",
+    "groups": ["club-showcase:instructor-fee", "band-club:instructor-fee"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-069",
+    "query": "동아리 활동 재료비 지급 요청",
+    "groups": ["club-showcase:operating-expense", "lab-club:operating-expense"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-070",
+    "query": "동아리 홍보 포스터 뽑은 인쇄비",
+    "groups": ["club-showcase:operating-expense"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-071",
+    "query": "동아리 담당 교사 협의회 식비",
+    "groups": ["club-showcase:meeting-expense"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-072",
+    "query": "신입생 동아리 모집 행사 어떻게 했더라",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  { "id": "q-073", "query": "교내 합창 대회 운영 계획", "groups": ["choir:event-plan"] },
+  { "id": "q-074", "query": "합창 대회 심사위원 수당", "groups": ["choir:instructor-fee"] },
+  {
+    "id": "q-075",
+    "query": "반별 노래 대회 끝내고 쓴 결과 보고",
+    "groups": ["choir:result-report"]
+  },
+  {
+    "id": "q-076",
+    "query": "미술 작품 전시회 결과 보고",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-077",
+    "query": "학생 그림 전시할 때 액자랑 재료 산 비용",
+    "groups": ["art-exhibit:operating-expense"]
+  },
+  {
+    "id": "q-078",
+    "query": "오케스트라 악보 인쇄비 지급",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-079",
+    "query": "연극 수업 예술 강사 수당 지급 기안",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-080",
+    "query": "예술 교과 선생님들 협의회 밥값",
+    "groups": ["art-exhibit:meeting-expense"],
+    "excluded": "정답이 애매함"
+  },
+  { "id": "q-081", "query": "학부모 연수 운영 계획", "groups": ["parent-training:event-plan"] },
+  {
+    "id": "q-082",
+    "query": "학부모 대상 특강 강사 수당 지급",
+    "groups": ["parent-training:instructor-fee"]
+  },
+  {
+    "id": "q-083",
+    "query": "부모님들 모시고 강연한 뒤 올린 결과",
+    "groups": ["parent-training:result-report"]
+  },
+  {
+    "id": "q-084",
+    "query": "학부모 총회 결과 보고",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-085",
+    "query": "학부모 총회 자료 인쇄비",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-086",
+    "query": "학부모 설명회 때 다과 준비한 비용 청구",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  { "id": "q-087", "query": "학부모회 담당 교사 협의회 식비 지급", "groups": [] },
+  {
+    "id": "q-088",
+    "query": "2026 학부모 아카데미 열겠다는 계획",
+    "groups": ["parent-training:event-plan"],
+    "excluded": "정답이 애매함"
+  },
+  { "id": "q-089", "query": "교직원 연수 운영 계획", "groups": ["teacher-training:event-plan"] },
+  {
+    "id": "q-090",
+    "query": "선생님들 대상 연수 강사 모시고 수당 준 것",
+    "groups": ["teacher-training:instructor-fee"]
+  },
+  {
+    "id": "q-091",
+    "query": "디지털 역량 연수 결과 보고",
+    "groups": ["teacher-training:result-report"],
+    "excluded": "요청의 연수 주제가 묶음의 사업과 일치하는지 불분명함"
+  },
+  {
+    "id": "q-092",
+    "query": "AI 도구 연수 마치고 낸 보고서",
+    "groups": ["teacher-training:result-report"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-093",
+    "query": "연수 자료집 인쇄비 지급",
+    "groups": ["teacher-training:operating-expense", "parent-training:operating-expense"]
+  },
+  {
+    "id": "q-094",
+    "query": "교원 연수 때 다과비 썼던 기안",
+    "groups": ["teacher-training:operating-expense"]
+  },
+  {
+    "id": "q-095",
+    "query": "신규 교사 멘토링 협의회 식비",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-096",
+    "query": "2025 자율 연수 강사료 지급",
+    "groups": ["teacher-training:instructor-fee"],
+    "excluded": "정답이 애매함"
+  },
+  { "id": "q-097", "query": "수업 공개 주간 운영 계획", "groups": ["class-open:event-plan"] },
+  {
+    "id": "q-098",
+    "query": "수업 나눔 하고 나서 쓴 결과 보고",
+    "groups": ["class-open:result-report", "plc:result-report"],
+    "excluded": "정답이 애매함"
+  },
+  { "id": "q-099", "query": "전문적 학습 공동체 운영 결과", "groups": ["plc:result-report"] },
+  {
+    "id": "q-100",
+    "query": "수업 컨설팅 오신 장학사님 수당",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-101",
+    "query": "전학공 외부 강사 수당 지급",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-102",
+    "query": "교사 공부 모임에서 책 산 비용 청구",
+    "groups": ["plc:operating-expense"]
+  },
+  {
+    "id": "q-103",
+    "query": "수업 연구회 자료 인쇄비",
+    "groups": ["plc:operating-expense", "class-open:operating-expense"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-104",
+    "query": "수업 협의회 끝나고 식사한 비용 올린 것",
+    "groups": ["class-open:meeting-expense", "plc:meeting-expense"],
+    "excluded": "정답이 애매함"
+  },
+  { "id": "q-105", "query": "공동교육과정 운영 계획", "groups": ["shared-campus:event-plan"] },
+  {
+    "id": "q-106",
+    "query": "다른 학교 애들이랑 같이 듣는 수업 계획",
+    "groups": ["shared-campus:event-plan"]
+  },
+  {
+    "id": "q-107",
+    "query": "공동교육과정 강사 수당 지급",
+    "groups": ["shared-campus:instructor-fee"]
+  },
+  {
+    "id": "q-108",
+    "query": "거점 학교 수업 맡은 외부 강사비 준 것",
+    "groups": ["shared-campus:instructor-fee"]
+  },
+  {
+    "id": "q-109",
+    "query": "온라인 공동 수업 끝나고 낸 결과 보고",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-110",
+    "query": "연합 수업 실습 재료비 지급",
+    "groups": ["shared-campus:operating-expense"]
+  },
+  {
+    "id": "q-111",
+    "query": "주말 공동 수업 교재 뽑은 인쇄비 청구",
+    "groups": ["shared-campus:operating-expense"]
+  },
+  {
+    "id": "q-112",
+    "query": "공동교육과정 담당자 협의회 식비",
+    "groups": ["shared-campus:meeting-expense"]
+  },
+  { "id": "q-113", "query": "학생회 임원 선거 계획", "groups": ["election:event-plan"] },
+  {
+    "id": "q-114",
+    "query": "회장 선거 치르고 나서 올린 결과",
+    "groups": ["election:result-report"]
+  },
+  {
+    "id": "q-115",
+    "query": "리더십 캠프 강사 수당 지급",
+    "groups": ["student-council:instructor-fee"]
+  },
+  {
+    "id": "q-116",
+    "query": "학생회 수련회 때 오신 강사님 강의료",
+    "groups": ["student-council:instructor-fee"]
+  },
+  {
+    "id": "q-117",
+    "query": "대의원회 간식비 지급",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  { "id": "q-118", "query": "선거 공보물 인쇄비", "groups": ["election:operating-expense"] },
+  {
+    "id": "q-119",
+    "query": "학생 자치 담당 교사 협의회 식비 낸 것",
+    "groups": ["student-council:meeting-expense"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-120",
+    "query": "2026 학생 대토론회 어떻게 진행했는지",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  { "id": "q-121", "query": "학생 봉사 활동 운영 계획", "groups": ["volunteer:event-plan"] },
+  {
+    "id": "q-122",
+    "query": "연탄 나눔 봉사 결과 보고",
+    "groups": ["volunteer:result-report"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-123",
+    "query": "요양원 찾아가서 봉사한 뒤 낸 보고",
+    "groups": ["volunteer:result-report"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-124",
+    "query": "봉사 소양 교육 강사 수당",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  { "id": "q-125", "query": "수어 가르쳐 주신 강사님 수당 드린 것", "groups": [] },
+  {
+    "id": "q-126",
+    "query": "김장 나눔 재료비 지급",
+    "groups": ["volunteer:operating-expense"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-127",
+    "query": "봉사 가는 날 학생들 간식 산 돈",
+    "groups": ["volunteer:operating-expense"]
+  },
+  {
+    "id": "q-128",
+    "query": "봉사 활동 담당자 협의회 식비 지급",
+    "groups": ["volunteer:meeting-expense"]
+  },
+  { "id": "q-129", "query": "심폐소생술 교육 계획", "groups": ["safety-edu:event-plan"] },
+  {
+    "id": "q-130",
+    "query": "응급 처치 실습 강사 수당 지급",
+    "groups": ["safety-edu:instructor-fee"]
+  },
+  {
+    "id": "q-131",
+    "query": "재난 대피 훈련 결과 보고",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-132",
+    "query": "불 났을 때 대피하는 훈련 하겠다는 기안",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-133",
+    "query": "흡연 예방 캠페인 물품 구입비",
+    "groups": ["health-week:operating-expense"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-134",
+    "query": "금연 행사 때 홍보물 뽑은 비용",
+    "groups": ["health-week:operating-expense"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-135",
+    "query": "성교육 외부 강사님 강의료 올렸던 것",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-136",
+    "query": "안전 교육 담당 교사 협의회 식비",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-137",
+    "query": "학교 폭력 예방 교육 계획",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-138",
+    "query": "학폭 예방 강연 오신 분 강사비",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-139",
+    "query": "또래 상담자 연수 결과 보고",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-140",
+    "query": "집단 상담 프로그램 강사 수당 지급",
+    "groups": ["peer-counsel:instructor-fee"],
+    "excluded": "정답이 애매함"
+  },
+  { "id": "q-141", "query": "친구 사랑 주간 끝나고 쓴 보고", "groups": [] },
+  {
+    "id": "q-142",
+    "query": "또래 상담부 활동 간식비",
+    "groups": ["peer-counsel:operating-expense"]
+  },
+  {
+    "id": "q-143",
+    "query": "상담실 행사 때 심리 검사지 산 비용",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-144",
+    "query": "생활 지도 협의회 하고 밥 먹은 것 처리",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-145",
+    "query": "환경의 날 행사 운영 계획",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-146",
+    "query": "탄소 중립 실천 주간 결과 보고",
+    "groups": ["carbon-week:result-report"]
+  },
+  {
+    "id": "q-147",
+    "query": "쓰레기 주우며 걷는 행사 하고 낸 결과",
+    "groups": ["carbon-week:result-report"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-148",
+    "query": "기후 위기 특강 강사 수당",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-149",
+    "query": "생태 교육 해 주신 선생님 수당 지급 건",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-150",
+    "query": "학교 텃밭 모종 구입비 지급",
+    "groups": ["school-garden:operating-expense"]
+  },
+  {
+    "id": "q-151",
+    "query": "플로깅 때 장갑이랑 봉투 산 돈 청구",
+    "groups": ["carbon-week:operating-expense"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-152",
+    "query": "환경 교육 협의회 식비 지급 요청",
+    "groups": ["school-garden:meeting-expense"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-153",
+    "query": "수학여행 운영 계획",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-154",
+    "query": "2학년 제주도 갔다 와서 올린 결과 보고",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  { "id": "q-155", "query": "수련 활동 결과 보고", "groups": ["retreat:result-report"] },
+  { "id": "q-156", "query": "봄 소풍 어디로 갈지 올린 계획서", "groups": [] },
+  {
+    "id": "q-157",
+    "query": "체험 학습 안전 요원 수당 지급",
+    "groups": ["history-tour:instructor-fee"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-158",
+    "query": "현장 체험 학습 간식비 지급",
+    "groups": ["history-tour:operating-expense", "retreat:operating-expense"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-159",
+    "query": "수학여행 안내 책자 만든 인쇄비",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-160",
+    "query": "체험 학습 사전 답사 협의회 식비 쓴 것",
+    "groups": ["history-tour:meeting-expense", "retreat:meeting-expense"],
+    "excluded": "정답이 애매함"
+  },
+  { "id": "q-161", "query": "학교 축제 운영 계획", "groups": ["festival:event-plan"] },
+  {
+    "id": "q-162",
+    "query": "축제 끝나고 올린 결과 보고 찾아줘",
+    "groups": ["festival:result-report"]
+  },
+  { "id": "q-163", "query": "축제 무대 공연 심사위원 수당", "groups": ["festival:instructor-fee"] },
+  {
+    "id": "q-164",
+    "query": "가요제 심사해 주신 분들 수당 지급",
+    "groups": ["festival:instructor-fee", "choir:instructor-fee"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-165",
+    "query": "축제 부스 운영 재료비 지급",
+    "groups": ["festival:operating-expense"]
+  },
+  {
+    "id": "q-166",
+    "query": "학급 부스에서 음식 만들 재료 산 비용",
+    "groups": ["festival:operating-expense"]
+  },
+  { "id": "q-167", "query": "축제 팸플릿 인쇄비", "groups": ["festival:operating-expense"] },
+  {
+    "id": "q-168",
+    "query": "축제 준비 위원회 선생님들 저녁 식비",
+    "groups": ["festival:meeting-expense"]
+  },
+  { "id": "q-169", "query": "졸업식 운영 계획", "groups": ["graduation:event-plan"] },
+  {
+    "id": "q-170",
+    "query": "입학식 어떻게 진행할지 올린 기안",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-171",
+    "query": "신입생 오리엔테이션 결과 보고",
+    "groups": ["orientation:result-report"]
+  },
+  {
+    "id": "q-172",
+    "query": "개교 기념 행사 마치고 쓴 보고",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-173",
+    "query": "졸업식 축하 공연 강사 수당",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-174",
+    "query": "졸업장 케이스랑 꽃 산 비용 지급",
+    "groups": ["graduation:operating-expense"]
+  },
+  {
+    "id": "q-175",
+    "query": "입학식 안내장 인쇄비 지급",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-176",
+    "query": "행사 준비 협의회 식비",
+    "groups": ["festival:meeting-expense", "graduation:meeting-expense"],
+    "excluded": "정답이 애매함"
+  },
+  { "id": "q-177", "query": "방과후 학교 운영 계획", "groups": ["afterschool:event-plan"] },
+  {
+    "id": "q-178",
+    "query": "방과후 수업 외부 강사 수당 지급",
+    "groups": ["afterschool:instructor-fee"]
+  },
+  {
+    "id": "q-179",
+    "query": "여름 방학 보충 수업 끝내고 낸 결과",
+    "groups": ["afterschool:result-report"],
+    "excluded": "정답이 애매함"
+  },
+  { "id": "q-180", "query": "방과후 학교 운영 결과 보고", "groups": ["afterschool:result-report"] },
+  {
+    "id": "q-181",
+    "query": "방과후 강좌 교재 인쇄비",
+    "groups": ["afterschool:operating-expense"]
+  },
+  {
+    "id": "q-182",
+    "query": "방과후 요리반 재료 사고 올린 지급 건",
+    "groups": ["afterschool:operating-expense"]
+  },
+  {
+    "id": "q-183",
+    "query": "방과후 담당 교사 협의회 식비 지급",
+    "groups": ["afterschool:meeting-expense"]
+  },
+  {
+    "id": "q-184",
+    "query": "2026 겨울 방학 특강 열겠다는 계획",
+    "groups": ["afterschool:event-plan"],
+    "excluded": "정답이 애매함"
+  },
+  { "id": "q-185", "query": "기초 학력 향상 프로그램 계획", "groups": ["study-help:event-plan"] },
+  {
+    "id": "q-186",
+    "query": "공부 어려워하는 애들 따로 지도한 결과",
+    "groups": ["study-help:result-report"]
+  },
+  {
+    "id": "q-187",
+    "query": "학습 멘토링 운영 결과 보고",
+    "groups": ["study-help:result-report", "math-mentoring:result-report"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-188",
+    "query": "학습 코칭 강사 수당 지급",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-189",
+    "query": "대학생 멘토 수당 줬던 기안",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-190",
+    "query": "기초 학력 교재 구입비 지급",
+    "groups": ["study-help:operating-expense"]
+  },
+  {
+    "id": "q-191",
+    "query": "멘토링 하는 날 간식 산 비용 올린 것",
+    "groups": ["math-mentoring:operating-expense", "study-help:operating-expense"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-192",
+    "query": "기초 학력 지원 협의회 식비",
+    "groups": ["study-help:meeting-expense"]
+  },
+  { "id": "q-193", "query": "모의 재판 대회 운영 계획", "groups": [] },
+  {
+    "id": "q-194",
+    "query": "금융 교육 특강 강사 수당",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-195",
+    "query": "돈 관리 수업 해 주신 강사님 수당 지급",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-196",
+    "query": "모의 유엔 결과 보고",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-197",
+    "query": "학생 창업 장터 열고 나서 쓴 보고서",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-198",
+    "query": "경제 골든벨 상품이랑 간식 구입비",
+    "groups": ["economy-quiz:operating-expense"]
+  },
+  {
+    "id": "q-199",
+    "query": "모의 재판 대본 인쇄비 지급 요청",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-200",
+    "query": "사회과 교사 협의회 식비 지급한 것",
+    "groups": ["history-tour:meeting-expense"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-201",
+    "query": "급식실 조리 기구 교체",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-202",
+    "query": "교과서 주문 내역",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  { "id": "q-203", "query": "통학 버스 임차 계약", "groups": [] },
+  {
+    "id": "q-204",
+    "query": "정보 보안 점검 결과 보고",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-205",
+    "query": "화장실 공사 하겠다고 올린 기안",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-206",
+    "query": "전학생 학적 처리 어떻게 올렸는지",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-207",
+    "query": "교실 냉난방기 수리 요청",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-208",
+    "query": "석면 해체 공사 계획",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-209",
+    "query": "개인 정보 보호 교육 실시 결과",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-210",
+    "query": "급식 식재료 납품 업체 선정한 것",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  { "id": "q-211", "query": "학교 운영 위원회 개최 알림", "groups": [] },
+  {
+    "id": "q-212",
+    "query": "시간 강사 채용 공고 낸 기안",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-213",
+    "query": "기간제 교사 계약 연장",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-214",
+    "query": "교복 구매 업체 선정 결과",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-215",
+    "query": "장학금 대상자 추천했던 공문",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-216",
+    "query": "소방 시설 점검 결과",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-217",
+    "query": "엘리베이터 정기 검사 받은 것",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-218",
+    "query": "운동장 인조 잔디 보수 공사",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  { "id": "q-219", "query": "노후 컴퓨터 폐기 처리한 기안", "groups": [] },
+  {
+    "id": "q-220",
+    "query": "학교 생활 기록부 정정 대장",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-221",
+    "query": "정수기 수질 검사 결과 보고",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-222",
+    "query": "방역 소독 업체랑 계약한 것",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-223",
+    "query": "교무실 복사기 임대 계약 갱신",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-224",
+    "query": "졸업 앨범 제작 업체 선정",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-225",
+    "query": "학기 중 시간표 바꾸겠다고 올린 것",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-226",
+    "query": "학교 홈페이지 유지 보수 계약",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  { "id": "q-227", "query": "자퇴 학생 서류 처리했던 기안", "groups": [] },
+  {
+    "id": "q-228",
+    "query": "교원 복무 점검 결과",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-229",
+    "query": "도서관 서가 구입 요청",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-230",
+    "query": "2025 수능 감독관 명단 제출한 공문",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-231",
+    "query": "앱 개발 공모전 운영 계획",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-232",
+    "query": "디지털 윤리 교육 하겠다고 올린 계획",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-233",
+    "query": "코딩 캠프 마치고 쓴 결과 보고서",
+    "groups": ["coding-camp:result-report"]
+  },
+  {
+    "id": "q-234",
+    "query": "앱 공모전 심사위원 수당 지급 요청",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-235",
+    "query": "로봇 수업 오신 강사님 강의료 올린 것",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-236",
+    "query": "해커톤 참가 학생 간식비",
+    "groups": ["ai-hackathon:operating-expense"]
+  },
+  {
+    "id": "q-237",
+    "query": "로봇 부품 사고 지급 올렸던 기안",
+    "groups": ["robot-class:operating-expense"]
+  },
+  { "id": "q-238", "query": "해커톤 준비 협의회 식비", "groups": ["ai-hackathon:meeting-expense"] },
+  {
+    "id": "q-239",
+    "query": "전공 체험의 날 계획",
+    "groups": ["college-fair:event-plan", "job-experience:event-plan"],
+    "excluded": "정답이 애매함"
+  },
+  { "id": "q-240", "query": "대학 탐방 다녀온 뒤 올린 보고", "groups": [] },
+  {
+    "id": "q-241",
+    "query": "2026 진로 멘토링 운영 결과",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-242",
+    "query": "직업 체험 부스 강사 수당 지급 건",
+    "groups": ["job-experience:instructor-fee"]
+  },
+  {
+    "id": "q-243",
+    "query": "진로 특강 해 주신 분 수당 드린 기안",
+    "groups": ["career-lecture:instructor-fee"]
+  },
+  {
+    "id": "q-244",
+    "query": "진로 박람회 안내 책자 인쇄비",
+    "groups": ["college-fair:operating-expense"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-245",
+    "query": "직업 체험 날 재료 산 돈 처리한 것",
+    "groups": ["job-experience:operating-expense"]
+  },
+  {
+    "id": "q-246",
+    "query": "진로 캠프 준비 회의 때 쓴 식비",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-247",
+    "query": "입학 사정관 초청 설명회 계획",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-248",
+    "query": "선배들이 와서 입시 얘기해 준 행사 계획",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-249",
+    "query": "졸업생 멘토링 운영 결과 보고",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-250",
+    "query": "입학 사정관 강의 수당 지급",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-251",
+    "query": "진학 컨설팅 해 주신 외부 전문가 수당",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  { "id": "q-252", "query": "수능 응원 간식 구입비 지급", "groups": [] },
+  {
+    "id": "q-253",
+    "query": "모의 면접 질문지 뽑느라 쓴 인쇄비",
+    "groups": ["interview-class:operating-expense"]
+  },
+  {
+    "id": "q-254",
+    "query": "대입 설명회 준비 협의회 식사비 올린 것",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-255",
+    "query": "인문학 특강 운영 계획",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-256",
+    "query": "도서관 책 축제 끝나고 낸 결과 보고",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-257",
+    "query": "서평 쓰기 대회 결과",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-258",
+    "query": "인문학 강좌 강사 수당 지급 기안",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-259",
+    "query": "글쓰기 대회 심사하신 분 수당 드린 것",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-260",
+    "query": "독서 마라톤 완주 상품 구입비",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  { "id": "q-261", "query": "책 축제 때 홍보물 뽑은 비용 청구", "groups": [] },
+  {
+    "id": "q-262",
+    "query": "문학 기행 사전 협의회 식비 지급",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-263",
+    "query": "과학자 초청 강연 계획",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-264",
+    "query": "발명 아이디어 대회 하겠다고 올린 기안",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-265",
+    "query": "실험 캠프 운영 결과 보고",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-266",
+    "query": "과학관 다녀와서 쓴 보고",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-267",
+    "query": "과학 강연 강사료 지급",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-268",
+    "query": "발명품 대회 심사위원 수당 드린 건",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-269",
+    "query": "탐구 실험 재료 구입비 지급 요청",
+    "groups": ["science-fair:operating-expense", "lab-club:operating-expense"],
+    "excluded": "정답이 애매함"
+  },
+  { "id": "q-270", "query": "과학 축전 준비하면서 회의하고 먹은 밥값", "groups": [] },
+  {
+    "id": "q-271",
+    "query": "파이 데이 행사 운영 계획",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-272",
+    "query": "수학 축제 하고 난 뒤 올린 결과",
+    "groups": ["math-festival:result-report"]
+  },
+  {
+    "id": "q-273",
+    "query": "수학 탐구 발표 대회 결과 보고",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-274",
+    "query": "수학 체험전 외부 강사 수당 지급",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-275",
+    "query": "통계 특강 와 주신 분 강의료 처리",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-276",
+    "query": "수학 구조물 만들기 재료비",
+    "groups": ["math-festival:operating-expense"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-277",
+    "query": "파이 데이 때 나눠 준 간식 산 돈",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-278",
+    "query": "수학 체험전 준비 협의회 식비 올린 기안",
+    "groups": ["math-festival:meeting-expense"]
+  },
+  {
+    "id": "q-279",
+    "query": "영어 에세이 쓰기 대회 계획",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-280",
+    "query": "외국 학교랑 화상 교류 하려고 올린 계획",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  { "id": "q-281", "query": "영어 말하기 대회 결과 보고", "groups": [] },
+  {
+    "id": "q-282",
+    "query": "영어 연극 발표회 끝나고 쓴 보고서",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-283",
+    "query": "영어 에세이 심사 수당 지급",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-284",
+    "query": "영어 연극 지도해 주신 강사님 수당",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-285",
+    "query": "영어 캠프 교재 인쇄비 지급",
+    "groups": ["english-camp:operating-expense"]
+  },
+  {
+    "id": "q-286",
+    "query": "영어 캠프 준비 회의하고 식사한 비용",
+    "groups": ["english-camp:meeting-expense"]
+  },
+  {
+    "id": "q-287",
+    "query": "2026 교내 마라톤 대회 계획",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-288",
+    "query": "학생 건강 체력 평가 결과 보고",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-289",
+    "query": "배드민턴 대회 열고 나서 올린 결과",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-290",
+    "query": "체육 대회 심판 수당 지급 기안",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-291",
+    "query": "방과후 농구 지도 강사비 드린 것",
+    "groups": ["afterschool:instructor-fee"]
+  },
+  {
+    "id": "q-292",
+    "query": "체육 대회 경기 용품 구입비",
+    "groups": ["sports-day:operating-expense"]
+  },
+  { "id": "q-293", "query": "달리기 대회 날 물이랑 간식 산 비용", "groups": [] },
+  {
+    "id": "q-294",
+    "query": "체육 대회 준비 협의회 식비",
+    "groups": ["sports-day:meeting-expense"]
+  },
+  {
+    "id": "q-295",
+    "query": "동아리 전일제 활동 계획",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-296",
+    "query": "동아리 연합 캠프 가려고 올린 계획서",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  { "id": "q-297", "query": "동아리 발표회 결과 보고", "groups": ["club-showcase:result-report"] },
+  {
+    "id": "q-298",
+    "query": "동아리 박람회 하고 나서 쓴 보고",
+    "groups": ["club-showcase:result-report"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-299",
+    "query": "댄스 동아리 외부 강사 수당 지급",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-300",
+    "query": "방송반 가르쳐 주신 강사님 수당 올린 건",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-301",
+    "query": "요리 동아리 재료 구입비",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-302",
+    "query": "동아리 발표회 준비 회의 때 밥값 처리",
+    "groups": ["club-showcase:meeting-expense"]
+  },
+  {
+    "id": "q-303",
+    "query": "찾아오는 음악회 운영 계획",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-304",
+    "query": "학생 사진 공모전 열겠다는 기안",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  { "id": "q-305", "query": "뮤지컬 관람 체험 결과 보고", "groups": [] },
+  {
+    "id": "q-306",
+    "query": "교내 음악회 마친 뒤에 올린 결과",
+    "groups": ["band-club:result-report", "choir:result-report"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-307",
+    "query": "사진 공모전 심사 수당 지급",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-308",
+    "query": "국악 수업 와 주신 선생님 강사비",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-309",
+    "query": "미술 전시회 도록 인쇄비 지급",
+    "groups": ["art-exhibit:operating-expense"]
+  },
+  {
+    "id": "q-310",
+    "query": "합창 대회 준비 협의회 하고 낸 식비",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  { "id": "q-311", "query": "학부모 수업 공개의 날 계획", "groups": ["class-open:event-plan"] },
+  {
+    "id": "q-312",
+    "query": "학부모 독서 모임 만들겠다고 올린 것",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  { "id": "q-313", "query": "학부모 연수 결과 보고", "groups": ["parent-training:result-report"] },
+  {
+    "id": "q-314",
+    "query": "학교 공개의 날 마치고 쓴 보고서",
+    "groups": ["class-open:result-report"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-315",
+    "query": "자녀 대화법 연수 강사 수당 지급",
+    "groups": ["parent-training:instructor-fee"]
+  },
+  {
+    "id": "q-316",
+    "query": "학부모 진로 강연 오신 분 수당 처리",
+    "groups": ["parent-training:instructor-fee", "career-lecture:instructor-fee"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-317",
+    "query": "학부모 연수 자료 및 다과 구입비",
+    "groups": ["parent-training:operating-expense"]
+  },
+  {
+    "id": "q-318",
+    "query": "학부모 총회 준비 협의회 식비 올린 기안",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-319",
+    "query": "교직원 워크숍 운영 계획",
+    "groups": ["teacher-training:event-plan"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-320",
+    "query": "학생부 기재 요령 연수 하겠다는 기안",
+    "groups": ["teacher-training:event-plan"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-321",
+    "query": "2025 청렴 연수 실시 결과 보고",
+    "groups": ["teacher-training:result-report"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-322",
+    "query": "새 학년 준비 워크숍 다녀와서 낸 결과",
+    "groups": ["teacher-training:result-report"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-323",
+    "query": "교직원 응급 처치 연수 강사 수당",
+    "groups": ["teacher-training:instructor-fee", "safety-edu:instructor-fee"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-324",
+    "query": "워크숍 때 강의해 주신 분 강사료 드린 것",
+    "groups": ["teacher-training:instructor-fee"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-325",
+    "query": "워크숍 자료 인쇄비 지급",
+    "groups": ["teacher-training:operating-expense"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-326",
+    "query": "워크숍 준비 모임 하고 식사비 쓴 것",
+    "groups": ["teacher-training:meeting-expense"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-327",
+    "query": "동료 장학 운영 계획",
+    "groups": ["class-open:event-plan", "plc:event-plan"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-328",
+    "query": "융합 수업 같이 해 보려고 올린 계획",
+    "groups": ["plc:event-plan"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-329",
+    "query": "수업 사례 발표회 결과 보고",
+    "groups": ["plc:result-report", "class-open:result-report"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-330",
+    "query": "공개 수업 주간 지나고 올린 결과",
+    "groups": ["class-open:result-report"]
+  },
+  {
+    "id": "q-331",
+    "query": "수업 나눔 외부 강사 수당 지급 요청",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-332",
+    "query": "수업 코칭 해 주신 수석 교사 수당",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-333",
+    "query": "교사 독서 모임 도서 구입비 지급",
+    "groups": ["plc:operating-expense"]
+  },
+  {
+    "id": "q-334",
+    "query": "수업 발표회 준비 협의회 식비",
+    "groups": ["plc:meeting-expense", "class-open:meeting-expense"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-335",
+    "query": "공동교육과정 수강 신청 안내 계획",
+    "groups": ["shared-campus:event-plan"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-336",
+    "query": "2학기 연합 수업 열려고 올린 계획",
+    "groups": ["shared-campus:event-plan"]
+  },
+  {
+    "id": "q-337",
+    "query": "거점형 공동교육과정 결과 보고",
+    "groups": ["shared-campus:result-report"]
+  },
+  {
+    "id": "q-338",
+    "query": "공동 수업 성과 발표회 마치고 쓴 보고",
+    "groups": ["shared-campus:result-report"],
+    "excluded": "요청의 발표회가 묶음의 사업에 있었는지 불분명함"
+  },
+  { "id": "q-339", "query": "온라인 공동교육과정 강사 수당", "groups": [] },
+  {
+    "id": "q-340",
+    "query": "주말 연합 수업 선생님 강사비 처리한 것",
+    "groups": ["shared-campus:instructor-fee"]
+  },
+  {
+    "id": "q-341",
+    "query": "공동 수업 발표회 때 간식 산 비용",
+    "groups": ["shared-campus:operating-expense"]
+  },
+  {
+    "id": "q-342",
+    "query": "공동교육과정 개설 준비 협의회 식비 지급",
+    "groups": ["shared-campus:meeting-expense"]
+  },
+  {
+    "id": "q-343",
+    "query": "학생 자치 법정 운영 계획",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-344",
+    "query": "학생회 등굣길 캠페인 하겠다는 기안",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  { "id": "q-345", "query": "리더십 캠프 결과 보고", "groups": ["student-council:result-report"] },
+  {
+    "id": "q-346",
+    "query": "교장 선생님과 학생회 간담회 한 결과",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-347",
+    "query": "자치 법정 지도 변호사 수당 지급",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-348",
+    "query": "간부 수련회 강의하신 분 수당 올린 것",
+    "groups": ["student-council:instructor-fee"]
+  },
+  {
+    "id": "q-349",
+    "query": "학생회 캠페인 물품 구입비 지급",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-350",
+    "query": "임원 선거 준비 협의회 식비",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-351",
+    "query": "벽화 그리기 봉사 계획",
+    "groups": ["volunteer:event-plan"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-352",
+    "query": "지역 아동 센터 공부 도우미 가려는 계획",
+    "groups": ["volunteer:event-plan"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-353",
+    "query": "환경 정화 봉사 결과 보고",
+    "groups": ["volunteer:result-report"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-354",
+    "query": "김장 나눔 하고 나서 올린 결과 보고",
+    "groups": ["volunteer:result-report"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-355",
+    "query": "봉사자 사전 교육 강사 수당 지급",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  { "id": "q-356", "query": "벽화 지도해 주신 화가분 수당 드린 기안", "groups": [] },
+  {
+    "id": "q-357",
+    "query": "벽화 페인트 구입비",
+    "groups": ["volunteer:operating-expense"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-358",
+    "query": "연탄 봉사 준비 회의하고 쓴 식비",
+    "groups": ["volunteer:meeting-expense"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-359",
+    "query": "약물 오남용 예방 교육 계획",
+    "groups": ["health-week:event-plan"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-360",
+    "query": "헌혈 행사 하려고 올린 계획서",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  { "id": "q-361", "query": "심폐소생술 실습 결과 보고", "groups": ["safety-edu:result-report"] },
+  {
+    "id": "q-362",
+    "query": "지진 대피 훈련 마치고 쓴 결과",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-363",
+    "query": "교통 안전 교육 강사 수당",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-364",
+    "query": "마약 예방 강연 와 주신 분 강사비 지급",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-365",
+    "query": "응급 처치 실습 인형 소모품 구입비",
+    "groups": ["safety-edu:operating-expense"]
+  },
+  {
+    "id": "q-366",
+    "query": "대피 훈련 준비 협의회 식비 처리한 것",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  { "id": "q-367", "query": "생명 존중 교육 운영 계획", "groups": ["life-respect:event-plan"] },
+  {
+    "id": "q-368",
+    "query": "선생님이랑 학생이 같이 등산하는 행사 계획",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-369",
+    "query": "학교 폭력 예방 캠페인 결과 보고",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  { "id": "q-370", "query": "집단 상담 끝내고 올린 보고서", "groups": [] },
+  {
+    "id": "q-371",
+    "query": "자살 예방 교육 강사 수당 지급",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-372",
+    "query": "미술 치료 해 주신 선생님 수당 올린 건",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-373",
+    "query": "사제 동행 활동 간식비 지급",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-374",
+    "query": "친구 사랑 주간 준비 협의회 식비",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-375",
+    "query": "업사이클링 체험 운영 계획",
+    "groups": ["carbon-week:event-plan"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-376",
+    "query": "숲 탐방 가려고 올린 계획",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-377",
+    "query": "환경의 날 행사 결과 보고",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-378",
+    "query": "분리배출 캠페인 하고 난 뒤 쓴 보고",
+    "groups": ["carbon-week:result-report"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-379",
+    "query": "업사이클링 공예 강사 수당 지급",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  { "id": "q-380", "query": "숲 해설사 선생님 수당 드렸던 기안", "groups": [] },
+  {
+    "id": "q-381",
+    "query": "환경 캠페인 피켓 재료비",
+    "groups": ["carbon-week:operating-expense"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-382",
+    "query": "환경 주간 준비 회의 때 식사한 비용",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  { "id": "q-383", "query": "문화 유적 답사 계획", "groups": ["history-tour:event-plan"] },
+  {
+    "id": "q-384",
+    "query": "3학년 졸업 여행 가겠다고 올린 기안",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-385",
+    "query": "소규모 테마 여행 결과 보고",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-386",
+    "query": "가을 소풍 갔다 와서 쓴 결과",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-387",
+    "query": "수련회 레크리에이션 강사 수당",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-388",
+    "query": "답사 때 해설해 주신 분 수당 지급한 것",
+    "groups": ["history-tour:instructor-fee"]
+  },
+  {
+    "id": "q-389",
+    "query": "체험 학습 구급 약품 구입비 지급",
+    "groups": ["history-tour:operating-expense", "retreat:operating-expense"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-390",
+    "query": "수학여행 준비 협의회 식비",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-391",
+    "query": "축제 장기 자랑 예선 계획",
+    "groups": ["festival:event-plan"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-392",
+    "query": "올해 축제 어떻게 할지 올린 기본 계획",
+    "groups": ["festival:event-plan"]
+  },
+  { "id": "q-393", "query": "2025 학교 축제 결과 보고", "groups": ["festival:result-report"] },
+  {
+    "id": "q-394",
+    "query": "축제 전시 마당 운영하고 낸 결과",
+    "groups": ["festival:result-report"]
+  },
+  {
+    "id": "q-395",
+    "query": "축제 초청 공연팀 출연 수당 지급",
+    "groups": ["festival:instructor-fee"]
+  },
+  {
+    "id": "q-396",
+    "query": "축제 댄스 지도 강사님 수당 올린 것",
+    "groups": ["festival:instructor-fee"]
+  },
+  {
+    "id": "q-397",
+    "query": "축제 무대 장식 재료 구입비",
+    "groups": ["festival:operating-expense"]
+  },
+  {
+    "id": "q-398",
+    "query": "축제 기획 회의하면서 쓴 식비 처리",
+    "groups": ["festival:meeting-expense"]
+  },
+  {
+    "id": "q-399",
+    "query": "신입생 입학 설명회 계획",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  { "id": "q-400", "query": "스승의 날 행사 하려고 올린 것", "groups": [] },
+  {
+    "id": "q-401",
+    "query": "졸업식 결과 보고",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-402",
+    "query": "입학식 치르고 나서 올린 보고",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-403",
+    "query": "입학 설명회 특강 강사 수당 지급",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-404",
+    "query": "개교 기념식 축하 연주자 수당 드린 건",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-405",
+    "query": "입학 설명회 홍보 책자 인쇄비",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-406",
+    "query": "졸업식 준비 협의회 식비 지급 기안",
+    "groups": ["graduation:meeting-expense"]
+  },
+  {
+    "id": "q-407",
+    "query": "토요 방과후 프로그램 계획",
+    "groups": ["afterschool:event-plan"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-408",
+    "query": "1학기 방과후 수강 신청 받으려는 계획",
+    "groups": ["afterschool:event-plan"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-409",
+    "query": "방과후 만족도 조사 결과 보고",
+    "groups": ["afterschool:result-report"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-410",
+    "query": "겨울 방학 방과후 마치고 쓴 결과",
+    "groups": ["afterschool:result-report"]
+  },
+  { "id": "q-411", "query": "방과후 기타반 강사 수당", "groups": ["afterschool:instructor-fee"] },
+  {
+    "id": "q-412",
+    "query": "토요 프로그램 선생님 강사료 올린 기안",
+    "groups": ["afterschool:instructor-fee"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-413",
+    "query": "방과후 미술반 재료 구입비 지급",
+    "groups": ["afterschool:operating-expense"]
+  },
+  {
+    "id": "q-414",
+    "query": "방과후 강좌 개설 협의회 때 쓴 식비",
+    "groups": ["afterschool:meeting-expense"]
+  },
+  {
+    "id": "q-415",
+    "query": "방학 기초 학력 캠프 운영 계획",
+    "groups": ["study-help:event-plan"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-416",
+    "query": "또래 튜터링 해 보려고 올린 계획서",
+    "groups": ["math-mentoring:event-plan", "study-help:event-plan"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-417",
+    "query": "기초 학력 진단 평가 결과 보고",
+    "groups": ["study-help:result-report"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-418",
+    "query": "방학 때 보충 지도한 것 결과 올린 기안",
+    "groups": ["study-help:result-report", "afterschool:result-report"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-419",
+    "query": "학습 상담 전문가 수당 지급",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-420",
+    "query": "공부 방법 특강 해 주신 분 강사비",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-421",
+    "query": "또래 튜터링 간식비 지급",
+    "groups": ["math-mentoring:operating-expense", "study-help:operating-expense"],
+    "excluded": "정답이 애매함"
+  },
+  {
+    "id": "q-422",
+    "query": "기초 학력 캠프 준비 협의회 식비",
+    "groups": ["study-help:meeting-expense"],
+    "excluded": "정답이 애매함"
+  },
+  { "id": "q-423", "query": "모의 선거 체험 운영 계획", "groups": [] },
+  {
+    "id": "q-424",
+    "query": "노동 인권 교육 하겠다고 올린 기안",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-425",
+    "query": "금융 교육 실시 결과 보고",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-426",
+    "query": "모의 재판 대회 끝나고 쓴 결과",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-427",
+    "query": "모의 재판 지도 변호사 수당 지급",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-428",
+    "query": "노동 인권 수업 오신 노무사님 강의료",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-429",
+    "query": "창업 장터 준비물 구입비",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  },
+  {
+    "id": "q-430",
+    "query": "모의 유엔 준비 회의 때 먹은 식비 올린 것",
+    "groups": [],
+    "excluded": "정답이 없는 요청의 수를 맞춤"
+  }
 ]
