@@ -42,6 +42,7 @@
     "eval:search": "tsx scripts/eval-search.ts",
     "docs:record": "node scripts/copy-ort.mjs && tsx scripts/record-usage.ts",
     "docs:record:auto": "node scripts/copy-ort.mjs && tsx scripts/record-auto-replace.ts",
-    "eval:embeddings": "tsx scripts/compare-embeddings.ts"
+    "eval:embeddings": "tsx scripts/compare-embeddings.ts",
+    "fixture:search-eval": "tsx scripts/build-search-eval.ts"
   }
 }
