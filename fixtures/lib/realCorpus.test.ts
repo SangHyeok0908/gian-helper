@@ -17,7 +17,7 @@ describe("buildRealCorpus", () => {
       bodies: [],
     });
     expect(docs.map((d) => d.id)).toEqual(["가상고등학교-10001", "가상고등학교-10003"]);
-    expect(skipped).toMatchObject({ cancelled: 1, duplicate: 1 });
+    expect(skipped).toMatchObject({ cancelled: 1, duplicate: 1, invalidRow: 1 });
   });
 
   it("두 등록대장에 같은 문서번호가 있으면 한 건만 넣는다", () => {

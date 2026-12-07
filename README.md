@@ -45,9 +45,9 @@ npm run eval:embeddings  # 임베딩 모델 후보 비교(후보 모델 약 3GB�
 
 이 저장소의 모든 문서는 가상입니다. 학교 이름(`가상고등학교`), 인명, 문서번호, 금액은 실제와 무관합니다. 해석 결과를 확인할 때 쓰는 실제 기안과 문서등록대장은 저장소 루트의 `K-에듀파인_데이터/` 폴더에 두며, 이 폴더는 `.gitignore`로 제외되어 있어 커밋되지 않습니다.
 
-- 가상 데이터 파일: `fixtures/dist/gian-sample-2026-11.json` (문서 36건, 벡터 포함)
+- 가상 데이터 파일: `fixtures/dist/gian-sample-2026-11.json` (벡터 포함)
 - 데이터 원본: `fixtures/authoring/` (`npm run fixture:build`로 위 파일을 다시 만듭니다)
-- 검색 시험 요청: `fixtures/queries.json` (35건: 정답이 있는 30건, 정답이 없는 5건)
+- 검색 시험 요청: `fixtures/queries.json` (구성은 [검색 적중률 측정](docs/검색-적중률-측정.md#2026-11-27-측정가상-기안-36건)에 있습니다)
 - 검색 측정용 가상 데이터: `fixtures/dist/gian-search-eval-2026-12.json`과 요청 파일 `fixtures/searchEval/queries.json` (원본은 `fixtures/searchEval/`, 구성은 [검색 적중률 측정](docs/검색-적중률-측정.md#측정-자료)에 있습니다)
 - 변환·검수 화면용 가상 원문: `fixtures/admin/` (`npm run fixture:admin`으로 다시 만듭니다)
   - `register-2026-11.csv`: CP949로 저장한 문서등록대장 47행(같은 내용의 UTF-8 사본은 `register-2026-11.utf8.csv`)

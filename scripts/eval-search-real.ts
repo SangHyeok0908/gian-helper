@@ -44,7 +44,7 @@ const { docs, skipped } = buildRealCorpus({
 });
 const withBody = docs.filter((d) => d.body !== null).length;
 console.log(`문서 ${docs.length}건(본문 있음 ${withBody}, 제목만 ${docs.length - withBody})`);
-console.log(`색인에 넣지 않은 건수: 결재취소 ${skipped.cancelled}, 문서번호 중복 ${skipped.duplicate}, 등록대장에 없는 본문 ${skipped.bodyWithoutRow} / 읽지 못한 본문 ${skipped.unreadableBody}`);
+console.log(`색인에 넣지 않은 건수: 결재취소 ${skipped.cancelled}, 문서번호 중복 ${skipped.duplicate}, 읽을 수 없는 행 ${skipped.invalidRow}, 색인에 없는 문서의 본문 ${skipped.bodyWithoutRow} / 읽지 못한 본문 ${skipped.unreadableBody}`);
 
 if (process.argv.includes("--titles")) {
   mkdirSync(evalDir, { recursive: true });

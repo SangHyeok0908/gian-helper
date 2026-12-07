@@ -49,7 +49,37 @@ describe("evaluateQueries", () => {
   });
 });
 
-const mode = (hit: boolean, topScore = 0.5) => ({ hit, rankHit: hit, noMatch: !hit, topScore });
+describe("순위 동점", () => {
+  // 네 문서의 키워드 점수가 모두 1이어서 3위와 4위가 동점이다
+  const tied: IndexedDoc[] = ["계획", "보고", "품의", "결과"].map((t, i) => ({ id: `t${i + 1}`, text: `코딩 캠프 ${t}`, vector: v(1, 0) }));
+  const runTied = (relevant: string[]) => evaluateQueries({
+    queries: [{ id: "q", query: "코딩 캠프", relevant }], queryVectors: [v(1, 0)],
+    semanticIndex: tied, keywordIndex: tied.map((d) => ({ ...d, vector: null })),
+  })[0].keyword;
+
+  it("정답이 동점 문서 중 맨 뒤에 있으면 순위로는 놓치지만 앞에 두면 적중한다", () => {
+    const r = runTied(["t4"]);
+    expect(r).toMatchObject({ rankHit: false, boundaryTie: true, tieWorst: false, tieBest: true });
+    expect(r.tieExpected).toBeCloseTo(0.75, 6); // 1 − C(3,3)/C(4,3)
+  });
+  it("정답이 맨 앞에 있어도 뒤에 두면 놓칠 수 있다", () => {
+    const r = runTied(["t1"]);
+    expect(r).toMatchObject({ rankHit: true, tieWorst: false, tieBest: true });
+    expect(r.tieExpected).toBeCloseTo(0.75, 6);
+  });
+  it("동점 문서 중 정답이 둘이면 어떤 순서에서도 적중한다", () => {
+    const r = runTied(["t1", "t4"]);
+    expect(r).toMatchObject({ tieWorst: true, tieBest: true });
+    expect(r.tieExpected).toBe(1);
+  });
+  it("3위와 4위의 점수가 다르면 동점이 아니고 순위 판정과 같다", () => {
+    const [r] = run([{ id: "q-1", query: "코딩 캠프", relevant: ["d1"] }], [v(1, 0)]);
+    expect(r.keyword).toMatchObject({ rankHit: true, tieWorst: true, tieBest: true, tieExpected: 1 });
+  });
+});
+
+const mode = (hit: boolean, topScore = 0.5, tie?: { worst: boolean; best: boolean; expected: number }) =>
+  ({ hit, rankHit: hit, noMatch: !hit, topScore, boundaryTie: tie !== undefined, tieWorst: tie?.worst ?? hit, tieBest: tie?.best ?? hit, tieExpected: tie?.expected ?? (hit ? 1 : 0) });
 const result = (id: string, semantic: boolean, keyword: boolean, tag?: string): QueryResult =>
   ({ id, answerable: true, tag, semantic: mode(semantic), keyword: mode(keyword) });
 
@@ -90,6 +120,17 @@ describe("formatReport", () => {
     const report = formatReport(results, ["same", "paraphrase"]);
     expect(report).toContain("[paraphrase]");
     expect(report).toContain("0/0 (-)");
+  });
+
+  it("순위 동점의 영향을 방식별로 적는다", () => {
+    const tie = { worst: false, best: true, expected: 0.75 };
+    const rs: QueryResult[] = [
+      { id: "a", answerable: true, semantic: mode(true), keyword: mode(true, 1, tie) },
+      { id: "b", answerable: true, semantic: mode(true), keyword: mode(false, 1, tie) },
+    ];
+    const report = formatReport(rs);
+    expect(report).toContain("keyword   3위와 4위가 동점인 요청 2/2, 정답을 뒤에 둘 때 0, 앞에 둘 때 2, 무작위 순서의 기댓값 1.5");
+    expect(report).toContain("semantic  3위와 4위가 동점인 요청 0/2, 정답을 뒤에 둘 때 2, 앞에 둘 때 2, 무작위 순서의 기댓값 2.0");
   });
 
   it("요청이 하나도 없어도 오류 없이 적는다", () => {

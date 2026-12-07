@@ -7,7 +7,11 @@ import { mcnemarExact, rate, wilson } from "./stats";
 /** relevant: 정답 문서의 id. 비어 있으면 정답이 없는 요청이다. */
 export interface EvalQuery { id: string; query: string; relevant: string[]; tag?: string }
 /** hit: 화면과 같이 기준값을 적용한 상위 3건. rankHit: 기준값 없이 점수 순위만으로 본 상위 3건. */
-export interface ModeResult { hit: boolean; rankHit: boolean; noMatch: boolean; topScore: number }
+/**
+ * boundaryTie: 순위만으로 볼 때 3위와 4위의 점수가 같다. 이때 상위 3건은 문서의 나열 순서로 정해지므로,
+ * 점수가 같은 문서들 사이에서 정답을 맨 뒤에 둘 때(tieWorst), 맨 앞에 둘 때(tieBest), 무작위로 섞을 때 적중할 확률(tieExpected)을 함께 구한다.
+ */
+export interface ModeResult { hit: boolean; rankHit: boolean; noMatch: boolean; topScore: number; boundaryTie: boolean; tieWorst: boolean; tieBest: boolean; tieExpected: number }
 export interface QueryResult { id: string; answerable: boolean; tag?: string; semantic: ModeResult; keyword: ModeResult }
 
 type Mode = "semantic" | "keyword";
@@ -27,6 +31,34 @@ function rankAll(mode: Mode, query: string, vector: Float32Array, index: Indexed
     .sort((a, b) => b.score - a.score || a.i - b.i);
 }
 
+const choose = (n: number, k: number): number => {
+  if (k < 0 || k > n) return 0;
+  let c = 1;
+  for (let i = 0; i < k; i++) c = (c * (n - i)) / (i + 1);
+  return c;
+};
+
+function tieStats(ranked: { docId: string; score: number }[], relevant: string[]): Pick<ModeResult, "boundaryTie" | "tieWorst" | "tieBest" | "tieExpected"> {
+  if (ranked.length <= TOP) {
+    const hit = ranked.some((r) => relevant.includes(r.docId));
+    return { boundaryTie: false, tieWorst: hit, tieBest: hit, tieExpected: hit ? 1 : 0 };
+  }
+  const edge = ranked[TOP - 1].score;
+  const above = ranked.filter((r) => r.score > edge);
+  const tied = ranked.filter((r) => r.score === edge);
+  const boundaryTie = ranked[TOP].score === edge;
+  if (above.some((r) => relevant.includes(r.docId))) return { boundaryTie, tieWorst: true, tieBest: true, tieExpected: 1 };
+  const slots = TOP - above.length; // 점수가 같은 문서들이 차지하는 자리의 수
+  const relevantTied = tied.filter((r) => relevant.includes(r.docId)).length;
+  const others = tied.length - relevantTied;
+  return {
+    boundaryTie,
+    tieWorst: relevantTied > 0 && others < slots,
+    tieBest: relevantTied > 0,
+    tieExpected: 1 - choose(others, slots) / choose(tied.length, slots),
+  };
+}
+
 function judge(mode: Mode, q: EvalQuery, vector: Float32Array, index: IndexedDoc[]): ModeResult {
   const outcome = rankDocuments({ query: q.query, queryVector: mode === "semantic" ? vector : null, index });
   const ranked = rankAll(mode, q.query, vector, index);
@@ -36,6 +68,7 @@ function judge(mode: Mode, q: EvalQuery, vector: Float32Array, index: IndexedDoc
     rankHit: inTop(ranked.map((r) => r.docId)),
     noMatch: outcome.noMatch,
     topScore: ranked[0]?.score ?? 0,
+    ...tieStats(ranked, q.relevant),
   };
 }
 
@@ -84,6 +117,12 @@ export function formatReport(results: QueryResult[], tags?: string[]): string {
       const tagged = answerable.filter((r) => r.tag === tag);
       lines.push(`  [${tag}] ${MODES.map((mode) => `${mode} ${withInterval(count(tagged, mode, key), tagged.length)}`).join("   ")}`);
     }
+  }
+
+  lines.push("순위 동점의 영향(순위만, 정답이 있는 요청)");
+  for (const mode of MODES) {
+    const sum = (f: (m: ModeResult) => number) => answerable.reduce((t, r) => t + f(r[mode]), 0);
+    lines.push(`  ${mode.padEnd(9)} 3위와 4위가 동점인 요청 ${sum((m) => (m.boundaryTie ? 1 : 0))}/${answerable.length}, 정답을 뒤에 둘 때 ${sum((m) => (m.tieWorst ? 1 : 0))}, 앞에 둘 때 ${sum((m) => (m.tieBest ? 1 : 0))}, 무작위 순서의 기댓값 ${sum((m) => m.tieExpected).toFixed(1)}`);
   }
 
   lines.push("정답이 없는 요청이 \"찾지 못함\"으로 나온 건수");
