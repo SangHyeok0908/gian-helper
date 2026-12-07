@@ -58,6 +58,7 @@ function withInterval(hits: number, n: number): string {
   const ci = wilson(hits, n);
   return ci ? `${rate(hits, n)}  95% 구간 ${pct(ci.low)}~${pct(ci.high)}` : rate(hits, n);
 }
+const pText = (p: number): string => (p < 0.001 ? "p < 0.001" : `p = ${p.toFixed(3)}`);
 function distribution(xs: number[]): string {
   if (xs.length === 0) return "(없음)";
   const s = [...xs].sort((a, b) => a - b);
@@ -78,7 +79,7 @@ export function formatReport(results: QueryResult[], tags?: string[]): string {
     const onlyKeyword = answerable.filter((r) => !r.semantic[key] && r.keyword[key]).length;
     const both = answerable.filter((r) => r.semantic[key] && r.keyword[key]).length;
     const neither = answerable.length - onlySemantic - onlyKeyword - both;
-    lines.push(`  짝지은 비교: 의미 검색만 적중 ${onlySemantic}, 키워드 검색만 적중 ${onlyKeyword}, 둘 다 적중 ${both}, 둘 다 실패 ${neither}, p = ${mcnemarExact(onlySemantic, onlyKeyword).toFixed(3)}`);
+    lines.push(`  짝지은 비교: 의미 검색만 적중 ${onlySemantic}, 키워드 검색만 적중 ${onlyKeyword}, 둘 다 적중 ${both}, 둘 다 실패 ${neither}, ${pText(mcnemarExact(onlySemantic, onlyKeyword))}`);
     for (const tag of tags ?? []) {
       const tagged = answerable.filter((r) => r.tag === tag);
       lines.push(`  [${tag}] ${MODES.map((mode) => `${mode} ${withInterval(count(tagged, mode, key), tagged.length)}`).join("   ")}`);
@@ -98,4 +99,11 @@ export function formatReport(results: QueryResult[], tags?: string[]): string {
     lines.push(`    정답이 없는 요청: ${distribution(unanswerable.map((r) => r[mode].topScore))}`);
   }
   return lines.join("\n");
+}
+
+/** 요청 문장에 사업의 이름이 그대로 들어 있으면 "same", 다른 표현으로 썼으면 "paraphrase". 공백은 무시한다. */
+export function wordingOf(query: string, subjects: string[]): "same" | "paraphrase" {
+  const squash = (s: string) => s.replace(/\s/g, "");
+  const q = squash(query);
+  return subjects.some((s) => q.includes(squash(s))) ? "same" : "paraphrase";
 }

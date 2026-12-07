@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { IndexedDoc } from "../../src/core/search/rank";
-import { evaluateQueries, formatReport, type EvalQuery, type QueryResult } from "./searchEval";
+import { evaluateQueries, formatReport, wordingOf, type EvalQuery, type QueryResult } from "./searchEval";
 
 const v = (x: number, y: number) => new Float32Array([x, y]);
 const docs: [string, string, Float32Array][] = [
@@ -77,6 +77,11 @@ describe("formatReport", () => {
     expect(report).toContain("p = 1.000");
   });
 
+  it("p값이 0.001보다 작으면 p < 0.001로 적는다", () => {
+    const many = Array.from({ length: 15 }, (_x, i) => result(`s${i}`, true, false));
+    expect(formatReport(many)).toContain("p < 0.001");
+  });
+
   it("정답이 없는 요청이 찾지 못함으로 나온 건수를 적는다", () => {
     expect(formatReport(results)).toContain("1/1 (100.0%)");
   });
@@ -90,4 +95,10 @@ describe("formatReport", () => {
   it("요청이 하나도 없어도 오류 없이 적는다", () => {
     expect(formatReport([])).toContain("0/0 (-)");
   });
+});
+
+describe("wordingOf", () => {
+  it("사업의 이름이 요청에 그대로 있으면 same이다", () => expect(wordingOf("코딩캠프 간식비 지급", ["코딩 캠프"])).toBe("same"));
+  it("사업의 이름이 없으면 paraphrase이다", () => expect(wordingOf("프로그래밍 교실 간식 산 거", ["코딩 캠프"])).toBe("paraphrase"));
+  it("사업이 여러 개이면 하나만 들어 있어도 same이다", () => expect(wordingOf("과학 탐구 대회 계획", ["코딩 캠프", "과학 탐구 대회"])).toBe("same"));
 });
