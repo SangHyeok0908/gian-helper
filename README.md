@@ -32,7 +32,10 @@ npm test               # 단위·화면 시험
 npm run build          # 정적 파일을 dist/에 만듭니다
 npm run fixture:build  # 가상 데이터 파일 재생성
 npm run fixture:admin  # 변환·검수 화면용 가상 원문 재생성
-npm run eval:search    # 검색 적중률 측정
+npm run eval:search    # 검색 적중률 측정(첫 측정의 가상 기안)
+npm run fixture:search-eval  # 검색 측정용 가상 데이터 파일 재생성
+npm run eval:search:large    # 검색 적중률 측정(확장한 가상 기안)
+npm run eval:search:real     # 검색 적중률 측정(실제 기안, K-에듀파인_데이터/ 폴더가 있어야 합니다)
 npm run eval:embeddings  # 임베딩 모델 후보 비교(후보 모델 약 3GB를 내려받습니다)
 ```
 
@@ -42,9 +45,10 @@ npm run eval:embeddings  # 임베딩 모델 후보 비교(후보 모델 약 3GB�
 
 이 저장소의 모든 문서는 가상입니다. 학교 이름(`가상고등학교`), 인명, 문서번호, 금액은 실제와 무관합니다. 해석 결과를 확인할 때 쓰는 실제 기안과 문서등록대장은 저장소 루트의 `K-에듀파인_데이터/` 폴더에 두며, 이 폴더는 `.gitignore`로 제외되어 있어 커밋되지 않습니다.
 
-- 가상 데이터 파일: `fixtures/dist/gian-sample-2026-11.json` (문서 36건, 벡터 포함)
+- 가상 데이터 파일: `fixtures/dist/gian-sample-2026-11.json` (벡터 포함)
 - 데이터 원본: `fixtures/authoring/` (`npm run fixture:build`로 위 파일을 다시 만듭니다)
-- 검색 시험 요청: `fixtures/queries.json` (35건: 정답이 있는 30건, 정답이 없는 5건)
+- 검색 시험 요청: `fixtures/queries.json` (구성은 [검색 적중률 측정](docs/검색-적중률-측정.md#2026-11-27-측정가상-기안-36건)에 있습니다)
+- 검색 측정용 가상 데이터: `fixtures/dist/gian-search-eval-2026-12.json`과 요청 파일 `fixtures/searchEval/queries.json` (원본은 `fixtures/searchEval/`, 구성은 [검색 적중률 측정](docs/검색-적중률-측정.md#측정-자료)에 있습니다)
 - 변환·검수 화면용 가상 원문: `fixtures/admin/` (`npm run fixture:admin`으로 다시 만듭니다)
   - `register-2026-11.csv`: CP949로 저장한 문서등록대장 47행(같은 내용의 UTF-8 사본은 `register-2026-11.utf8.csv`)
   - `sources/`: 「PC에 저장」의 이름 형식(`(문서번호 (본문)) 제목.odt`)을 따른 가상 본문 파일 3건. 본문의 이름은 실제 원문처럼 `김O상` 형태로 비식별되어 있습니다. 결재란에는 가상 이름이 그대로 들어 있어, 결재란을 읽지 않는지 확인할 수 있습니다.
@@ -282,7 +286,7 @@ fixtures/     가상 데이터 원본, 생성된 데이터 파일, 시험 요청
 
 ## 알려진 한계
 
-- 의미 검색용 모델은 처음 한 번 모델 저장소에서 내려받습니다. 접속할 수 없으면 키워드 검색으로 자동 전환됩니다. 두 검색의 적중률과 그 한계는 [검색 적중률 측정](docs/검색-적중률-측정.md#한계)에 있습니다.
+- 의미 검색용 모델은 처음 한 번 모델 저장소에서 내려받습니다. 접속할 수 없으면 키워드 검색으로 자동 전환됩니다. 두 검색의 적중률과 그 한계는 [검색 적중률 측정](docs/검색-적중률-측정.md#해석할-때-유의할-점)에 있습니다.
 - 지원 브라우저와 접속 방식의 제약은 [설계 문서 3절](docs/superpowers/specs/2026-11-25-기안-작성-도우미-설계.md#3-제약-조건)에 있습니다.
 - 변환·검수 화면이 본문 안의 표를 읽는 방식 중에서 실제 기안으로 확인하지 못한 사례는 [본문 파일 해석 측정](docs/본문-파일-해석-측정.md#확인하지-못한-것)에 있습니다.
 - `dist/ort/`의 ONNX 런타임 파일이 약 86MB의 대부분을 차지합니다. 개발 중 Chromium 기반 브라우저에서 확인했을 때는 `ort-wasm-simd-threaded.asyncify` 변형(.mjs와 .wasm)만 있어도 모델이 읽혔습니다. 다른 브라우저나 환경에서 어떤 변형이 읽히는지는 측정하지 않았습니다.
