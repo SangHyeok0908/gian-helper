@@ -1,8 +1,17 @@
 import { useMemo, useSyncExternalStore } from "react";
 
-export type AdminPage = { page: "list" } | { page: "settings" } | { page: "types" } | { page: "type"; id: string }
-  | { page: "doc"; id: string } | { page: "export" };
-export type Route = { screen: "write" } | { screen: "settings" } | { screen: "eval" } | ({ screen: "admin" } & AdminPage);
+export type AdminPage =
+  | { page: "list" }
+  | { page: "settings" }
+  | { page: "types" }
+  | { page: "type"; id: string }
+  | { page: "doc"; id: string }
+  | { page: "export" };
+export type Route =
+  | { screen: "write" }
+  | { screen: "settings" }
+  | { screen: "eval" }
+  | ({ screen: "admin" } & AdminPage);
 
 function decodeId(raw: string): string | null {
   if (raw === "" || raw.includes("/")) return null;

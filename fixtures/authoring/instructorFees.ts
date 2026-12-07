@@ -1,8 +1,31 @@
 import type { AuthoredBlock, AuthoredDoc } from "../lib/markup";
 import { events } from "./eventPlans";
-import { dateText, docId, f, LETTERS, shiftedIso, SUBJECT_FIELD, won, YEAR_FIELD, type EventSpec } from "./types";
+import {
+  dateText,
+  docId,
+  f,
+  LETTERS,
+  shiftedIso,
+  SUBJECT_FIELD,
+  won,
+  YEAR_FIELD,
+  type EventSpec,
+} from "./types";
 
-const FEE_ORDER = ["career24", "career25", "code24", "code25", "hack25", "read24", "read25", "essay24", "job25", "sci24", "club25", "parent25"];
+const FEE_ORDER = [
+  "career24",
+  "career25",
+  "code24",
+  "code25",
+  "hack25",
+  "read24",
+  "read25",
+  "essay24",
+  "job25",
+  "sci24",
+  "club25",
+  "parent25",
+];
 const NO_BODY = new Set(["essay24"]);
 
 function feeDoc(e: EventSpec, n: number): AuthoredDoc {
@@ -11,8 +34,19 @@ function feeDoc(e: EventSpec, n: number): AuthoredDoc {
   const pay = hours * rate;
   const fee = won(pay + trip);
   const base = {
-    id: docId(n), schoolYear: y, typeId: "instructor-fee", department: e.dept, producedOn: shiftedIso(e, 3),
-    fields: [YEAR_FIELD, SUBJECT_FIELD, f("datetime", "datetime", "강의 일시"), f("audience", "count", "수강 대상"), f("affil", "text", "강사 소속"), f("fee", "amount", "지급액")],
+    id: docId(n),
+    schoolYear: y,
+    typeId: "instructor-fee",
+    department: e.dept,
+    producedOn: shiftedIso(e, 3),
+    fields: [
+      YEAR_FIELD,
+      SUBJECT_FIELD,
+      f("datetime", "datetime", "강의 일시"),
+      f("audience", "count", "수강 대상"),
+      f("affil", "text", "강사 소속"),
+      f("fee", "amount", "지급액"),
+    ],
     title: `{{schoolYear|${y}}}학년도 {{subject|${e.subject}}} ${e.feeTitle}`,
   };
   if (NO_BODY.has(e.key)) return { ...base, docNumber: `${e.dept}-${2400 + n}`, body: null };
@@ -24,12 +58,18 @@ function feeDoc(e: EventSpec, n: number): AuthoredDoc {
     "지급 계좌: [[account]] (예금주 [[name]])",
     `재원: ${e.fund}`,
   ];
-  const rows: AuthoredBlock = { table: [
-    [{ text: "구분", header: true }, { text: "산출 내역", header: true }, { text: "금액", header: true }],
-    ["강사 수당", `${won(rate)} × ${hours}시간`, won(pay)],
-    ...(trip ? [["교통비", "실비 정액 지급", won(trip)]] : []),
-    [{ text: "합계", colSpan: 2 }, `{{fee|${fee}}}`],
-  ] };
+  const rows: AuthoredBlock = {
+    table: [
+      [
+        { text: "구분", header: true },
+        { text: "산출 내역", header: true },
+        { text: "금액", header: true },
+      ],
+      ["강사 수당", `${won(rate)} × ${hours}시간`, won(pay)],
+      ...(trip ? [["교통비", "실비 정액 지급", won(trip)]] : []),
+      [{ text: "합계", colSpan: 2 }, `{{fee|${fee}}}`],
+    ],
+  };
   return {
     ...base,
     body: [

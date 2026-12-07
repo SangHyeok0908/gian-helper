@@ -1,8 +1,16 @@
 import type { Capability } from "../ml/capability";
 import { getSetting, setSetting } from "./teacherDb";
 
-export interface GeneratorSettings { capability: Capability | null; autoReplace: boolean | null; offered: boolean }
-export const DEFAULT_GENERATOR_SETTINGS: GeneratorSettings = { capability: null, autoReplace: null, offered: false };
+export interface GeneratorSettings {
+  capability: Capability | null;
+  autoReplace: boolean | null;
+  offered: boolean;
+}
+export const DEFAULT_GENERATOR_SETTINGS: GeneratorSettings = {
+  capability: null,
+  autoReplace: null,
+  offered: false,
+};
 
 const KEY = "generator";
 

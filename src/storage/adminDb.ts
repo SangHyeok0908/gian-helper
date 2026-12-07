@@ -5,7 +5,12 @@ import type { AdminSettings, RegisterRow, WorkDoc } from "../core/admin/types";
 import type { DocType } from "../core/types";
 
 export type { AdminSettings };
-export interface AdminSnapshot { rows: RegisterRow[]; docs: WorkDoc[]; docTypes: DocType[]; settings: AdminSettings }
+export interface AdminSnapshot {
+  rows: RegisterRow[];
+  docs: WorkDoc[];
+  docTypes: DocType[];
+  settings: AdminSettings;
+}
 
 // Separate from the teacher database ("gian-helper") so clearing one never touches the other.
 const DB_NAME = "gian-helper-admin";
@@ -13,7 +18,12 @@ const SETTINGS_KEY = "settings";
 const STORES = ["rows", "docs", "docTypes", "settings"] as const;
 
 export function defaultAdminSettings(): AdminSettings {
-  return { sensitiveWords: [...ADMIN.sensitiveWords], school: "", dataVersion: "", lastDocSerial: 0 };
+  return {
+    sensitiveWords: [...ADMIN.sensitiveWords],
+    school: "",
+    dataVersion: "",
+    lastDocSerial: 0,
+  };
 }
 
 function open(): Promise<IDBPDatabase> {
@@ -42,7 +52,10 @@ type WriteTx = IDBPTransaction<unknown, string[], "readwrite">;
 // Runs the writes in one transaction; any failure aborts it so nothing is half-written. `fn` yields its requests
 // one at a time, so if issuing one throws (an uncloneable value) the requests issued before it are still known
 // and are aborted with the rest instead of committing.
-function write(stores: (typeof STORES)[number][], fn: (tx: WriteTx) => Iterable<Promise<unknown>>): Promise<void> {
+function write(
+  stores: (typeof STORES)[number][],
+  fn: (tx: WriteTx) => Iterable<Promise<unknown>>,
+): Promise<void> {
   return withDb(async (db) => {
     const tx = db.transaction(stores, "readwrite");
     const writes: Promise<unknown>[] = [];
@@ -52,7 +65,11 @@ function write(stores: (typeof STORES)[number][], fn: (tx: WriteTx) => Iterable<
       await tx.done;
     } catch (e) {
       writes.forEach((w) => w.catch(() => undefined));
-      try { tx.abort(); } catch { /* already finished */ }
+      try {
+        tx.abort();
+      } catch {
+        /* already finished */
+      }
       await tx.done.catch(() => undefined);
       throw e;
     }
@@ -114,24 +131,39 @@ export function allocateDocIds(count: number, knownIds: string[]): Promise<strin
     const tx = db.transaction("settings", "readwrite");
     try {
       const store = tx.objectStore("settings");
-      const settings = ((await store.get(SETTINGS_KEY)) as AdminSettings | undefined) ?? defaultAdminSettings();
+      const settings =
+        ((await store.get(SETTINGS_KEY)) as AdminSettings | undefined) ?? defaultAdminSettings();
       const start = Math.max(settings.lastDocSerial, maxDocSerial(knownIds));
       const ids = Array.from({ length: count }, (_, i) => formatDocId(start + i + 1));
       await store.put({ ...settings, lastDocSerial: start + count }, SETTINGS_KEY);
       await tx.done;
       return ids;
     } catch (e) {
-      try { tx.abort(); } catch { /* already finished */ }
+      try {
+        tx.abort();
+      } catch {
+        /* already finished */
+      }
       await tx.done.catch(() => undefined);
       throw e;
     }
   });
 }
 
-export interface ImportSnapshot { docs: WorkDoc[]; deleteIds?: string[]; docTypes: DocType[]; settings: AdminSettings }
+export interface ImportSnapshot {
+  docs: WorkDoc[];
+  deleteIds?: string[];
+  docTypes: DocType[];
+  settings: AdminSettings;
+}
 
 // One transaction for everything a data-file import changes: removals first, then docs, doc types and settings.
-export function importSnapshot({ docs, deleteIds = [], docTypes, settings }: ImportSnapshot): Promise<void> {
+export function importSnapshot({
+  docs,
+  deleteIds = [],
+  docTypes,
+  settings,
+}: ImportSnapshot): Promise<void> {
   return write(["docs", "docTypes", "settings"], function* (tx) {
     const docStore = tx.objectStore("docs");
     const typeStore = tx.objectStore("docTypes");
@@ -149,15 +181,22 @@ export function clearAdmin(): Promise<number> {
   return withDb(async (db) => {
     const tx = db.transaction([...STORES], "readwrite");
     try {
-      const settings = (await tx.objectStore("settings").get(SETTINGS_KEY)) as AdminSettings | undefined;
+      const settings = (await tx.objectStore("settings").get(SETTINGS_KEY)) as
+        AdminSettings | undefined;
       const ids = (await tx.objectStore("docs").getAllKeys()) as string[];
       const lastDocSerial = Math.max(settings?.lastDocSerial ?? 0, maxDocSerial(ids));
       await Promise.all(STORES.map((s) => tx.objectStore(s).clear()));
-      await tx.objectStore("settings").put({ ...defaultAdminSettings(), lastDocSerial }, SETTINGS_KEY);
+      await tx
+        .objectStore("settings")
+        .put({ ...defaultAdminSettings(), lastDocSerial }, SETTINGS_KEY);
       await tx.done;
       return lastDocSerial;
     } catch (e) {
-      try { tx.abort(); } catch { /* already finished */ }
+      try {
+        tx.abort();
+      } catch {
+        /* already finished */
+      }
       await tx.done.catch(() => undefined);
       throw e;
     }

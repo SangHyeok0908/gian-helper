@@ -6,8 +6,16 @@ import type { GianDocument } from "../../core/types";
 import type { GeneratorClient } from "../../ml/generatorClient";
 
 export type RunPhase = "idle" | "loading" | "running" | "done" | "stopped" | "failed";
-export interface RunState { phase: RunPhase; progress: number; index: number; total: number }
-export interface Job { c: EvalCase; doc: GianDocument }
+export interface RunState {
+  phase: RunPhase;
+  progress: number;
+  index: number;
+  total: number;
+}
+export interface Job {
+  c: EvalCase;
+  doc: GianDocument;
+}
 export interface EvalRun {
   run: RunState;
   rowsByModel: Record<string, EvalRow[]>;
@@ -20,7 +28,10 @@ export interface EvalRun {
 
 const IDLE: RunState = { phase: "idle", progress: 0, index: 0, total: 0 };
 
-export function useEvalRun(makeClient: (modelId: string) => GeneratorClient, now: () => number): EvalRun {
+export function useEvalRun(
+  makeClient: (modelId: string) => GeneratorClient,
+  now: () => number,
+): EvalRun {
   const [run, setRun] = useState<RunState>(IDLE);
   const [rowsByModel, setRows] = useState<Record<string, EvalRow[]>>({});
   const client = useRef<GeneratorClient | null>(null);
@@ -41,15 +52,26 @@ export function useEvalRun(makeClient: (modelId: string) => GeneratorClient, now
 
   useEffect(() => {
     alive.current = true;
-    return () => { alive.current = false; stopped.current = true; cancelWait.current?.(); release(); };
+    return () => {
+      alive.current = false;
+      stopped.current = true;
+      cancelWait.current?.();
+      release();
+    };
   }, [release]);
 
-  const update = (s: RunState) => { if (alive.current) setRun(s); };
+  const update = (s: RunState) => {
+    if (alive.current) setRun(s);
+  };
 
   const waitReady = (c: GeneratorClient): Promise<"ready" | "failed" | "stopped"> =>
     new Promise((resolve) => {
       let off = () => {};
-      const finish = (r: "ready" | "failed" | "stopped") => { off(); cancelWait.current = null; resolve(r); };
+      const finish = (r: "ready" | "failed" | "stopped") => {
+        off();
+        cancelWait.current = null;
+        resolve(r);
+      };
       cancelWait.current = () => finish("stopped");
       const check = (s: { status: string; progress: number }) => {
         if (s.status === "ready") finish("ready");
@@ -72,13 +94,26 @@ export function useEvalRun(makeClient: (modelId: string) => GeneratorClient, now
         setRows((r) => ({ ...r, [modelId]: [] }));
         update({ phase: "loading", progress: c.getState().progress, index: 0, total: jobs.length });
         const ready = await waitReady(c);
-        if (ready === "stopped") { release(); update({ ...IDLE, phase: "stopped", total: jobs.length }); return; }
-        if (ready === "failed") { update({ ...IDLE, phase: "failed", total: jobs.length }); return; }
+        if (ready === "stopped") {
+          release();
+          update({ ...IDLE, phase: "stopped", total: jobs.length });
+          return;
+        }
+        if (ready === "failed") {
+          update({ ...IDLE, phase: "failed", total: jobs.length });
+          return;
+        }
         for (let k = 0; k < jobs.length; k++) {
-          if (stopped.current) { update({ phase: "stopped", progress: 1, index: k, total: jobs.length }); return; }
+          if (stopped.current) {
+            update({ phase: "stopped", progress: 1, index: k, total: jobs.length });
+            return;
+          }
           update({ phase: "running", progress: 1, index: k + 1, total: jobs.length });
           const row = await measure(c, jobs[k], modelId, () => clock.current(), stopped);
-          if (row === null) { update({ phase: "stopped", progress: 1, index: k, total: jobs.length }); return; }
+          if (row === null) {
+            update({ phase: "stopped", progress: 1, index: k, total: jobs.length });
+            return;
+          }
           if (!alive.current) return;
           setRows((r) => ({ ...r, [modelId]: [...(r[modelId] ?? []), row] }));
         }
@@ -103,10 +138,16 @@ export function useEvalRun(makeClient: (modelId: string) => GeneratorClient, now
   const setWrong = (modelId: string, caseId: string, editId: number, wrong: boolean) => {
     setRows((r) => ({
       ...r,
-      [modelId]: (r[modelId] ?? []).map((row) => row.caseId !== caseId ? row : {
-        ...row,
-        wrongIds: wrong ? [...new Set([...row.wrongIds, editId])].sort((a, b) => a - b) : row.wrongIds.filter((id) => id !== editId),
-      }),
+      [modelId]: (r[modelId] ?? []).map((row) =>
+        row.caseId !== caseId
+          ? row
+          : {
+              ...row,
+              wrongIds: wrong
+                ? [...new Set([...row.wrongIds, editId])].sort((a, b) => a - b)
+                : row.wrongIds.filter((id) => id !== editId),
+            },
+      ),
     }));
   };
 
@@ -114,12 +155,30 @@ export function useEvalRun(makeClient: (modelId: string) => GeneratorClient, now
 }
 
 // null이면 사용자가 중지한 것이다.
-async function measure(c: GeneratorClient, { c: ec, doc }: Job, modelId: string, now: () => number, stopped: { current: boolean }): Promise<EvalRow | null> {
+async function measure(
+  c: GeneratorClient,
+  { c: ec, doc }: Job,
+  modelId: string,
+  now: () => number,
+  stopped: { current: boolean },
+): Promise<EvalRow | null> {
   const result = caseDraft(doc, ec);
   const leftoverBefore = countTerms(result.draft, ec.oldTerms);
-  const messages = buildEditMessages({ request: ec.request, oldSubject: result.oldSubject ?? "", newSubject: ec.newSubject, draft: result.draft });
+  const messages = buildEditMessages({
+    request: ec.request,
+    oldSubject: result.oldSubject ?? "",
+    newSubject: ec.newSubject,
+    draft: result.draft,
+  });
   const base = { caseId: ec.id, modelId, leftoverBefore, wrongIds: [] as number[] };
-  const failed = (ms: number, error: EvalRow["error"]): EvalRow => ({ ...base, leftoverAfter: leftoverBefore, applied: [], discarded: 0, ms, error });
+  const failed = (ms: number, error: EvalRow["error"]): EvalRow => ({
+    ...base,
+    leftoverAfter: leftoverBefore,
+    applied: [],
+    discarded: 0,
+    ms,
+    error,
+  });
   const t0 = now();
   let raw: string;
   try {
@@ -133,5 +192,11 @@ async function measure(c: GeneratorClient, { c: ec, doc }: Job, modelId: string,
   const parsed = parseEdits(raw);
   if (!parsed) return failed(ms, "not-json");
   const out = applyEdits(result.draft, parsed.edits, result.written);
-  return { ...base, leftoverAfter: countTerms(out.draft, ec.oldTerms), applied: out.applied, discarded: out.discarded.length + parsed.invalid, ms };
+  return {
+    ...base,
+    leftoverAfter: countTerms(out.draft, ec.oldTerms),
+    applied: out.applied,
+    discarded: out.discarded.length + parsed.invalid,
+    ms,
+  };
 }

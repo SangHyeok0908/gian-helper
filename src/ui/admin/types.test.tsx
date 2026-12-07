@@ -12,15 +12,35 @@ import { loadAdmin, putDoc, putDocTypes } from "../../storage/adminDb";
 
 function fakeEmbedder(): EmbedderClient {
   const state: EmbedderState = { status: "idle", loaded: 0, total: 0 };
-  return { getState: () => state, subscribe: () => () => undefined, load: vi.fn(), embedQuery: vi.fn(), embedPassages: vi.fn() };
+  return {
+    getState: () => state,
+    subscribe: () => () => undefined,
+    load: vi.fn(),
+    embedQuery: vi.fn(),
+    embedPassages: vi.fn(),
+  };
 }
 
-const emptyType = (id: string, name: string): DocType => ({ id, name, template: { title: "", body: [], fields: [] } });
+const emptyType = (id: string, name: string): DocType => ({
+  id,
+  name,
+  template: { title: "", body: [], fields: [] },
+});
 function reviewedDoc(id: string, typeId: string): WorkDoc {
   const d = documents.find((x) => x.id === "d-0001")!;
-  return { ...d, id, typeId, origin: "imported", masks: d.masks ?? [], dismissed: [], piiCleared: [], reviewed: true };
+  return {
+    ...d,
+    id,
+    typeId,
+    origin: "imported",
+    masks: d.masks ?? [],
+    dismissed: [],
+    piiCleared: [],
+    reviewed: true,
+  };
 }
-const section = (name: string) => within(screen.getByRole("heading", { name }).closest("section") as HTMLElement);
+const section = (name: string) =>
+  within(screen.getByRole("heading", { name }).closest("section") as HTMLElement);
 
 beforeEach(() => {
   globalThis.indexedDB = new IDBFactory();
@@ -48,8 +68,14 @@ test("유형을 추가하면 type-01 편집 링크가 생기고, 빈 이름은 �
   await user.click(screen.getByRole("button", { name: "유형 추가" }));
   await screen.findByText("유형을 추가했습니다.");
   const links = screen.getAllByRole("link", { name: "편집" });
-  expect(links.map((l) => l.getAttribute("href"))).toEqual(["#/admin/types/type-02", "#/admin/types/type-01"]);
-  expect((await loadAdmin()).docTypes.map((t) => [t.id, t.name])).toEqual([["type-02", "기존 유형"], ["type-01", "운영 계획"]]);
+  expect(links.map((l) => l.getAttribute("href"))).toEqual([
+    "#/admin/types/type-02",
+    "#/admin/types/type-01",
+  ]);
+  expect((await loadAdmin()).docTypes.map((t) => [t.id, t.name])).toEqual([
+    ["type-02", "기존 유형"],
+    ["type-01", "운영 계획"],
+  ]);
 });
 
 test("이 유형을 쓰는 기안이 있으면 삭제가 막히고, 없으면 지워짐", async () => {
@@ -61,7 +87,9 @@ test("이 유형을 쓰는 기안이 있으면 삭제가 막히고, 없으면 �
   expect(screen.getByText("이 유형을 사용하는 기안이 1건 있습니다.")).toBeInTheDocument();
   expect(screen.getByText("사용하는 기안 1건")).toBeInTheDocument();
   await user.click(deletes[1]);
-  await vi.waitFor(async () => expect((await loadAdmin()).docTypes.map((t) => t.id)).toEqual(["type-01"]));
+  await vi.waitFor(async () =>
+    expect((await loadAdmin()).docTypes.map((t) => t.id)).toEqual(["type-01"]),
+  );
 });
 
 test("검수한 기안을 가져와 저장하면 자리 표시 값으로 바뀐 서식이 저장됨", async () => {
@@ -71,12 +99,20 @@ test("검수한 기안을 가져와 저장하면 자리 표시 값으로 바뀐 
   const user = await open("#/admin/types/type-01");
   const select = await screen.findByLabelText("검수한 기안에서 가져오기");
   // 이 유형으로 검수한 기안이 먼저
-  expect(within(select).getAllByRole("option").map((o) => o.textContent)).toEqual(["2025학년도 2학기 AI 해커톤 운영 계획", "다른 유형의 기안"]);
+  expect(
+    within(select)
+      .getAllByRole("option")
+      .map((o) => o.textContent),
+  ).toEqual(["2025학년도 2학기 AI 해커톤 운영 계획", "다른 유형의 기안"]);
   const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
   await user.click(screen.getByRole("button", { name: "가져오기" }));
   expect(confirm).not.toHaveBeenCalled(); // 비어 있는 서식은 묻지 않는다
-  expect(document.querySelector('[data-unit="title"]')).toHaveTextContent("0000학년도 2학기 ○○ 행사 운영 계획");
-  expect([...document.querySelectorAll("[data-unit]")].map((e) => e.textContent).join("")).not.toContain("AI 해커톤");
+  expect(document.querySelector('[data-unit="title"]')).toHaveTextContent(
+    "0000학년도 2학기 ○○ 행사 운영 계획",
+  );
+  expect(
+    [...document.querySelectorAll("[data-unit]")].map((e) => e.textContent).join(""),
+  ).not.toContain("AI 해커톤");
 
   await user.click(screen.getByRole("button", { name: "저장" }));
   expect(await screen.findByText("서식을 저장했습니다.")).toBeInTheDocument();
@@ -93,7 +129,9 @@ test("검수한 기안을 가져와 저장하면 자리 표시 값으로 바뀐 
 test("검수한 기안이 없으면 안내하고, 없는 유형 주소는 찾을 수 없다고 알림", async () => {
   await putDocTypes([emptyType("type-01", "운영 계획")]);
   await open("#/admin/types/type-01");
-  expect(await screen.findByText("검수를 마친 기안이 있어야 서식을 만들 수 있습니다.")).toBeInTheDocument();
+  expect(
+    await screen.findByText("검수를 마친 기안이 있어야 서식을 만들 수 있습니다."),
+  ).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "가져오기" })).not.toBeInTheDocument();
   cleanup();
   await open("#/admin/types/nope");
@@ -111,7 +149,9 @@ test("글자 고치기는 그 단위의 강조 항목을 지우고 안내를 보
   const units = section("글자 고치기 목록");
   const row = units.getByText("본문 1번째 줄").closest("li") as HTMLElement;
   await user.click(within(row).getByRole("button", { name: "글자 고치기" }));
-  expect(within(row).getByText("이 부분의 강조 항목이 지워집니다. 필요하면 다시 지정해 주세요.")).toBeInTheDocument();
+  expect(
+    within(row).getByText("이 부분의 강조 항목이 지워집니다. 필요하면 다시 지정해 주세요."),
+  ).toBeInTheDocument();
   const box = within(row).getByLabelText("본문 1번째 줄 글자");
   await user.clear(box);
   await user.type(box, "1. 관련: 학교교육계획");

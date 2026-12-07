@@ -12,9 +12,18 @@ export function AdminNav({ page }: { page: AdminPage["page"] }) {
   return (
     <nav className={styles.nav}>
       {LINKS.map((l) => (
-        <a key={l.href} href={l.href} className={styles.link} aria-current={l.pages.includes(page) ? "page" : undefined}>{l.label}</a>
+        <a
+          key={l.href}
+          href={l.href}
+          className={styles.link}
+          aria-current={l.pages.includes(page) ? "page" : undefined}
+        >
+          {l.label}
+        </a>
       ))}
-      <a href="#/" className={styles.teacher}>선생님용 화면</a>
+      <a href="#/" className={styles.teacher}>
+        선생님용 화면
+      </a>
     </nav>
   );
 }

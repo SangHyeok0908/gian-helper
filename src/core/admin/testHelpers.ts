@@ -10,7 +10,17 @@ import { addField, type EditResult } from "./workDoc";
 export const p = (text: string): Block => ({ type: "p", text });
 
 export function work(content: { title: string; body: Block[] | null }): WorkDoc {
-  return { ...content, id: "w-1", origin: "register", schoolYear: 2024, fields: [], masks: [], dismissed: [], piiCleared: [], reviewed: false };
+  return {
+    ...content,
+    id: "w-1",
+    origin: "register",
+    schoolYear: 2024,
+    fields: [],
+    masks: [],
+    dismissed: [],
+    piiCleared: [],
+    reviewed: false,
+  };
 }
 
 export function ok<T>(r: EditResult<T>): T {

@@ -2,7 +2,13 @@ import type { ReactNode } from "react";
 import { StepBadge } from "./StepBadge";
 import styles from "./Card.module.css";
 
-export interface CardProps { step?: number; title: ReactNode; actions?: ReactNode; children?: ReactNode; className?: string }
+export interface CardProps {
+  step?: number;
+  title: ReactNode;
+  actions?: ReactNode;
+  children?: ReactNode;
+  className?: string;
+}
 
 export function Card({ step, title, actions, children, className }: CardProps) {
   return (

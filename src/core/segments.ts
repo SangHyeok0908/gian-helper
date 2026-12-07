@@ -1,5 +1,12 @@
-export interface Range { start: number; end: number; kind: "field" | "missing" | "leftover" | "auto" }
-export interface Segment { text: string; kind: Range["kind"] | null }
+export interface Range {
+  start: number;
+  end: number;
+  kind: "field" | "missing" | "leftover" | "auto";
+}
+export interface Segment {
+  text: string;
+  kind: Range["kind"] | null;
+}
 
 export function toSegments(text: string, ranges: Range[]): Segment[] {
   const segments: Segment[] = [];

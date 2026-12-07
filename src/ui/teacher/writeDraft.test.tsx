@@ -16,7 +16,14 @@ if (!parsed.ok) throw new Error("fixture must parse");
 const file = parsed.data;
 const sample: AppData = {
   loaded: {
-    meta: { dataVersion: file.dataVersion, school: file.school, createdAt: file.createdAt, embedding: file.embedding, docCount: file.documents.length, loadedAt: "2026-11-25T00:00:00.000Z" },
+    meta: {
+      dataVersion: file.dataVersion,
+      school: file.school,
+      createdAt: file.createdAt,
+      embedding: file.embedding,
+      docCount: file.documents.length,
+      loadedAt: "2026-11-25T00:00:00.000Z",
+    },
     docTypes: file.docTypes,
     documents: file.documents,
   },
@@ -34,13 +41,18 @@ const failedEmbedder: EmbedderClient = {
 
 class FakeClipboardItem {
   types: string[];
-  constructor(public data: Record<string, Blob>) { this.types = Object.keys(data); }
+  constructor(public data: Record<string, Blob>) {
+    this.types = Object.keys(data);
+  }
 }
 const clipboardWrite = vi.fn((_items: FakeClipboardItem[]) => Promise.resolve());
 const clipboardWriteText = vi.fn((_text: string) => Promise.resolve());
 
 const user = userEvent.setup();
-const renderWrite = () => render(<WriteScreen data={sample} embedder={failedEmbedder} now={() => new Date(2026, 10, 25)} />);
+const renderWrite = () =>
+  render(
+    <WriteScreen data={sample} embedder={failedEmbedder} now={() => new Date(2026, 10, 25)} />,
+  );
 const card = (title: string) => screen.getByText(title).closest("section") as HTMLElement;
 const changeCard = () => card("이번에 바뀌는 내용");
 const draftCard = () => card("초안");
@@ -52,7 +64,8 @@ async function searchAndSelectHackathon() {
   await user.type(box, "AI 해커톤 운영 계획{Enter}");
   await screen.findAllByTestId("result-item");
 }
-const fill = (label: string, value: string) => user.type(within(changeCard()).getByRole("textbox", { name: label }), value);
+const fill = (label: string, value: string) =>
+  user.type(within(changeCard()).getByRole("textbox", { name: label }), value);
 const makeDraft = () => user.click(screen.getByRole("button", { name: "초안 만들기" }));
 const summary = (m: number, l: number) => `미입력 ${m}곳 · 과거 값 ${l}곳`;
 
@@ -69,7 +82,10 @@ beforeEach(() => {
   clipboardWriteText.mockClear();
   clipboardWrite.mockImplementation(() => Promise.resolve());
   vi.stubGlobal("ClipboardItem", FakeClipboardItem);
-  Object.defineProperty(navigator, "clipboard", { configurable: true, value: { write: clipboardWrite, writeText: clipboardWriteText } });
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: { write: clipboardWrite, writeText: clipboardWriteText },
+  });
 });
 afterEach(() => {
   cleanup();
@@ -86,11 +102,23 @@ test("초안 만들기: 표지, 요약, 치환된 본문, 미입력 강조", asy
   expect(within(draftCard()).getByText("치환 초안")).toBeInTheDocument();
   // 과거 값 3곳: 확정하지 않은 행사명 2곳, 대상이 바뀌었는데 표에 남은 "40명" 1곳
   expect(within(draftCard()).getByText(summary(3, 3))).toBeInTheDocument();
-  expect(within(draftCard()).getByText(/가\. 일시: 2026\. 12\. 11\.\(금\) 13:00~17:00/)).toBeInTheDocument();
+  expect(
+    within(draftCard()).getByText(/가\. 일시: 2026\. 12\. 11\.\(금\) 13:00~17:00/),
+  ).toBeInTheDocument();
   expect(within(draftCard()).getAllByTestId("highlight-missing")).toHaveLength(3);
   expect(within(draftCard()).getAllByTestId("highlight-leftover")).toHaveLength(3);
   expect(within(draftCard()).getByText("제목")).toBeInTheDocument();
-  expect(usage()).toContainEqual(expect.objectContaining({ type: "draft", docId: "d-0001", typeId: "event-plan", missing: 3, leftover: 3, autoApplied: 0, autoDiscarded: 0 }));
+  expect(usage()).toContainEqual(
+    expect.objectContaining({
+      type: "draft",
+      docId: "d-0001",
+      typeId: "event-plan",
+      missing: 3,
+      leftover: 3,
+      autoApplied: 0,
+      autoDiscarded: 0,
+    }),
+  );
 
   await user.click(screen.getByRole("button", { name: "그대로 사용" }));
   await makeDraft();
@@ -102,7 +130,11 @@ test("대상이 바뀌면 표에 남은 과거 인원을 표시하고, 표 위�
   const table = within(draftCard()).getByRole("table");
   const left = within(table).getAllByTestId("highlight-leftover");
   expect(left.map((el) => el.textContent)).toEqual(["40명"]);
-  expect(within(draftCard()).getAllByRole("note").map((el) => el.textContent)).toEqual(["표의 금액과 수량이 바뀐 내용과 맞는지 확인해 주세요"]);
+  expect(
+    within(draftCard())
+      .getAllByRole("note")
+      .map((el) => el.textContent),
+  ).toEqual(["표의 금액과 수량이 바뀐 내용과 맞는지 확인해 주세요"]);
   expect(within(table).queryByText(/확인해 주세요/)).not.toBeInTheDocument();
 });
 
@@ -125,7 +157,9 @@ test("문단을 눌러 고치면 미입력이 줄고, 포커스를 잃을 때 �
   await user.type(area, "  라. 소요 예산: 1,500,000원");
   expect(within(draftCard()).getByText(summary(3, 1))).toBeInTheDocument(); // 아직 반영 전, 과거 값은 표의 "40명"
   await user.tab();
-  expect(within(draftCard()).queryByRole("textbox", { name: "초안 문단 편집" })).not.toBeInTheDocument();
+  expect(
+    within(draftCard()).queryByRole("textbox", { name: "초안 문단 편집" }),
+  ).not.toBeInTheDocument();
   expect(within(draftCard()).getByText(/라\. 소요 예산: 1,500,000원/)).toBeInTheDocument();
   expect(within(draftCard()).getByText(summary(2, 1))).toBeInTheDocument();
 });
@@ -135,7 +169,9 @@ test("Esc는 편집을 취소하고, 줄바꿈은 문단을 나누며, 빈 값�
   await user.click(within(draftCard()).getByRole("button", { name: /다\. 장소/ }));
   let area = within(draftCard()).getByRole("textbox", { name: "초안 문단 편집" });
   await user.type(area, "XYZ{Escape}");
-  expect(within(draftCard()).queryByRole("textbox", { name: "초안 문단 편집" })).not.toBeInTheDocument();
+  expect(
+    within(draftCard()).queryByRole("textbox", { name: "초안 문단 편집" }),
+  ).not.toBeInTheDocument();
   expect(within(draftCard()).queryByText(/XYZ/)).not.toBeInTheDocument();
 
   await user.click(within(draftCard()).getByRole("button", { name: /다\. 장소/ }));
@@ -154,7 +190,9 @@ test("Esc는 편집을 취소하고, 줄바꿈은 문단을 나누며, 빈 값�
 
 test("제목과 표 칸을 고칠 수 있다", async () => {
   await draftWithTwoFields();
-  await user.click(within(draftCard()).getByRole("button", { name: /^2026학년도 2학기\s*AI 해커톤\s*운영 계획$/ }));
+  await user.click(
+    within(draftCard()).getByRole("button", { name: /^2026학년도 2학기\s*AI 해커톤\s*운영 계획$/ }),
+  );
   const title = within(draftCard()).getByRole("textbox", { name: "초안 제목 편집" });
   await user.clear(title);
   await user.type(title, "새 제목");
@@ -205,8 +243,12 @@ test("본문 복사: text/html과 text/plain을 함께 쓰고 남은 항목을 �
   expect(html).not.toContain("새 제목");
   expect(plain).toContain("간식비\t5,000원 × 40명\t200,000원");
   expect(plain).not.toContain("2026학년도 2학기 AI 해커톤 운영 계획\n");
-  expect(await screen.findByRole("status")).toHaveTextContent("확인이 필요한 부분이 2곳 남아 있습니다");
-  expect(appendUsage).toHaveBeenCalledWith(expect.objectContaining({ type: "copy", kind: "body", missing: 1, leftover: 1 }));
+  expect(await screen.findByRole("status")).toHaveTextContent(
+    "확인이 필요한 부분이 2곳 남아 있습니다",
+  );
+  expect(appendUsage).toHaveBeenCalledWith(
+    expect.objectContaining({ type: "copy", kind: "body", missing: 1, leftover: 1 }),
+  );
   const copy = usage().find((u) => u.type === "copy");
   expect(copy && "elapsedMs" in copy && typeof copy.elapsedMs).toBe("number");
 });
@@ -236,15 +278,21 @@ test("프롬프트 복사: 요청 문장이 들어가고 안내가 표시된다"
   await user.click(screen.getByRole("button", { name: "senGPT용 프롬프트 복사" }));
   expect(clipboardWriteText).toHaveBeenCalledTimes(1);
   expect(clipboardWriteText.mock.calls[0][0]).toContain("작성하려는 기안: AI 해커톤 운영 계획");
-  expect(await screen.findByRole("status")).toHaveTextContent("프롬프트를 복사했습니다. senGPT에 붙여 넣어 주세요.");
-  expect(appendUsage).toHaveBeenCalledWith(expect.objectContaining({ type: "copy", kind: "prompt" }));
+  expect(await screen.findByRole("status")).toHaveTextContent(
+    "프롬프트를 복사했습니다. senGPT에 붙여 넣어 주세요.",
+  );
+  expect(appendUsage).toHaveBeenCalledWith(
+    expect.objectContaining({ type: "copy", kind: "prompt" }),
+  );
 });
 
 test("클립보드 쓰기가 거절되면 안내하고 기록하지 않는다", async () => {
   await draftWithTwoFields();
   clipboardWrite.mockImplementation(() => Promise.reject(new Error("denied")));
   await user.click(screen.getByRole("button", { name: "본문 복사" }));
-  expect(await screen.findByRole("status")).toHaveTextContent("복사하지 못했습니다. 초안을 직접 선택하여 복사해 주세요.");
+  expect(await screen.findByRole("status")).toHaveTextContent(
+    "복사하지 못했습니다. 초안을 직접 선택하여 복사해 주세요.",
+  );
   expect(usage().some((u) => u.type === "copy")).toBe(false);
 });
 
@@ -252,13 +300,20 @@ test("클립보드 API가 없어도 안내한다", async () => {
   await draftWithTwoFields();
   Object.defineProperty(navigator, "clipboard", { configurable: true, value: undefined });
   await user.click(screen.getByRole("button", { name: "senGPT용 프롬프트 복사" }));
-  expect(await screen.findByRole("status")).toHaveTextContent("복사하지 못했습니다. 초안을 직접 선택하여 복사해 주세요.");
+  expect(await screen.findByRole("status")).toHaveTextContent(
+    "복사하지 못했습니다. 초안을 직접 선택하여 복사해 주세요.",
+  );
 });
 
 test("평가는 한 번만 기록하고, 사용 기록에는 요청과 초안이 들어가지 않는다", async () => {
   await draftWithTwoFields();
   await user.click(screen.getByRole("button", { name: "도움이 됨" }));
-  expect(appendUsage).toHaveBeenCalledWith({ type: "feedback", at: expect.any(String), docId: "d-0001", helpful: true });
+  expect(appendUsage).toHaveBeenCalledWith({
+    type: "feedback",
+    at: expect.any(String),
+    docId: "d-0001",
+    helpful: true,
+  });
   expect(within(draftCard()).getByText("의견을 기록했습니다")).toBeInTheDocument();
   expect(within(draftCard()).queryByRole("button", { name: "아쉬움" })).not.toBeInTheDocument();
   expect(usage().filter((u) => u.type === "feedback")).toHaveLength(1);
@@ -298,9 +353,13 @@ test("기본 서식의 행사명은 비어 있고 과거 값으로 취급하지 
   expect(subject).toHaveValue("");
   expect(subject).toHaveAttribute("placeholder", "비워 두면 [확인 필요]로 표시됩니다");
   expect(within(changeCard()).queryByText("과거 기안과 같음")).not.toBeInTheDocument();
-  expect(within(changeCard()).queryByRole("button", { name: "그대로 사용" })).not.toBeInTheDocument();
+  expect(
+    within(changeCard()).queryByRole("button", { name: "그대로 사용" }),
+  ).not.toBeInTheDocument();
   await makeDraft();
-  expect(within(draftCard()).getByRole("button", { name: /^2026학년도\s*\[확인 필요\]\s*운영 계획$/ })).toBeInTheDocument();
+  expect(
+    within(draftCard()).getByRole("button", { name: /^2026학년도\s*\[확인 필요\]\s*운영 계획$/ }),
+  ).toBeInTheDocument();
   expect(within(draftCard()).queryByText(/○○ 행사/)).not.toBeInTheDocument();
 });
 
@@ -327,9 +386,13 @@ test("초안의 표에는 문서의 칸만 있고, 줄 도구는 표 밖에서 �
   await draftWithTwoFields();
   const table = within(draftCard()).getByRole("table");
   expect(table.querySelectorAll("button")).toHaveLength(0);
-  const source = sample.loaded.documents.find((d) => d.id === "d-0001")!.body!.find((b) => b.type === "table")!;
+  const source = sample.loaded.documents
+    .find((d) => d.id === "d-0001")!
+    .body!.find((b) => b.type === "table")!;
   if (source.type !== "table") throw new Error("table expected");
-  expect(Array.from(table.querySelectorAll("tr"), (tr) => tr.children.length)).toEqual(source.rows.map((r) => r.length));
+  expect(Array.from(table.querySelectorAll("tr"), (tr) => tr.children.length)).toEqual(
+    source.rows.map((r) => r.length),
+  );
   const del = within(draftCard()).getByRole("button", { name: "4번째 줄 삭제" });
   expect(table.contains(del)).toBe(false);
   del.focus();
@@ -350,13 +413,17 @@ test("한글 조합 중의 Esc는 편집을 취소하지 않는다", async () =>
 
 test("제목에서 Enter는 줄을 바꾸지 않고 편집을 마친다 (조합 중 Enter는 제외)", async () => {
   await draftWithTwoFields();
-  await user.click(within(draftCard()).getByRole("button", { name: /^2026학년도 2학기\s*AI 해커톤\s*운영 계획$/ }));
+  await user.click(
+    within(draftCard()).getByRole("button", { name: /^2026학년도 2학기\s*AI 해커톤\s*운영 계획$/ }),
+  );
   const title = within(draftCard()).getByRole("textbox", { name: "초안 제목 편집" });
   await user.clear(title);
   await user.type(title, "새 제목");
   fireEvent.keyDown(title, { key: "Enter", isComposing: true });
   expect(within(draftCard()).getByRole("textbox", { name: "초안 제목 편집" })).toBe(title);
   await user.type(title, "{Enter}");
-  expect(within(draftCard()).queryByRole("textbox", { name: "초안 제목 편집" })).not.toBeInTheDocument();
+  expect(
+    within(draftCard()).queryByRole("textbox", { name: "초안 제목 편집" }),
+  ).not.toBeInTheDocument();
   expect(within(draftCard()).getByRole("button", { name: "새 제목" })).toBeInTheDocument();
 });

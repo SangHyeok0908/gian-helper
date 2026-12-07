@@ -1,15 +1,26 @@
 import { strFromU8, unzipSync } from "fflate";
 import type { Block, Cell } from "../core/types";
 
-export interface OdtContent { body: Block[]; docNumber: string | null }
+export interface OdtContent {
+  body: Block[];
+  docNumber: string | null;
+}
 
 const BODY_FIELD = "본문";
 const NUMBER_FIELD = "문서번호";
-const SKIPPED = new Set(["frame", "annotation", "note", "bookmark", "bookmark-start", "bookmark-end"]);
+const SKIPPED = new Set([
+  "frame",
+  "annotation",
+  "note",
+  "bookmark",
+  "bookmark-start",
+  "bookmark-end",
+]);
 
 const fieldOf = (el: Element): string | null => el.getAttribute("text:name")?.split("¡")[1] ?? null;
 const attrNumber = (el: Element, name: string): number => Number(el.getAttribute(name)) || 1;
-const clean = (s: string): string => s.replace(/\r\n?/g, "\n").replace(/[​﻿]/g, "").replace(/ /g, " ").trimEnd();
+const clean = (s: string): string =>
+  s.replace(/\r\n?/g, "\n").replace(/[​﻿]/g, "").replace(/ /g, " ").trimEnd();
 const kids = (el: Element): Element[] => Array.from(el.children);
 
 function parse(bytes: Uint8Array): Document {
@@ -24,11 +35,17 @@ function parse(bytes: Uint8Array): Document {
   }
 }
 
-interface Range { inside: boolean; started: boolean; ended: boolean }
+interface Range {
+  inside: boolean;
+  started: boolean;
+  ended: boolean;
+}
 
 /** Tables of the text boxes in one draw:frame. K-에듀파인 often stores a body table as text:p > draw:frame > draw:text-box > table:table. */
 function boxedTables(frame: Element): Element[] {
-  return kids(frame).filter((e) => e.localName === "text-box").flatMap((box) => kids(box).filter((e) => e.localName === "table"));
+  return kids(frame)
+    .filter((e) => e.localName === "text-box")
+    .flatMap((box) => kids(box).filter((e) => e.localName === "table"));
 }
 
 /**
@@ -48,16 +65,28 @@ function paragraphParts(el: Element, range: Range | null, tables: boolean): (str
       if (child.nodeType !== 1) continue;
       const e = child as Element;
       const name = e.localName;
-      if (name === "s") { if (on()) line += " ".repeat(attrNumber(e, "text:c")); }
-      else if (name === "tab") { if (on()) line += "\t"; }
-      else if (name === "line-break") { if (on()) { lines.push(line); line = ""; } }
-      else if (name === "bookmark-start" && range && fieldOf(e) === BODY_FIELD) { range.inside = true; range.started = true; }
-      else if (name === "bookmark-end" && range && fieldOf(e) === BODY_FIELD) { range.inside = false; range.ended = true; }
-      else if (name === "frame" && tables && on()) {
+      if (name === "s") {
+        if (on()) line += " ".repeat(attrNumber(e, "text:c"));
+      } else if (name === "tab") {
+        if (on()) line += "\t";
+      } else if (name === "line-break") {
+        if (on()) {
+          lines.push(line);
+          line = "";
+        }
+      } else if (name === "bookmark-start" && range && fieldOf(e) === BODY_FIELD) {
+        range.inside = true;
+        range.started = true;
+      } else if (name === "bookmark-end" && range && fieldOf(e) === BODY_FIELD) {
+        range.inside = false;
+        range.ended = true;
+      } else if (name === "frame" && tables && on()) {
         const found = boxedTables(e);
-        if (found.length > 0) { lines.push(line, ...found); line = ""; }
-      }
-      else if (!SKIPPED.has(name)) walk(e);
+        if (found.length > 0) {
+          lines.push(line, ...found);
+          line = "";
+        }
+      } else if (!SKIPPED.has(name)) walk(e);
     }
   };
   walk(el);
@@ -76,7 +105,8 @@ function cellText(cell: Element): string {
     for (const child of kids(el)) {
       const name = child.localName;
       if (name === "p" || name === "h") parts.push(...paragraphLines(child, null));
-      else if (name === "table") parts.push(...tableRows(child).map((row) => row.map((c) => c.text).join(" ")));
+      else if (name === "table")
+        parts.push(...tableRows(child).map((row) => row.map((c) => c.text).join(" ")));
       else if (!SKIPPED.has(name)) walk(child);
     }
   };
@@ -89,7 +119,12 @@ function tableRows(table: Element): Cell[][] {
   const collect = (el: Element, header: boolean): void => {
     for (const child of kids(el)) {
       const name = child.localName;
-      if (name === "table-row") rows.push(kids(child).filter((c) => c.localName === "table-cell").map((c) => cellOf(c, header)));
+      if (name === "table-row")
+        rows.push(
+          kids(child)
+            .filter((c) => c.localName === "table-cell")
+            .map((c) => cellOf(c, header)),
+        );
       else if (name === "table-header-rows") collect(child, true);
       else if (name === "table-rows" || name === "table-row-group") collect(child, header);
     }
@@ -123,7 +158,9 @@ function findDocNumber(doc: Document): string | null {
 
 export function odtToContent(bytes: Uint8Array): OdtContent {
   const doc = parse(bytes);
-  const root = Array.from(doc.getElementsByTagName("*")).find((e) => e.localName === "text" && e.parentElement?.localName === "body");
+  const root = Array.from(doc.getElementsByTagName("*")).find(
+    (e) => e.localName === "text" && e.parentElement?.localName === "body",
+  );
   if (!root) throw new Error("odt-no-body");
   const range: Range = { inside: false, started: false, ended: false };
   const body: Block[] = [];
@@ -132,7 +169,11 @@ export function odtToContent(bytes: Uint8Array): OdtContent {
       const name = child.localName;
       if (name === "p" || name === "h") {
         for (const part of paragraphParts(child, range, true)) {
-          body.push(typeof part === "string" ? { type: "p", text: part } : { type: "table", rows: tableRows(part) });
+          body.push(
+            typeof part === "string"
+              ? { type: "p", text: part }
+              : { type: "table", rows: tableRows(part) },
+          );
         }
       } else if (name === "table") {
         if (range.inside) body.push({ type: "table", rows: tableRows(child) });

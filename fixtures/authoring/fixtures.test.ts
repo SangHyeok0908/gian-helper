@@ -7,7 +7,11 @@ describe("synthetic documents", () => {
   it("has 36 unique documents in the planned mix", () => {
     expect(documents).toHaveLength(36);
     expect(new Set(documents.map((d) => d.id)).size).toBe(36);
-    for (const [typeId, n] of [["event-plan", 14], ["instructor-fee", 12], ["result-report", 10]] as const) {
+    for (const [typeId, n] of [
+      ["event-plan", 14],
+      ["instructor-fee", 12],
+      ["result-report", 10],
+    ] as const) {
       expect(documents.filter((d) => d.typeId === typeId)).toHaveLength(n);
     }
     expect(new Set(documents.map((d) => d.schoolYear))).toEqual(new Set([2024, 2025]));
@@ -22,7 +26,11 @@ describe("synthetic documents", () => {
   it("has tables in at least 10 documents, 3 or more with merged cells", () => {
     const tabled = documents.filter((d) => d.body?.some((b) => b.type === "table"));
     expect(tabled.length).toBeGreaterThanOrEqual(10);
-    const merged = tabled.filter((d) => d.body!.some((b) => b.type === "table" && b.rows.some((r) => r.some((c) => c.colSpan || c.rowSpan))));
+    const merged = tabled.filter((d) =>
+      d.body!.some(
+        (b) => b.type === "table" && b.rows.some((r) => r.some((c) => c.colSpan || c.rowSpan)),
+      ),
+    );
     expect(merged.length).toBeGreaterThanOrEqual(3);
   });
 
@@ -31,7 +39,9 @@ describe("synthetic documents", () => {
     for (const d of documents.filter((d) => d.body)) {
       expect(d.fields.some((f) => f.kind === "subject")).toBe(true);
       expect(d.fields.some((f) => f.kind === "schoolYear")).toBe(true);
-      expect(d.fields.filter((f) => ["datetime", "count", "amount", "text"].includes(f.kind)).length).toBeGreaterThanOrEqual(2);
+      expect(
+        d.fields.filter((f) => ["datetime", "count", "amount", "text"].includes(f.kind)).length,
+      ).toBeGreaterThanOrEqual(2);
     }
   });
 
@@ -56,7 +66,9 @@ describe("synthetic documents", () => {
       const f = t.template.fields;
       expect(f.some((x) => x.kind === "subject")).toBe(true);
       expect(f.find((x) => x.kind === "schoolYear")?.fill).toBe("auto");
-      expect(f.filter((x) => x.fill === "input" && x.kind !== "subject").length).toBeGreaterThanOrEqual(2);
+      expect(
+        f.filter((x) => x.fill === "input" && x.kind !== "subject").length,
+      ).toBeGreaterThanOrEqual(2);
       for (const x of f) expect(x.original.trim()).not.toBe("");
     }
   });

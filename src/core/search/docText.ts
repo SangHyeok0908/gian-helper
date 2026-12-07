@@ -4,7 +4,9 @@ import type { Block } from "../types";
 export function flattenBody(body: Block[] | null): string {
   if (!body) return "";
   return body
-    .map((b) => (b.type === "p" ? b.text : b.rows.map((row) => row.map((c) => c.text).join(" ")).join(" ")))
+    .map((b) =>
+      b.type === "p" ? b.text : b.rows.map((row) => row.map((c) => c.text).join(" ")).join(" "),
+    )
     .join("\n");
 }
 

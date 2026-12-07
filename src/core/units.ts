@@ -8,7 +8,9 @@ export function listUnits(content: UnitContent): UnitRef[] {
     if (block.type === "p") {
       refs.push({ in: "body", block: b });
     } else {
-      block.rows.forEach((row, r) => row.forEach((_, c) => refs.push({ in: "body", block: b, cell: [r, c] })));
+      block.rows.forEach((row, r) =>
+        row.forEach((_, c) => refs.push({ in: "body", block: b, cell: [r, c] })),
+      );
     }
   });
   return refs;
@@ -44,7 +46,12 @@ export function setUnitText<T extends UnitContent>(content: T, ref: UnitRef, tex
     if (b !== ref.block) return block;
     if (block.type === "p") return { ...block, text };
     const [r, c] = ref.cell as [number, number];
-    return { ...block, rows: block.rows.map((row, i) => (i !== r ? row : row.map((cell, j) => (j !== c ? cell : { ...cell, text })))) };
+    return {
+      ...block,
+      rows: block.rows.map((row, i) =>
+        i !== r ? row : row.map((cell, j) => (j !== c ? cell : { ...cell, text })),
+      ),
+    };
   });
   return { ...content, body };
 }
@@ -54,5 +61,7 @@ export function parseUnitKey(key: string): UnitRef {
   const m = /^b(\d+)(?::(\d+):(\d+))?$/.exec(key);
   if (!m) throw new RangeError(`글자 단위 키 형식이 올바르지 않습니다: ${key}`);
   const block = Number(m[1]);
-  return m[2] === undefined ? { in: "body", block } : { in: "body", block, cell: [Number(m[2]), Number(m[3])] };
+  return m[2] === undefined
+    ? { in: "body", block }
+    : { in: "body", block, cell: [Number(m[2]), Number(m[3])] };
 }

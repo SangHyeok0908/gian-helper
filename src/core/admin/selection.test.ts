@@ -7,15 +7,26 @@ import { REGISTER_COLUMNS, type RegisterRowData } from "./types";
 
 const rules = { sensitiveWords: [...ADMIN.sensitiveWords], picksPerGroup: ADMIN.picksPerGroup };
 
-const row = (o: { 결재유형?: string; 제목: string; producedOn?: string; docNumber?: string }): RegisterRowData => ({
+const row = (o: {
+  결재유형?: string;
+  제목: string;
+  producedOn?: string;
+  docNumber?: string;
+}): RegisterRowData => ({
   docNumber: o.docNumber ?? "x-1",
   title: o.제목,
   producedOn: o.producedOn ?? "2025-09-01",
   schoolYear: 2025,
-  cols: { ...Object.fromEntries(REGISTER_COLUMNS.map((c) => [c, ""])), 결재유형: o.결재유형 ?? "", 제목: o.제목 } as RegisterRowData["cols"],
+  cols: {
+    ...Object.fromEntries(REGISTER_COLUMNS.map((c) => [c, ""])),
+    결재유형: o.결재유형 ?? "",
+    제목: o.제목,
+  } as RegisterRowData["cols"],
 });
 
-const records = parseCsv(decodeText(new Uint8Array(readFileSync("fixtures/admin/register-2026-11.csv"))));
+const records = parseCsv(
+  decodeText(new Uint8Array(readFileSync("fixtures/admin/register-2026-11.csv"))),
+);
 const fixtureRows = readRegister(records, suggestMapping(records[0])).rows;
 const docNumberOf = (title: string) => {
   const found = fixtureRows.filter((r) => r.title === title);
@@ -25,7 +36,9 @@ const docNumberOf = (title: string) => {
 
 describe("groupKey", () => {
   it("연도, 학기, 회차 같은 숫자를 지워 같은 묶음으로 본다", () => {
-    expect(groupKey("2025학년도 2학기 AI 해커톤 운영 계획")).toBe(groupKey("2024학년도 1학기 AI 해커톤 운영 계획"));
+    expect(groupKey("2025학년도 2학기 AI 해커톤 운영 계획")).toBe(
+      groupKey("2024학년도 1학기 AI 해커톤 운영 계획"),
+    );
     expect(groupKey("제3회 독서 토론 대회")).toBe(groupKey("제4회 독서 토론 대회"));
   });
   it("연속 공백을 줄이고 양끝을 다듬는다", () => {
@@ -35,8 +48,16 @@ describe("groupKey", () => {
 
 describe("rowFlags", () => {
   it("접수, 민감 업무, 반복 회계 순서로 표지를 붙인다", () => {
-    expect(FLAG_LABELS).toEqual({ receipt: "접수", sensitive: "민감 업무", accounting: "반복 회계" });
-    expect(rowFlags(row({ 결재유형: "접수", 제목: "(자동이체) 학생 상담 비용" }), rules)).toEqual(["receipt", "sensitive", "accounting"]);
+    expect(FLAG_LABELS).toEqual({
+      receipt: "접수",
+      sensitive: "민감 업무",
+      accounting: "반복 회계",
+    });
+    expect(rowFlags(row({ 결재유형: "접수", 제목: "(자동이체) 학생 상담 비용" }), rules)).toEqual([
+      "receipt",
+      "sensitive",
+      "accounting",
+    ]);
   });
   it("앞 공백을 뗀 제목이 전각 괄호로 시작해도 반복 회계다", () => {
     expect(rowFlags(row({ 제목: "  （정기）우편요금 납부" }), rules)).toEqual(["accounting"]);
@@ -64,7 +85,8 @@ describe("initialPicks", () => {
     expect(picks.has(docNumberOf("2023학년도 코딩 캠프 운영 계획"))).toBe(false);
     const flagged = fixtureRows.filter((r) => rowFlags(r, rules).length > 0);
     expect(flagged).toHaveLength(10);
-    const count = (f: string) => flagged.filter((r) => rowFlags(r, rules).includes(f as never)).length;
+    const count = (f: string) =>
+      flagged.filter((r) => rowFlags(r, rules).includes(f as never)).length;
     expect([count("receipt"), count("sensitive"), count("accounting")]).toEqual([4, 3, 3]);
   });
 });

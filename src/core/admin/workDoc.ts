@@ -5,7 +5,11 @@ import { getUnitText, unitKey } from "../units";
 import type { MarkedContent, WorkDoc } from "./types";
 
 export type EditResult<T> = { ok: true; doc: T } | { ok: false; message: string };
-export interface FieldDef { kind: FieldKind; label: string; fill: "auto" | "input" }
+export interface FieldDef {
+  kind: FieldKind;
+  label: string;
+  fill: "auto" | "input";
+}
 
 const MSG = {
   overlap: "이미 지정한 부분과 겹칩니다.",
@@ -56,13 +60,20 @@ function textAt(doc: MarkedContent, loc: Loc): string | null {
 
 export function candidates(doc: MarkedContent): { pii: PiiCandidate[]; fields: FieldCandidate[] } {
   const taken = marked(doc);
-  const free = (c: { loc: Loc; text: string }) => !doc.dismissed.includes(candidateKey(c)) && !taken.some((l) => overlaps(l, c.loc));
+  const free = (c: { loc: Loc; text: string }) =>
+    !doc.dismissed.includes(candidateKey(c)) && !taken.some((l) => overlaps(l, c.loc));
   const pii = detectPii(doc).filter(free);
-  const fields = detectFields(doc).filter((c) => free(c) && !pii.some((x) => overlaps(x.loc, c.loc)));
+  const fields = detectFields(doc).filter(
+    (c) => free(c) && !pii.some((x) => overlaps(x.loc, c.loc)),
+  );
   return { pii, fields };
 }
 
-export function addMask<T extends MarkedContent>(doc: T, loc: Loc, category: MaskCategory): EditResult<T> {
+export function addMask<T extends MarkedContent>(
+  doc: T,
+  loc: Loc,
+  category: MaskCategory,
+): EditResult<T> {
   if (isImported(doc)) return fail(MSG.imported);
   if (textAt(doc, loc) === null) return fail(MSG.badLoc);
   if (marked(doc).some((l) => overlaps(l, loc))) return fail(MSG.overlap);
@@ -90,9 +101,21 @@ export function addField<T extends MarkedContent>(doc: T, loc: Loc, def: FieldDe
   if (marked(doc).some((l) => overlaps(l, loc))) return fail(MSG.overlap);
   if (def.kind === "schoolYear" && !/^\d{4}$/.test(text)) return fail(MSG.year);
   const same = doc.fields.find((f) => f.kind === def.kind && f.original === text);
-  if (same) return done({ ...doc, fields: doc.fields.map((f) => (f === same ? { ...f, spans: [...f.spans, loc] } : f)) });
-  if (def.kind === "subject" && doc.fields.some((f) => f.kind === "subject")) return fail(MSG.subject);
-  const field: Field = { key: nextKey(doc, def.kind), kind: def.kind, label: def.label.trim(), fill: def.fill, original: text, spans: [loc] };
+  if (same)
+    return done({
+      ...doc,
+      fields: doc.fields.map((f) => (f === same ? { ...f, spans: [...f.spans, loc] } : f)),
+    });
+  if (def.kind === "subject" && doc.fields.some((f) => f.kind === "subject"))
+    return fail(MSG.subject);
+  const field: Field = {
+    key: nextKey(doc, def.kind),
+    kind: def.kind,
+    label: def.label.trim(),
+    fill: def.fill,
+    original: text,
+    spans: [loc],
+  };
   return done({ ...doc, fields: [...doc.fields, field] });
 }
 
@@ -103,28 +126,48 @@ export function addSpan<T extends MarkedContent>(doc: T, key: string, loc: Loc):
   if (text === null) return fail(MSG.badLoc);
   if (marked(doc).some((l) => overlaps(l, loc))) return fail(MSG.overlap);
   if (text !== field.original) return fail(MSG.original);
-  return done({ ...doc, fields: doc.fields.map((f) => (f === field ? { ...f, spans: [...f.spans, loc] } : f)) });
+  return done({
+    ...doc,
+    fields: doc.fields.map((f) => (f === field ? { ...f, spans: [...f.spans, loc] } : f)),
+  });
 }
 
-export function removeSpan<T extends MarkedContent>(doc: T, key: string, index: number): EditResult<T> {
+export function removeSpan<T extends MarkedContent>(
+  doc: T,
+  key: string,
+  index: number,
+): EditResult<T> {
   const field = doc.fields.find((f) => f.key === key);
   if (!field) return fail(MSG.noField);
   if (!Number.isInteger(index) || index < 0 || index >= field.spans.length) return fail(MSG.noSpan);
   const spans = field.spans.filter((_, i) => i !== index);
-  const fields = spans.length === 0 ? doc.fields.filter((f) => f !== field) : doc.fields.map((f) => (f === field ? { ...f, spans } : f));
+  const fields =
+    spans.length === 0
+      ? doc.fields.filter((f) => f !== field)
+      : doc.fields.map((f) => (f === field ? { ...f, spans } : f));
   return done({ ...doc, fields });
 }
 
-export function updateField<T extends MarkedContent>(doc: T, key: string, patch: Partial<FieldDef>): EditResult<T> {
+export function updateField<T extends MarkedContent>(
+  doc: T,
+  key: string,
+  patch: Partial<FieldDef>,
+): EditResult<T> {
   const field = doc.fields.find((f) => f.key === key);
   if (!field) return fail(MSG.noField);
   if (patch.label !== undefined && patch.label.trim() === "") return fail(MSG.label);
   const kind = patch.kind ?? field.kind;
   if (kind !== field.kind) {
     if (kind === "schoolYear" && !/^\d{4}$/.test(field.original)) return fail(MSG.year);
-    if (kind === "subject" && doc.fields.some((f) => f !== field && f.kind === "subject")) return fail(MSG.subject);
+    if (kind === "subject" && doc.fields.some((f) => f !== field && f.kind === "subject"))
+      return fail(MSG.subject);
   }
-  const next: Field = { ...field, kind, label: patch.label?.trim() ?? field.label, fill: patch.fill ?? field.fill };
+  const next: Field = {
+    ...field,
+    kind,
+    label: patch.label?.trim() ?? field.label,
+    fill: patch.fill ?? field.fill,
+  };
   return done({ ...doc, fields: doc.fields.map((f) => (f === field ? next : f)) });
 }
 
@@ -136,11 +179,18 @@ export function subjectSuggestions(doc: MarkedContent): Loc[] {
   const units: Loc[] = [{ in: "title", start: 0, end: 0 }];
   (doc.body ?? []).forEach((block, b) => {
     if (block.type === "p") units.push({ in: "body", block: b, start: 0, end: 0 });
-    else block.rows.forEach((row, r) => row.forEach((_, c) => units.push({ in: "body", block: b, cell: [r, c], start: 0, end: 0 })));
+    else
+      block.rows.forEach((row, r) =>
+        row.forEach((_, c) => units.push({ in: "body", block: b, cell: [r, c], start: 0, end: 0 })),
+      );
   });
   for (const u of units) {
     const text = getUnitText(doc, u);
-    for (let at = text.indexOf(subject.original); at >= 0; at = text.indexOf(subject.original, at + subject.original.length)) {
+    for (
+      let at = text.indexOf(subject.original);
+      at >= 0;
+      at = text.indexOf(subject.original, at + subject.original.length)
+    ) {
       const loc: Loc = { ...u, start: at, end: at + subject.original.length };
       if (!taken.some((l) => overlaps(l, loc))) out.push(loc);
     }
@@ -153,7 +203,12 @@ export function dismiss<T extends MarkedContent>(doc: T, key: string): T {
 }
 
 /** 본문 위치를 바꾸는 함수. null을 돌려주면 그 위치를 지운다. */
-function remapBody<T extends MarkedContent>(doc: T, body: Block[] | null, map: (loc: Loc) => Loc | null, keepDismissed: (key: string) => boolean): T {
+function remapBody<T extends MarkedContent>(
+  doc: T,
+  body: Block[] | null,
+  map: (loc: Loc) => Loc | null,
+  keepDismissed: (key: string) => boolean,
+): T {
   const remap = (loc: Loc): Loc | null => (loc.in === "title" ? loc : map(loc));
   const masks = doc.masks.flatMap((m) => {
     const l = remap(m);
@@ -171,12 +226,20 @@ function remapBody<T extends MarkedContent>(doc: T, body: Block[] | null, map: (
 
 export function setBody<T extends MarkedContent>(doc: T, body: Block[] | null): EditResult<T> {
   if (isImported(doc)) return fail(MSG.imported);
-  return done(remapBody(doc, body, () => null, (k) => k.startsWith("title:")));
+  return done(
+    remapBody(
+      doc,
+      body,
+      () => null,
+      (k) => k.startsWith("title:"),
+    ),
+  );
 }
 
 export function deleteBlock<T extends MarkedContent>(doc: T, block: number): EditResult<T> {
   if (isImported(doc)) return fail(MSG.imported);
-  if (!doc.body || !Number.isInteger(block) || block < 0 || block >= doc.body.length) return fail(MSG.noBlock);
+  if (!doc.body || !Number.isInteger(block) || block < 0 || block >= doc.body.length)
+    return fail(MSG.noBlock);
   const body = doc.body.filter((_, i) => i !== block);
   const map = (l: Loc): Loc | null => {
     if (l.in !== "body" || l.block === block) return l.in === "body" ? null : l;
@@ -191,7 +254,10 @@ export function tableToLines<T extends MarkedContent>(doc: T, block: number): Ed
   if (!doc.body || !table) return fail(MSG.noBlock);
   if (table.type !== "table") return fail(MSG.notTable);
   const cellText = (c: Cell) => c.text.replace(/\r?\n/g, " ");
-  const lines: Block[] = table.rows.map((row) => ({ type: "p", text: row.map(cellText).join(" ") }));
+  const lines: Block[] = table.rows.map((row) => ({
+    type: "p",
+    text: row.map(cellText).join(" "),
+  }));
   // 칸마다 줄 안에서 시작하는 위치
   const offsets = table.rows.map((row) => {
     let at = 0;

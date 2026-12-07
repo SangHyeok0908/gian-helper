@@ -14,16 +14,25 @@ function fakeEmbedder(initial: Partial<EmbedderState> = {}) {
   const listeners = new Set<(s: EmbedderState) => void>();
   const client: EmbedderClient & { set(s: Partial<EmbedderState>): void } = {
     getState: () => state,
-    subscribe(fn) { listeners.add(fn); return () => { listeners.delete(fn); }; },
+    subscribe(fn) {
+      listeners.add(fn);
+      return () => {
+        listeners.delete(fn);
+      };
+    },
     load: vi.fn(),
     embedQuery: vi.fn(),
     embedPassages: vi.fn(),
-    set(s) { state = { ...state, ...s }; listeners.forEach((fn) => fn(state)); },
+    set(s) {
+      state = { ...state, ...s };
+      listeners.forEach((fn) => fn(state));
+    },
   };
   return client;
 }
 
-const jsonFile = (obj: unknown) => new File([JSON.stringify(obj)], "data.json", { type: "application/json" });
+const jsonFile = (obj: unknown) =>
+  new File([JSON.stringify(obj)], "data.json", { type: "application/json" });
 const VERSION_TAG = "2026년 11월 버전 · 기안 36건";
 
 beforeEach(() => {
@@ -65,8 +74,13 @@ test("깨진 파일은 기존 데이터를 유지하고 이유를 표시", async
 
 test("formatVersion 2 파일은 새로 고침 안내를 표시하고 기존 데이터를 유지", async () => {
   const { user } = await loadSample();
-  await user.upload(screen.getByLabelText("데이터 파일 교체 입력"), jsonFile({ ...sampleFile, formatVersion: 2 }));
-  expect(await screen.findByRole("alert")).toHaveTextContent("웹페이지를 새로 고친 뒤 다시 시도해 주세요");
+  await user.upload(
+    screen.getByLabelText("데이터 파일 교체 입력"),
+    jsonFile({ ...sampleFile, formatVersion: 2 }),
+  );
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "웹페이지를 새로 고친 뒤 다시 시도해 주세요",
+  );
   expect(screen.getByText(VERSION_TAG)).toBeInTheDocument();
 });
 
@@ -82,14 +96,26 @@ test("embedding.model이 다른 파일은 교체 안내를 표시하고 모델�
 });
 
 test("IndexedDB를 열 수 없으면 저장 불가 안내를 표시", async () => {
-  vi.spyOn(indexedDB, "open").mockImplementation(() => { throw new Error("blocked"); });
+  vi.spyOn(indexedDB, "open").mockImplementation(() => {
+    throw new Error("blocked");
+  });
   render(<App embedder={fakeEmbedder()} />);
-  expect(await screen.findByText("이 브라우저에서는 데이터를 저장할 수 없습니다. 일반 창에서 다시 열어 주세요.")).toBeInTheDocument();
+  expect(
+    await screen.findByText(
+      "이 브라우저에서는 데이터를 저장할 수 없습니다. 일반 창에서 다시 열어 주세요.",
+    ),
+  ).toBeInTheDocument();
 });
 
 test("설정 화면에서 사용 기록을 JSON 파일로 내려받음", async () => {
   const { user } = await loadSample();
-  await appendUsage({ type: "search", at: "2026-11-27T00:00:00.000Z", mode: "keyword", resultCount: 0, topLevel: "none" });
+  await appendUsage({
+    type: "search",
+    at: "2026-11-27T00:00:00.000Z",
+    mode: "keyword",
+    resultCount: 0,
+    topLevel: "none",
+  });
   window.location.hash = "#/settings";
   const create = vi.fn(() => "blob:usage");
   const revoke = vi.fn();
@@ -114,7 +140,9 @@ test("설정 화면은 모델 상태를 보여 주고 실패하면 다시 시도
   expect(await screen.findByText("의미 검색 모델을 내려받지 못했습니다")).toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "다시 시도" }));
   expect(embedder.load).toHaveBeenCalled();
-  expect(within(screen.getByRole("main")).getByRole("link", { name: "기안 작성 화면으로" })).toHaveAttribute("href", "#/");
+  expect(
+    within(screen.getByRole("main")).getByRole("link", { name: "기안 작성 화면으로" }),
+  ).toHaveAttribute("href", "#/");
 });
 
 test("설정 화면에 다녀와도 작성 중인 내용이 남고, 숨은 화면은 보조 기술에도 보이지 않는다", async () => {
@@ -126,7 +154,9 @@ test("설정 화면에 다녀와도 작성 중인 내용이 남고, 숨은 화�
   expect(await screen.findByRole("link", { name: "기안 작성 화면으로" })).toBeInTheDocument();
   expect(screen.getAllByRole("main")).toHaveLength(1);
   expect(screen.queryByRole("textbox", { name: "검색어" })).not.toBeInTheDocument();
-  expect(screen.queryByRole("heading", { name: /어떤 기안을 작성하시나요/ })).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("heading", { name: /어떤 기안을 작성하시나요/ }),
+  ).not.toBeInTheDocument();
 
   window.location.hash = "#/";
   expect(await screen.findByRole("textbox", { name: "검색어" })).toHaveValue("AI 해커톤 운영 계획");
@@ -147,7 +177,12 @@ test("데이터 파일을 교체하면 작성 중인 내용이 새로 시작된�
 test("사용 기록을 내보내지 못하면 알린다", async () => {
   const { user } = await loadSample();
   window.location.hash = "#/settings";
-  Object.assign(URL, { createObjectURL: vi.fn(() => { throw new Error("blocked"); }), revokeObjectURL: vi.fn() });
+  Object.assign(URL, {
+    createObjectURL: vi.fn(() => {
+      throw new Error("blocked");
+    }),
+    revokeObjectURL: vi.fn(),
+  });
   await user.click(await screen.findByRole("button", { name: "사용 기록 내보내기" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("사용 기록을 내보내지 못했습니다.");
 });
@@ -172,7 +207,11 @@ function fakeGenerator(): GeneratorClient {
     getState: () => idle,
     subscribe: () => () => {},
     isCached: vi.fn(async () => false),
-    load: vi.fn(), measureSpeed: vi.fn(), proposeEdits: vi.fn(), interrupt: vi.fn(), unload: vi.fn(),
+    load: vi.fn(),
+    measureSpeed: vi.fn(),
+    proposeEdits: vi.fn(),
+    interrupt: vi.fn(),
+    unload: vi.fn(),
   };
 }
 

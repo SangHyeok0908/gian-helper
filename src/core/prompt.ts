@@ -1,7 +1,10 @@
 import { bodyToMarkdown } from "./clipboardFormat";
 import type { Draft } from "./types";
 
-export interface ChatMessages { system: string; user: string }
+export interface ChatMessages {
+  system: string;
+  user: string;
+}
 
 export function buildSenGptPrompt(a: {
   request: string;
@@ -45,9 +48,17 @@ const EDIT_SYSTEM = [
   '출력 형식: JSON만 출력합니다. {"edits":[{"find":"초안의 표현","replace":"바꿀 표현"}]}',
 ].join("\n");
 
-export function buildEditMessages(a: { request: string; oldSubject: string; newSubject: string; draft: Draft }): ChatMessages {
+export function buildEditMessages(a: {
+  request: string;
+  oldSubject: string;
+  newSubject: string;
+  draft: Draft;
+}): ChatMessages {
   const body = a.draft.body.map((block) =>
-    block.type === "p" ? block.text : block.rows.map((row) => row.map((cell) => cell.text).join(" | ")).join("\n"));
+    block.type === "p"
+      ? block.text
+      : block.rows.map((row) => row.map((cell) => cell.text).join(" | ")).join("\n"),
+  );
   const user = [
     `작성하려는 기안: ${a.request}`,
     `과거 주제: ${a.oldSubject}`,

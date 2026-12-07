@@ -3,7 +3,17 @@ import { maskContent } from "../../core/admin/exportDoc";
 import { setUnitTextClearing, templateFromDocument } from "../../core/admin/template";
 import type { MarkedContent } from "../../core/admin/types";
 import {
-  addField, addSpan, candidateKey, candidates, defaultFill, deleteBlock, dismiss, removeSpan, subjectSuggestions, tableToLines, updateField,
+  addField,
+  addSpan,
+  candidateKey,
+  candidates,
+  defaultFill,
+  deleteBlock,
+  dismiss,
+  removeSpan,
+  subjectSuggestions,
+  tableToLines,
+  updateField,
   type EditResult,
 } from "../../core/admin/workDoc";
 import { validateContent } from "../../core/dataFile";
@@ -48,11 +58,22 @@ export function TemplateEditor({ id }: { id: string }) {
   return <Editor key={id} type={type} />;
 }
 
-const toContent = (t: DocType["template"]): MarkedContent => ({ title: t.title, body: t.body, fields: t.fields, masks: [], dismissed: [] });
-const hasContent = (c: MarkedContent) => c.title !== "" || (c.body?.length ?? 0) > 0 || c.fields.length > 0;
+const toContent = (t: DocType["template"]): MarkedContent => ({
+  title: t.title,
+  body: t.body,
+  fields: t.fields,
+  masks: [],
+  dismissed: [],
+});
+const hasContent = (c: MarkedContent) =>
+  c.title !== "" || (c.body?.length ?? 0) > 0 || c.fields.length > 0;
 
 /** Applies `edit` to each item in turn; the rejected ones are skipped and the first reason kept. */
-function applyAll<T>(doc: MarkedContent, items: T[], edit: (d: MarkedContent, item: T) => EditResult<MarkedContent>): { doc: MarkedContent; message: string | null } {
+function applyAll<T>(
+  doc: MarkedContent,
+  items: T[],
+  edit: (d: MarkedContent, item: T) => EditResult<MarkedContent>,
+): { doc: MarkedContent; message: string | null } {
   let current = doc;
   let message: string | null = null;
   for (const item of items) {
@@ -80,9 +101,12 @@ function Editor({ type }: { type: DocType }) {
 
   const reviewed = useMemo(() => {
     const done = docs.filter((d) => d.reviewed);
-    return [...done.filter((d) => d.typeId === type.id), ...done.filter((d) => d.typeId !== type.id)];
+    return [
+      ...done.filter((d) => d.typeId === type.id),
+      ...done.filter((d) => d.typeId !== type.id),
+    ];
   }, [docs, type.id]);
-  const chosen = reviewed.some((d) => d.id === pick) ? pick : reviewed[0]?.id ?? "";
+  const chosen = reviewed.some((d) => d.id === pick) ? pick : (reviewed[0]?.id ?? "");
   const found = useMemo(() => candidates(doc), [doc]);
   const suggestions = useMemo(() => subjectSuggestions(doc), [doc]);
   const subject = doc.fields.find((f) => f.kind === "subject");
@@ -90,7 +114,8 @@ function Editor({ type }: { type: DocType }) {
 
   const commit = (next: MarkedContent) => {
     // Offsets of a selection made in the old text point at other text now.
-    if (next.title !== latest.current.title || next.body !== latest.current.body) setSelection(NO_SELECTION);
+    if (next.title !== latest.current.title || next.body !== latest.current.body)
+      setSelection(NO_SELECTION);
     latest.current = next;
     setDoc(next);
     setNotice(null);
@@ -102,11 +127,19 @@ function Editor({ type }: { type: DocType }) {
     commit(result.doc);
     return null;
   };
-  const applyMany = ({ doc: next, message }: { doc: MarkedContent; message: string | null }): EditOutcome => {
+  const applyMany = ({
+    doc: next,
+    message,
+  }: {
+    doc: MarkedContent;
+    message: string | null;
+  }): EditOutcome => {
     if (next !== latest.current) commit(next);
     return message;
   };
-  const report = (outcome: EditOutcome) => { if (outcome !== null) setProblems([outcome]); };
+  const report = (outcome: EditOutcome) => {
+    if (outcome !== null) setProblems([outcome]);
+  };
   const selectedLoc = (): Loc | null => {
     if (!selection.ok) return null;
     let text: string;
@@ -148,7 +181,8 @@ function Editor({ type }: { type: DocType }) {
   const startEdit = (ref: UnitRef) => setEditing({ ref, draft: getUnitText(latest.current, ref) });
   const applyEdit = () => {
     if (!editing) return;
-    if (editing.draft !== getUnitText(latest.current, editing.ref)) commit(setUnitTextClearing(latest.current, editing.ref, editing.draft));
+    if (editing.draft !== getUnitText(latest.current, editing.ref))
+      commit(setUnitTextClearing(latest.current, editing.ref, editing.draft));
     setEditing(null);
   };
 
@@ -168,7 +202,11 @@ function Editor({ type }: { type: DocType }) {
       return;
     }
     try {
-      await store.saveDocTypes(store.snapshot.docTypes.map((t) => (t.id === type.id ? { id: t.id, name: trimmed, template } : t)));
+      await store.saveDocTypes(
+        store.snapshot.docTypes.map((t) =>
+          t.id === type.id ? { id: t.id, name: trimmed, template } : t,
+        ),
+      );
       setProblems([]);
       setNotice(MSG.saved);
     } catch (e) {
@@ -187,21 +225,40 @@ function Editor({ type }: { type: DocType }) {
           <Button onClick={() => void save()}>저장</Button>
         </div>
       </header>
-      {notice && <p role="status" className={styles.notice}>{notice}</p>}
+      {notice && (
+        <p role="status" className={styles.notice}>
+          {notice}
+        </p>
+      )}
       <ErrorAlert errors={problems.map((message) => ({ message }))} />
 
       <Card title="서식 정보">
         <div className={styles.info}>
           <InputField label="유형 이름" value={name} onChange={setName} className={styles.grow} />
-          {reviewed.length === 0 ? <p className={styles.hint}>{MSG.noReviewed}</p> : (
+          {reviewed.length === 0 ? (
+            <p className={styles.hint}>{MSG.noReviewed}</p>
+          ) : (
             <div className={styles.import}>
               <div className={styles.control}>
-                <label htmlFor={importId} className={styles.label}>검수한 기안에서 가져오기</label>
-                <select id={importId} className={styles.select} value={chosen} onChange={(e) => setPick(e.target.value)}>
-                  {reviewed.map((d) => <option key={d.id} value={d.id}>{d.title}</option>)}
+                <label htmlFor={importId} className={styles.label}>
+                  검수한 기안에서 가져오기
+                </label>
+                <select
+                  id={importId}
+                  className={styles.select}
+                  value={chosen}
+                  onChange={(e) => setPick(e.target.value)}
+                >
+                  {reviewed.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.title}
+                    </option>
+                  ))}
                 </select>
               </div>
-              <Button variant="secondary" onClick={importDoc}>가져오기</Button>
+              <Button variant="secondary" onClick={importDoc}>
+                가져오기
+              </Button>
             </div>
           )}
         </div>
@@ -239,7 +296,15 @@ function Editor({ type }: { type: DocType }) {
                     <div className={styles.unitHead}>
                       <span className={styles.unitLabel}>{unitLabel(ref)}</span>
                       <span className={styles.unitText}>{text}</span>
-                      {!open && <Button variant="ghost" className={styles.small} onClick={() => startEdit(ref)}>글자 고치기</Button>}
+                      {!open && (
+                        <Button
+                          variant="ghost"
+                          className={styles.small}
+                          onClick={() => startEdit(ref)}
+                        >
+                          글자 고치기
+                        </Button>
+                      )}
                     </div>
                     {open && editing && (
                       <div className={styles.edit}>
@@ -251,8 +316,16 @@ function Editor({ type }: { type: DocType }) {
                         />
                         {marked && <p className={styles.warn}>{MSG.clearsMarks}</p>}
                         <div className={styles.editButtons}>
-                          <Button className={styles.small} onClick={applyEdit}>적용</Button>
-                          <Button variant="ghost" className={styles.small} onClick={() => setEditing(null)}>취소</Button>
+                          <Button className={styles.small} onClick={applyEdit}>
+                            적용
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            className={styles.small}
+                            onClick={() => setEditing(null)}
+                          >
+                            취소
+                          </Button>
                         </div>
                       </div>
                     )}
@@ -267,10 +340,32 @@ function Editor({ type }: { type: DocType }) {
             <CandidatePanel
               fields={found.fields}
               suggestions={subject ? suggestions.length : 0}
-              onConfirm={(c) => apply(addField(latest.current, c.loc, { kind: c.kind, label: c.label, fill: defaultFill(c.kind) }))}
-              onConfirmAll={() => applyMany(applyAll(latest.current, found.fields, (d, c) => addField(d, c.loc, { kind: c.kind, label: c.label, fill: defaultFill(c.kind) })))}
+              onConfirm={(c) =>
+                apply(
+                  addField(latest.current, c.loc, {
+                    kind: c.kind,
+                    label: c.label,
+                    fill: defaultFill(c.kind),
+                  }),
+                )
+              }
+              onConfirmAll={() =>
+                applyMany(
+                  applyAll(latest.current, found.fields, (d, c) =>
+                    addField(d, c.loc, { kind: c.kind, label: c.label, fill: defaultFill(c.kind) }),
+                  ),
+                )
+              }
               onDismiss={(c) => commit(dismiss(latest.current, candidateKey(c)))}
-              onAddSuggestions={() => (subject ? applyMany(applyAll(latest.current, subjectSuggestions(latest.current), (d, loc) => addSpan(d, subject.key, loc))) : null)}
+              onAddSuggestions={() =>
+                subject
+                  ? applyMany(
+                      applyAll(latest.current, subjectSuggestions(latest.current), (d, loc) =>
+                        addSpan(d, subject.key, loc),
+                      ),
+                    )
+                  : null
+              }
             />
           </Card>
           <Card title="지정한 항목">

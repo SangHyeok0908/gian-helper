@@ -13,7 +13,8 @@ function setup(): HTMLElement {
   return root;
 }
 
-const unit = (root: HTMLElement, key: string) => root.querySelector(`[data-unit="${key}"]`) as HTMLElement;
+const unit = (root: HTMLElement, key: string) =>
+  root.querySelector(`[data-unit="${key}"]`) as HTMLElement;
 const textNodes = (el: Node): Text[] => {
   const out: Text[] = [];
   const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
@@ -35,15 +36,27 @@ test("한 문단 안에서 요소 경계를 넘는 선택은 그 문단의 글�
   const root = setup();
   const [ga, da] = textNodes(unit(root, "b0"));
   const sel = select(ga, 1, da, 1);
-  expect(selectionToLoc(root, sel)).toEqual({ ok: true, loc: { in: "body", block: 0, start: 1, end: 3 }, text: "나다" });
+  expect(selectionToLoc(root, sel)).toEqual({
+    ok: true,
+    loc: { in: "body", block: 0, start: 1, end: 3 },
+    text: "나다",
+  });
 });
 
 test("제목과 표의 칸", () => {
   const root = setup();
   const [, gul] = textNodes(unit(root, "title"));
-  expect(selectionToLoc(root, select(gul, 0, gul, 2))).toEqual({ ok: true, loc: { in: "title", start: 2, end: 4 }, text: "글자" });
+  expect(selectionToLoc(root, select(gul, 0, gul, 2))).toEqual({
+    ok: true,
+    loc: { in: "title", start: 2, end: 4 },
+    text: "글자",
+  });
   const [cell] = textNodes(unit(root, "b2:0:1"));
-  expect(selectionToLoc(root, select(cell, 1, cell, 3))).toEqual({ ok: true, loc: { in: "body", block: 2, cell: [0, 1], start: 1, end: 3 }, text: "자차" });
+  expect(selectionToLoc(root, select(cell, 1, cell, 3))).toEqual({
+    ok: true,
+    loc: { in: "body", block: 2, cell: [0, 1], start: 1, end: 3 },
+    text: "자차",
+  });
 });
 
 test("두 문단에 걸친 선택은 여러 단위", () => {
@@ -57,7 +70,11 @@ test("문단 끝까지 고르면서 다음 문단의 처음에서 끝난 선택�
   const root = setup();
   const [ga] = textNodes(unit(root, "b0"));
   const sel = select(ga, 0, unit(root, "b1"), 0);
-  expect(selectionToLoc(root, sel)).toEqual({ ok: true, loc: { in: "body", block: 0, start: 0, end: 5 }, text: "가나다라마" });
+  expect(selectionToLoc(root, sel)).toEqual({
+    ok: true,
+    loc: { in: "body", block: 0, start: 0, end: 5 },
+    text: "가나다라마",
+  });
 });
 
 test("선택이 없거나 비어 있거나 본문 밖이면 empty", () => {

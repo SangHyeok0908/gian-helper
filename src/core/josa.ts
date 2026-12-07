@@ -17,11 +17,16 @@ export function fixJosa(replacement: string, following: string): string {
   const final = (code - HANGUL_FIRST) % 28;
   const has = final !== 0;
   const fixed = {
-    을: has ? "을" : "를", 를: has ? "을" : "를",
-    은: has ? "은" : "는", 는: has ? "은" : "는",
-    이: has ? "이" : "가", 가: has ? "이" : "가",
-    와: has ? "과" : "와", 과: has ? "과" : "와",
-    으로: !has || final === RIEUL_FINAL ? "로" : "으로", 로: !has || final === RIEUL_FINAL ? "로" : "으로",
+    을: has ? "을" : "를",
+    를: has ? "을" : "를",
+    은: has ? "은" : "는",
+    는: has ? "은" : "는",
+    이: has ? "이" : "가",
+    가: has ? "이" : "가",
+    와: has ? "과" : "와",
+    과: has ? "과" : "와",
+    으로: !has || final === RIEUL_FINAL ? "로" : "으로",
+    로: !has || final === RIEUL_FINAL ? "로" : "으로",
   }[m[1] as "을"];
   return fixed + following.slice(m[1].length);
 }

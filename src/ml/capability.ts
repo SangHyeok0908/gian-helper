@@ -38,7 +38,12 @@ export interface Capability {
 }
 
 // 어댑터 확인 결과, 모델 캐시 여부, 측정한 초당 디코딩 토큰 수로 상태를 정한다.
-export function decideStatus(probe: GpuProbe, cached: boolean, decodeTokensPerSec: number | undefined, minDecodeTokensPerSec: number): CapabilityStatus {
+export function decideStatus(
+  probe: GpuProbe,
+  cached: boolean,
+  decodeTokensPerSec: number | undefined,
+  minDecodeTokensPerSec: number,
+): CapabilityStatus {
   if (!probe.ok) return "unavailable";
   if (!cached) return "not-downloaded";
   if (decodeTokensPerSec === undefined) return "ready";

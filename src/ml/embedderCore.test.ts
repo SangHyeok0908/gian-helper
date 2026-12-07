@@ -1,7 +1,11 @@
 import { beforeEach, expect, test, vi } from "vitest";
 
 const lib = vi.hoisted(() => ({
-  env: { remoteHost: "", allowLocalModels: true, backends: { onnx: {} as { wasm?: { wasmPaths?: unknown } } } },
+  env: {
+    remoteHost: "",
+    allowLocalModels: true,
+    backends: { onnx: {} as { wasm?: { wasmPaths?: unknown } } },
+  },
   pipeline: vi.fn(),
 }));
 vi.mock("@huggingface/transformers", () => lib);
@@ -15,7 +19,9 @@ beforeEach(() => {
 });
 
 test("rejects and never starts the pipeline when wasmPaths cannot be applied", async () => {
-  await expect(createEmbedder({ wasmPaths: "http://localhost/ort/" })).rejects.toThrow("wasm-paths-unavailable");
+  await expect(createEmbedder({ wasmPaths: "http://localhost/ort/" })).rejects.toThrow(
+    "wasm-paths-unavailable",
+  );
   expect(lib.pipeline).not.toHaveBeenCalled();
 });
 

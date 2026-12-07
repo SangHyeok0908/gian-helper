@@ -3,14 +3,33 @@ import type { Block } from "../../src/core/types";
 import { docNumberFromFileName, odtToContent } from "../../src/input/odt";
 
 /** 실제 기안 한 건. id는 문서번호이고, 본문 파일이 없으면 body는 null이다. */
-export interface RealDoc { id: string; title: string; body: Block[] | null }
+export interface RealDoc {
+  id: string;
+  title: string;
+  body: Block[] | null;
+}
 /** invalidRow: 문서번호, 제목, 등록일자 중 하나가 비었거나 열의 수가 다른 행(빈 행 포함) */
-export interface Skipped { cancelled: number; duplicate: number; invalidRow: number; unreadableBody: number; bodyWithoutRow: number }
+export interface Skipped {
+  cancelled: number;
+  duplicate: number;
+  invalidRow: number;
+  unreadableBody: number;
+  bodyWithoutRow: number;
+}
 
 const CANCELLED = "[결재취소]";
 
-export function buildRealCorpus(args: { registers: Uint8Array[]; bodies: { fileName: string; bytes: Uint8Array }[] }): { docs: RealDoc[]; skipped: Skipped } {
-  const skipped: Skipped = { cancelled: 0, duplicate: 0, invalidRow: 0, unreadableBody: 0, bodyWithoutRow: 0 };
+export function buildRealCorpus(args: {
+  registers: Uint8Array[];
+  bodies: { fileName: string; bytes: Uint8Array }[];
+}): { docs: RealDoc[]; skipped: Skipped } {
+  const skipped: Skipped = {
+    cancelled: 0,
+    duplicate: 0,
+    invalidRow: 0,
+    unreadableBody: 0,
+    bodyWithoutRow: 0,
+  };
   const docs: RealDoc[] = [];
   const byId = new Map<string, RealDoc>();
   const seen = new Set<string>();
@@ -33,9 +52,15 @@ export function buildRealCorpus(args: { registers: Uint8Array[]; bodies: { fileN
     skipped.duplicate += repeated;
     skipped.invalidRow += Math.max(0, records.length - 1 - rows.length - repeated);
     for (const row of rows) {
-      if (seen.has(row.docNumber)) { skipped.duplicate++; continue; }
+      if (seen.has(row.docNumber)) {
+        skipped.duplicate++;
+        continue;
+      }
       seen.add(row.docNumber);
-      if (row.title.includes(CANCELLED)) { skipped.cancelled++; continue; }
+      if (row.title.includes(CANCELLED)) {
+        skipped.cancelled++;
+        continue;
+      }
       const doc: RealDoc = { id: row.docNumber, title: row.title, body: null };
       docs.push(doc);
       byId.set(doc.id, doc);
@@ -43,10 +68,15 @@ export function buildRealCorpus(args: { registers: Uint8Array[]; bodies: { fileN
   }
 
   const failed = new Set<string>();
-  for (const file of [...args.bodies].sort((a, b) => (a.fileName < b.fileName ? -1 : a.fileName > b.fileName ? 1 : 0))) {
+  for (const file of [...args.bodies].sort((a, b) =>
+    a.fileName < b.fileName ? -1 : a.fileName > b.fileName ? 1 : 0,
+  )) {
     const no = docNumberFromFileName(file.fileName);
     const doc = no === null ? undefined : byId.get(no);
-    if (!doc) { skipped.bodyWithoutRow++; continue; }
+    if (!doc) {
+      skipped.bodyWithoutRow++;
+      continue;
+    }
     if (doc.body !== null) continue;
     try {
       doc.body = odtToContent(file.bytes).body;

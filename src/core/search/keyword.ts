@@ -1,5 +1,8 @@
 export function normalize(text: string): string {
-  return text.normalize("NFC").toLowerCase().replace(/[\s\p{P}]/gu, "");
+  return text
+    .normalize("NFC")
+    .toLowerCase()
+    .replace(/[\s\p{P}]/gu, "");
 }
 
 function bigrams(s: string): Set<string> {

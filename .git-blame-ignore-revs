@@ -1,0 +1,5 @@
+# git blame에서 건너뛸 커밋. 로컬에서는 다음 설정이 필요하다.
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# style: 전체 코드에 Prettier 적용
+51ead70dc1f4895e978be1563b85b5bb6fee3f0b

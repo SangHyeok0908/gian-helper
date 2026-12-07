@@ -8,16 +8,22 @@ describe("buildDocument(hackathon)", () => {
 
   it("strips markup from title and paragraphs", () => {
     expect(d.title).toBe("2025학년도 2학기 AI 해커톤 운영 계획");
-    expect(d.body![1]).toEqual({ type: "p", text: "2025학년도 2학기 AI 해커톤을 다음과 같이 운영하고자 합니다." });
+    expect(d.body![1]).toEqual({
+      type: "p",
+      text: "2025학년도 2학기 AI 해커톤을 다음과 같이 운영하고자 합니다.",
+    });
     expect(d.body![8]).toEqual({ type: "p", text: "붙임  운영 계획서 1부.  끝." });
   });
 
   it("computes ordered field spans, including table cells", () => {
     expect(d.fields.find((f) => f.key === "schoolYear")!.spans).toEqual([
-      { in: "title", start: 0, end: 4 }, { in: "body", block: 0, start: 7, end: 11 }, { in: "body", block: 1, start: 0, end: 4 },
+      { in: "title", start: 0, end: 4 },
+      { in: "body", block: 0, start: 7, end: 11 },
+      { in: "body", block: 1, start: 0, end: 4 },
     ]);
     expect(d.fields.find((f) => f.key === "budget")!.spans).toEqual([
-      { in: "body", block: 5, start: 12, end: 22 }, { in: "body", block: 6, cell: [3, 1], start: 0, end: 10 },
+      { in: "body", block: 5, start: 12, end: 22 },
+      { in: "body", block: 6, cell: [3, 1], start: 0, end: 10 },
     ]);
     expect(d.fields.find((f) => f.key === "budget")!.original).toBe("1,200,000원");
   });

@@ -32,38 +32,69 @@ async function main() {
   if (!base) throw new Error("dev server did not start");
 
   rmSync(PROFILE, { recursive: true, force: true });
-  const context = await chromium.launchPersistentContext(PROFILE, { channel: "chrome", headless: true, viewport: VIEWPORT, locale: "ko-KR" });
+  const context = await chromium.launchPersistentContext(PROFILE, {
+    channel: "chrome",
+    headless: true,
+    viewport: VIEWPORT,
+    locale: "ko-KR",
+  });
   try {
-    const page = context.pages()[0] ?? await context.newPage();
+    const page = context.pages()[0] ?? (await context.newPage());
     const rec = new Recorder(page);
     const problems: string[] = [];
-    page.on("console", (m) => { if (m.type() === "error") problems.push(m.text()); });
+    page.on("console", (m) => {
+      if (m.type() === "error") problems.push(m.text());
+    });
     page.on("pageerror", (e) => problems.push(String(e)));
-    page.on("requestfailed", (r) => problems.push(`${r.failure()?.errorText ?? "failed"} ${r.url().slice(0, 140)}`));
+    page.on("requestfailed", (r) =>
+      problems.push(`${r.failure()?.errorText ?? "failed"} ${r.url().slice(0, 140)}`),
+    );
     context.on("weberror", (e) => problems.push(String(e.error())));
-    page.on("worker", (w) => w.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") problems.push(`worker: ${m.text().slice(0, 300)}`); }));
+    page.on("worker", (w) =>
+      w.on("console", (m) => {
+        if (m.type() === "error" || m.type() === "warning")
+          problems.push(`worker: ${m.text().slice(0, 300)}`);
+      }),
+    );
     try {
       const button = (name: string) => page.getByRole("button", { name, exact: true });
-      const card = (title: string) => page.locator("section", { has: page.getByText(title, { exact: true }) }).last();
+      const card = (title: string) =>
+        page.locator("section", { has: page.getByText(title, { exact: true }) }).last();
 
       // 준비(녹화하지 않음): 데이터 파일을 불러오고 검색 모델을 기다린다.
       await page.goto(`${base}#/`);
       await page.getByLabel("데이터 파일 선택 입력", { exact: true }).setInputFiles(DATA_FILE);
       await page.getByRole("textbox", { name: "검색어" }).waitFor();
-      const quota = await page.evaluate(() => navigator.storage.estimate().then((e) => Math.round((e.quota ?? 0) / 2 ** 20)));
-      console.log(`브라우저 저장 공간 한도 ${quota}MB, 모델 ${GENERATOR.downloadMB[GENERATOR.modelId]}MB`);
+      const quota = await page.evaluate(() =>
+        navigator.storage.estimate().then((e) => Math.round((e.quota ?? 0) / 2 ** 20)),
+      );
+      console.log(
+        `브라우저 저장 공간 한도 ${quota}MB, 모델 ${GENERATOR.downloadMB[GENERATOR.modelId]}MB`,
+      );
 
       // 1. 설정 화면에서 모델을 내려받고 자동 교체를 켠다.
       const settings = page.getByRole("link", { name: "설정", exact: true });
       const auto = card("초안 자동 교체");
-      await rec.step("설정 화면을 엽니다", settings, () => settings.click(), button("모델 내려받기"));
+      await rec.step(
+        "설정 화면을 엽니다",
+        settings,
+        () => settings.click(),
+        button("모델 내려받기"),
+      );
       await page.getByText("의미 검색 모델 준비됨").waitFor({ timeout: DOWNLOAD_TIMEOUT }); // 검색 모델을 다 내려받아야 의미 검색을 쓴다
-      await rec.step("초안 보조 모델을 내려받습니다(처음 한 번)", button("모델 내려받기"), () => button("모델 내려받기").click(),
-        auto.getByText(/초안 보조 모델 내려받는 중 \d+%/));
+      await rec.step(
+        "초안 보조 모델을 내려받습니다(처음 한 번)",
+        button("모델 내려받기"),
+        () => button("모델 내려받기").click(),
+        auto.getByText(/초안 보조 모델 내려받는 중 \d+%/),
+      );
       const ready = auto.getByText("초안 보조 모델 준비됨");
       // 내려받기가 오래 걸리므로, 어디까지 진행되었는지 알 수 있게 카드의 글자를 주기적으로 출력한다.
       const progress = setInterval(() => {
-        auto.innerText().then((text) => console.log(`[진행] ${text.replace(/\s+/g, " ").slice(0, 80)}`)).catch(() => undefined);
+        auto
+          .innerText()
+          .then((text) => console.log(`[진행] ${text.replace(/\s+/g, " ").slice(0, 80)}`))
+          .catch(() => undefined);
       }, 20_000);
       try {
         const failed = auto.getByText("초안 보조 모델을 불러오지 못했습니다");
@@ -89,15 +120,29 @@ async function main() {
       await button("검색").click();
       await page.getByTestId("result-item").filter({ hasText: PAST_TITLE }).first().click();
       const subject = card("이번에 바뀌는 내용").getByRole("textbox").first();
-      await rec.step("참고한 기안과 주제가 다르면 주제를 고칩니다", subject, () => subject.fill(NEW_SUBJECT));
-      await rec.step("초안을 만들면 자동 교체가 이어서 실행됩니다", button("초안 만들기"), () => button("초안 만들기").click(),
-        page.getByText(/과거 주제가 남은 표현을 찾는 중입니다|초안 보조 모델을 준비하는 중입니다|이 PC에서 자동 생성/).first());
+      await rec.step("참고한 기안과 주제가 다르면 주제를 고칩니다", subject, () =>
+        subject.fill(NEW_SUBJECT),
+      );
+      await rec.step(
+        "초안을 만들면 자동 교체가 이어서 실행됩니다",
+        button("초안 만들기"),
+        () => button("초안 만들기").click(),
+        page
+          .getByText(
+            /과거 주제가 남은 표현을 찾는 중입니다|초안 보조 모델을 준비하는 중입니다|이 PC에서 자동 생성/,
+          )
+          .first(),
+      );
       const done = page.getByText("이 PC에서 자동 생성", { exact: true });
       const outcome = await Promise.race([
         done.waitFor({ timeout: RUN_TIMEOUT }).then(() => "done" as const),
-        page.getByText(/자동으로 바꿀 표현을 찾지 못했습니다|자동 교체를 중지했습니다/).waitFor({ timeout: RUN_TIMEOUT }).then(() => "none" as const),
+        page
+          .getByText(/자동으로 바꿀 표현을 찾지 못했습니다|자동 교체를 중지했습니다/)
+          .waitFor({ timeout: RUN_TIMEOUT })
+          .then(() => "none" as const),
       ]);
-      if (outcome !== "done") throw new Error("자동 교체가 적용한 표현이 없습니다. 다시 실행해 주세요.");
+      if (outcome !== "done")
+        throw new Error("자동 교체가 적용한 표현이 없습니다. 다시 실행해 주세요.");
       await rec.show("바뀐 표현은 초안에 파란색으로 표시됩니다", card("자동으로 바꾼 표현"));
       const list = page.getByRole("list", { name: "자동으로 바꾼 표현" });
       await rec.show("자동으로 바꾼 표현의 목록을 확인합니다", list);
@@ -105,7 +150,11 @@ async function main() {
       const revert = list.getByRole("button", { name: "되돌리기" }).first();
       await rec.step("잘못 바뀐 표현은 [되돌리기]로 되돌립니다", revert, async () => {
         await revert.click();
-        if (count > 1) await list.getByRole("listitem").nth(count - 1).waitFor({ state: "detached" });
+        if (count > 1)
+          await list
+            .getByRole("listitem")
+            .nth(count - 1)
+            .waitFor({ state: "detached" });
       });
       console.log(`적용된 교체 ${count}건`);
       await rec.save("선생님용-4-자동-교체-결과.gif");

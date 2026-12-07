@@ -6,10 +6,21 @@ import { workerFromAsset } from "./workerFromAsset";
 import workerAssetUrl from "./embedder.worker.ts?worker&url";
 
 export type EmbedderStatus = "idle" | "loading" | "ready" | "failed";
-export interface EmbedderState { status: EmbedderStatus; loaded: number; total: number }
-export interface EmbedderClient { getState(): EmbedderState; subscribe(fn: (s: EmbedderState) => void): () => void; load(): void; embedQuery(query: string): Promise<Float32Array>;
+export interface EmbedderState {
+  status: EmbedderStatus;
+  loaded: number;
+  total: number;
+}
+export interface EmbedderClient {
+  getState(): EmbedderState;
+  subscribe(fn: (s: EmbedderState) => void): () => void;
+  load(): void;
+  embedQuery(query: string): Promise<Float32Array>;
   /** passageText로 만든 글자를 ADMIN.embedBatch건씩 보내고, 묶음이 끝날 때마다 onProgress(끝난 건수, 전체 건수)를 부른다. */
-  embedPassages(docs: { title: string; body: Block[] | null }[], onProgress?: (done: number, total: number) => void): Promise<Float32Array[]>;
+  embedPassages(
+    docs: { title: string; body: Block[] | null }[],
+    onProgress?: (done: number, total: number) => void,
+  ): Promise<Float32Array[]>;
 }
 
 const defaultMakeWorker = () => workerFromAsset(workerAssetUrl);
@@ -19,7 +30,10 @@ export function createEmbedderClient(makeWorker: () => Worker = defaultMakeWorke
   let worker: Worker | null = null;
   let nextId = 1;
   const listeners = new Set<(s: EmbedderState) => void>();
-  const pending = new Map<number, { resolve: (v: Float32Array[]) => void; reject: (e: Error) => void }>();
+  const pending = new Map<
+    number,
+    { resolve: (v: Float32Array[]) => void; reject: (e: Error) => void }
+  >();
 
   const setState = (next: EmbedderState) => {
     state = next;
@@ -36,9 +50,15 @@ export function createEmbedderClient(makeWorker: () => Worker = defaultMakeWorke
 
   const onMessage = (msg: EmbedResponse) => {
     switch (msg.type) {
-      case "progress": setState({ ...state, loaded: msg.loaded, total: msg.total }); break;
-      case "ready": setState({ ...state, status: "ready" }); break;
-      case "failed": fail(msg.message); break;
+      case "progress":
+        setState({ ...state, loaded: msg.loaded, total: msg.total });
+        break;
+      case "ready":
+        setState({ ...state, status: "ready" });
+        break;
+      case "failed":
+        fail(msg.message);
+        break;
       case "result": {
         const p = pending.get(msg.id);
         pending.delete(msg.id);
@@ -68,7 +88,9 @@ export function createEmbedderClient(makeWorker: () => Worker = defaultMakeWorke
     getState: () => state,
     subscribe(fn) {
       listeners.add(fn);
-      return () => { listeners.delete(fn); };
+      return () => {
+        listeners.delete(fn);
+      };
     },
     load() {
       if (state.status !== "idle" && state.status !== "failed") return;
@@ -80,7 +102,10 @@ export function createEmbedderClient(makeWorker: () => Worker = defaultMakeWorke
         w.onmessage = (e: MessageEvent<EmbedResponse>) => onMessage(e.data);
         w.onerror = () => fail("worker-error");
         worker = w;
-        const req: EmbedRequest = { type: "load", wasmPaths: new URL("ort/", document.baseURI).href };
+        const req: EmbedRequest = {
+          type: "load",
+          wasmPaths: new URL("ort/", document.baseURI).href,
+        };
         w.postMessage(req);
       } catch (e) {
         fail(e instanceof Error ? e.message : String(e));

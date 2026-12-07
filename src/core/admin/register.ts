@@ -25,19 +25,38 @@ export function parseCsv(text: string): string[][] {
     const c = text[i];
     if (quoted) {
       if (c === '"') {
-        if (text[i + 1] === '"') { field += '"'; i++; } else quoted = false;
+        if (text[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else quoted = false;
       } else field += c;
-    } else if (c === '"' && atStart) { quoted = true; atStart = false; }
-    else if (c === ",") { record.push(field); field = ""; atStart = true; }
-    else if (c === "\n" || c === "\r") {
+    } else if (c === '"' && atStart) {
+      quoted = true;
+      atStart = false;
+    } else if (c === ",") {
+      record.push(field);
+      field = "";
+      atStart = true;
+    } else if (c === "\n" || c === "\r") {
       if (c === "\r" && text[i + 1] === "\n") i++;
-      record.push(field); records.push(record); record = []; field = ""; atStart = true;
-    } else { field += c; atStart = false; }
+      record.push(field);
+      records.push(record);
+      record = [];
+      field = "";
+      atStart = true;
+    } else {
+      field += c;
+      atStart = false;
+    }
   }
-  if (field !== "" || record.length > 0) { record.push(field); records.push(record); }
+  if (field !== "" || record.length > 0) {
+    record.push(field);
+    records.push(record);
+  }
   while (records.length > 0) {
     const last = records[records.length - 1];
-    if (last.length === 1 && last[0] === "") records.pop(); else break;
+    if (last.length === 1 && last[0] === "") records.pop();
+    else break;
   }
   return records;
 }
@@ -75,7 +94,10 @@ export function schoolYearFromTitle(title: string, producedOn: string): number {
 }
 
 // records[0]은 머리글이다. 열의 수가 머리글과 다른 행은 오류로 알리고 건너뛴다.
-export function readRegister(records: string[][], mapping: ColumnMapping): { rows: RegisterRowData[]; errors: string[] } {
+export function readRegister(
+  records: string[][],
+  mapping: ColumnMapping,
+): { rows: RegisterRowData[]; errors: string[] } {
   const rows: RegisterRowData[] = [];
   const errors: string[] = [];
   const seen = new Set<string>();
@@ -90,29 +112,45 @@ export function readRegister(records: string[][], mapping: ColumnMapping): { row
       errors.push(`${n}번째 행: 열의 수가 머리글과 다릅니다.`);
       return;
     }
-    const cols = Object.fromEntries(REGISTER_COLUMNS.map((c) => [c, cell(record, c)])) as Record<RegisterColumn, string>;
+    const cols = Object.fromEntries(REGISTER_COLUMNS.map((c) => [c, cell(record, c)])) as Record<
+      RegisterColumn,
+      string
+    >;
     const docNumber = cols["문서번호"].trim();
     const title = cols["제목"].trim();
     const date = parseDate(cols["등록일자"]);
     const before = errors.length;
     if (docNumber === "") errors.push(`${n}번째 행: 문서번호가 비어 있습니다.`);
     if (title === "") errors.push(`${n}번째 행: 제목이 비어 있습니다.`);
-    if (!date) errors.push(`${n}번째 행: 등록일자("${cols["등록일자"]}")를 날짜로 읽을 수 없습니다.`);
+    if (!date)
+      errors.push(`${n}번째 행: 등록일자("${cols["등록일자"]}")를 날짜로 읽을 수 없습니다.`);
     if (errors.length > before || !date || seen.has(docNumber)) return;
     seen.add(docNumber);
-    rows.push({ docNumber, title, producedOn: date.iso, schoolYear: schoolYearFromTitle(title, date.iso), cols });
+    rows.push({
+      docNumber,
+      title,
+      producedOn: date.iso,
+      schoolYear: schoolYearFromTitle(title, date.iso),
+      cols,
+    });
   });
   return { rows, errors };
 }
 
 // 문서번호가 이미 있는 행은 건너뛰고, 기존 행은 바꾸지 않는다.
-export function mergeRows(existing: RegisterRow[], incoming: RegisterRowData[]): { rows: RegisterRow[]; added: RegisterRow[]; duplicates: number } {
+export function mergeRows(
+  existing: RegisterRow[],
+  incoming: RegisterRowData[],
+): { rows: RegisterRow[]; added: RegisterRow[]; duplicates: number } {
   const known = new Set(existing.map((r) => r.docNumber));
   let order = existing.reduce((max, r) => Math.max(max, r.order), -1) + 1;
   const added: RegisterRow[] = [];
   let duplicates = 0;
   for (const data of incoming) {
-    if (known.has(data.docNumber)) { duplicates++; continue; }
+    if (known.has(data.docNumber)) {
+      duplicates++;
+      continue;
+    }
     known.add(data.docNumber);
     added.push({ ...data, selected: false, order: order++ });
   }

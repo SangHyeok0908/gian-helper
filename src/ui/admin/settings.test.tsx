@@ -15,13 +15,26 @@ import { loadData, replaceData } from "../../storage/teacherDb";
 
 function fakeEmbedder(): EmbedderClient {
   const state: EmbedderState = { status: "idle", loaded: 0, total: 0 };
-  return { getState: () => state, subscribe: () => () => undefined, load: vi.fn(), embedQuery: vi.fn(), embedPassages: vi.fn() };
+  return {
+    getState: () => state,
+    subscribe: () => () => undefined,
+    load: vi.fn(),
+    embedQuery: vi.fn(),
+    embedPassages: vi.fn(),
+  };
 }
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-const registerCsv = () => new File([readFileSync(join(ROOT, "fixtures/admin/register-2026-11.csv"))], "register-2026-11.csv", { type: "text/csv" });
-const CLEAR_CONFIRM = "작업 내용을 모두 삭제합니다. 가려지지 않은 원문, 목록, 기본 서식이 이 PC에서 지워지며 되돌릴 수 없습니다.";
-const REAPPLY_CONFIRM = "모든 행의 선택을 처음 선택 규칙으로 다시 정합니다. 직접 바꾼 선택은 사라집니다.";
+const registerCsv = () =>
+  new File(
+    [readFileSync(join(ROOT, "fixtures/admin/register-2026-11.csv"))],
+    "register-2026-11.csv",
+    { type: "text/csv" },
+  );
+const CLEAR_CONFIRM =
+  "작업 내용을 모두 삭제합니다. 가려지지 않은 원문, 목록, 기본 서식이 이 PC에서 지워지며 되돌릴 수 없습니다.";
+const REAPPLY_CONFIRM =
+  "모든 행의 선택을 처음 선택 규칙으로 다시 정합니다. 직접 바꾼 선택은 사라집니다.";
 const flagCount = () => screen.queryAllByText("민감 업무", { selector: "span" }).length;
 
 beforeEach(() => {
@@ -41,8 +54,10 @@ async function openSettings() {
   await screen.findByText("기안 47건을 목록에 추가했습니다.");
   return user;
 }
-const goto = async (user: ReturnType<typeof userEvent.setup>, name: string) => user.click(within(screen.getByRole("navigation")).getByRole("link", { name }));
-const section = (name: string) => within(screen.getByRole("heading", { name }).closest("section") as HTMLElement);
+const goto = async (user: ReturnType<typeof userEvent.setup>, name: string) =>
+  user.click(within(screen.getByRole("navigation")).getByRole("link", { name }));
+const section = (name: string) =>
+  within(screen.getByRole("heading", { name }).closest("section") as HTMLElement);
 
 test("민감 단어는 빈 줄과 앞뒤 공백, 중복을 없애고 저장", async () => {
   const user = await openSettings();
@@ -73,7 +88,9 @@ test("학교 이름과 데이터 버전 저장, 버전 형식 검사", async () 
   await user.type(version, "2026/11");
   const stored = (await loadAdmin()).settings.dataVersion;
   await user.click(info.getByRole("button", { name: "저장" }));
-  expect(await screen.findByText("데이터 버전은 2026-11처럼 연도와 월로 입력해 주세요.")).toBeInTheDocument();
+  expect(
+    await screen.findByText("데이터 버전은 2026-11처럼 연도와 월로 입력해 주세요."),
+  ).toBeInTheDocument();
   expect((await loadAdmin()).settings.dataVersion).toBe(stored);
   await user.clear(version);
   await user.type(version, "2026-11");
@@ -103,8 +120,14 @@ test("민감 단어를 저장하면 표지가 늘고, 처음 선택 다시 적�
 
 test("작업 내용 모두 삭제: 취소하면 그대로, 확인하면 목록이 비고 선생님용 저장소는 그대로", async () => {
   const data: DataFile = {
-    format: "gian-data", formatVersion: 1, dataVersion: "v1", school: "가상고", createdAt: "2026-11-01T00:00:00Z",
-    embedding: { model: "m", dtype: "q8", dim: 2, encoding: "base64-float32le", textRule: "r" }, docTypes: [], documents: [],
+    format: "gian-data",
+    formatVersion: 1,
+    dataVersion: "v1",
+    school: "가상고",
+    createdAt: "2026-11-01T00:00:00Z",
+    embedding: { model: "m", dtype: "q8", dim: 2, encoding: "base64-float32le", textRule: "r" },
+    docTypes: [],
+    documents: [],
   };
   await replaceData(data);
   const user = await openSettings();
@@ -121,7 +144,9 @@ test("작업 내용 모두 삭제: 취소하면 그대로, 확인하면 목록�
   expect((await loadAdmin()).rows).toHaveLength(0);
   expect((await loadData())?.meta.dataVersion).toBe("v1");
   await goto(user, "목록");
-  expect(await screen.findByText("목록 0건 · 선택 0건 · 본문 입력 0건 · 검수 완료 0건")).toBeInTheDocument();
+  expect(
+    await screen.findByText("목록 0건 · 선택 0건 · 본문 입력 0건 · 검수 완료 0건"),
+  ).toBeInTheDocument();
 });
 
 test("작업 내용을 지운 뒤에도 문서 번호는 이어서 발급하고, 설정을 저장해도 되돌아가지 않음", async () => {
@@ -152,7 +177,9 @@ test("작업 내용을 지운 뒤에는 민감 단어 입력란이 기본 단어
   await user.click(section("작업 내용 삭제").getByRole("button", { name: "작업 내용 모두 삭제" }));
   await screen.findByText("작업 내용을 모두 삭제했습니다.");
   const words = section("민감한 업무 영역의 단어");
-  expect(words.getByLabelText("민감한 업무 영역의 단어")).toHaveValue(ADMIN.sensitiveWords.join("\n"));
+  expect(words.getByLabelText("민감한 업무 영역의 단어")).toHaveValue(
+    ADMIN.sensitiveWords.join("\n"),
+  );
   await user.click(words.getByRole("button", { name: "저장" }));
   await screen.findByText("저장했습니다.");
   expect((await loadAdmin()).settings.sensitiveWords).toEqual([...ADMIN.sensitiveWords]);

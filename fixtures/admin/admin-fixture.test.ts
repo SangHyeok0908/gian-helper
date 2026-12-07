@@ -27,14 +27,18 @@ describe("admin fixtures", () => {
     expect(raw.body![7]).toEqual({ type: "p", text: "  마. 담당 교사: 김O상" });
     expect(raw.title).toBe("2025학년도 2학기 AI 해커톤 운영 계획");
     const fee = rawContent(instructorFees[0]);
-    expect((fee.body![3] as ParagraphBlock).text).toBe("  나. 강사: 김O상 (지역 진로체험지원센터), 연락처 010-1234-5678");
+    expect((fee.body![3] as ParagraphBlock).text).toBe(
+      "  나. 강사: 김O상 (지역 진로체험지원센터), 연락처 010-1234-5678",
+    );
   });
 
   it("writes the register as UTF-8 and CP949 with 47 rows", () => {
     const utf8 = readFileSync("fixtures/admin/register-2026-11.utf8.csv", "utf8");
     expect(utf8.split("\n")[0]).toBe(REGISTER_HEADER_LINE);
     expect(utf8.trimEnd().split("\n")).toHaveLength(48);
-    expect(new TextDecoder("euc-kr").decode(readFileSync("fixtures/admin/register-2026-11.csv"))).toBe(utf8);
+    expect(
+      new TextDecoder("euc-kr").decode(readFileSync("fixtures/admin/register-2026-11.csv")),
+    ).toBe(utf8);
   });
 
   it("writes an .odt shaped like the K-에듀파인 export", () => {
@@ -54,7 +58,13 @@ describe("admin fixtures", () => {
   });
 
   it("emits one empty paragraph holding both bookmarks for an empty body", () => {
-    const xml = strFromU8(unzipSync(buildOdt({ title: "빈 본문", docNumber: "가상고등학교-1", body: [] }))["content.xml"]);
-    expect(xml).toMatch(/<text:p><text:bookmark-start text:name="NormalField2¡본문¡[^"]*"\/><text:bookmark-end text:name="NormalField2¡본문¡[^"]*"\/><\/text:p>/);
+    const xml = strFromU8(
+      unzipSync(buildOdt({ title: "빈 본문", docNumber: "가상고등학교-1", body: [] }))[
+        "content.xml"
+      ],
+    );
+    expect(xml).toMatch(
+      /<text:p><text:bookmark-start text:name="NormalField2¡본문¡[^"]*"\/><text:bookmark-end text:name="NormalField2¡본문¡[^"]*"\/><\/text:p>/,
+    );
   });
 });

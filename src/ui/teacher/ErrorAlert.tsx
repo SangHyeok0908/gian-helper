@@ -10,7 +10,9 @@ export function ErrorAlert({ errors }: { errors: { message: string }[] }) {
   return (
     <div role="alert" className={styles.alert}>
       <ul className={styles.list}>
-        {messages.slice(0, MAX_SHOWN).map((m) => <li key={m}>{m}</li>)}
+        {messages.slice(0, MAX_SHOWN).map((m) => (
+          <li key={m}>{m}</li>
+        ))}
         {rest > 0 && <li>{`외 ${rest}건`}</li>}
       </ul>
     </div>

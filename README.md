@@ -30,6 +30,8 @@ npm install
 npm run dev            # 개발 서버
 npm test               # 단위·화면 시험
 npm run build          # 정적 파일을 dist/에 만듭니다
+npm run format         # Prettier로 코드 정렬(대상에서 빼는 파일은 .prettierignore에 있습니다)
+npm run format:check   # 정렬되지 않은 파일이 있는지 검사
 npm run fixture:build  # 가상 데이터 파일 재생성
 npm run fixture:admin  # 변환·검수 화면용 가상 원문 재생성
 npm run eval:search    # 검색 적중률 측정(첫 측정의 가상 기안)

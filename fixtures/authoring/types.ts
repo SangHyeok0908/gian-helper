@@ -1,6 +1,11 @@
 import type { AuthoredFieldDef } from "../lib/markup";
 
-export interface BudgetItem { label: string; unit: number; qty: number; unitLabel: string }
+export interface BudgetItem {
+  label: string;
+  unit: number;
+  qty: number;
+  unitLabel: string;
+}
 
 /** One fictional school event; the plan, fee request and result report of the same event are all derived from it. */
 export interface EventSpec {
@@ -46,6 +51,11 @@ export function shiftedIso(e: EventSpec, days: number): string {
 
 export const docId = (n: number): string => `d-${String(n).padStart(4, "0")}`;
 
-export const f = (key: string, kind: AuthoredFieldDef["kind"], label: string, fill: AuthoredFieldDef["fill"] = "input"): AuthoredFieldDef => ({ key, kind, label, fill });
+export const f = (
+  key: string,
+  kind: AuthoredFieldDef["kind"],
+  label: string,
+  fill: AuthoredFieldDef["fill"] = "input",
+): AuthoredFieldDef => ({ key, kind, label, fill });
 export const YEAR_FIELD = f("schoolYear", "schoolYear", "학년도", "auto");
 export const SUBJECT_FIELD = f("subject", "subject", "행사명");

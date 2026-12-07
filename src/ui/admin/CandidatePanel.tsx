@@ -20,7 +20,17 @@ export interface CandidatePanelProps {
   onAddSuggestions(): EditOutcome;
 }
 
-export function CandidatePanel({ pii, fields, suggestions, onMask, onMaskAll, onConfirm, onConfirmAll, onDismiss, onAddSuggestions }: CandidatePanelProps) {
+export function CandidatePanel({
+  pii,
+  fields,
+  suggestions,
+  onMask,
+  onMaskAll,
+  onConfirm,
+  onConfirmAll,
+  onDismiss,
+  onAddSuggestions,
+}: CandidatePanelProps) {
   const [error, setError] = useState<string | null>(null);
   const run = (edit: () => EditOutcome) => setError(edit());
   const dismiss = (c: PiiCandidate | FieldCandidate) => {
@@ -30,20 +40,34 @@ export function CandidatePanel({ pii, fields, suggestions, onMask, onMaskAll, on
 
   return (
     <div className={styles.panel}>
-      {error && <p role="alert" className={styles.error}>{error}</p>}
+      {error && (
+        <p role="alert" className={styles.error}>
+          {error}
+        </p>
+      )}
       {pii && onMask && onMaskAll && (
         <div className={styles.group}>
           <div className={styles.head}>
             <h3 className={styles.heading}>{`개인정보 후보 ${pii.length}건`}</h3>
-            <Button variant="secondary" disabled={pii.length === 0} onClick={() => run(onMaskAll)}>개인정보 후보 모두 가리기</Button>
+            <Button variant="secondary" disabled={pii.length === 0} onClick={() => run(onMaskAll)}>
+              개인정보 후보 모두 가리기
+            </Button>
           </div>
           {pii.length > 0 && (
             <ul className={styles.list}>
               {pii.map((c) => (
                 <li key={candidateKey(c)} className={styles.item}>
                   <span className={styles.text}>{`${MASK_LABELS[c.category]}: ${c.text}`}</span>
-                  <Button variant="ghost" className={styles.small} onClick={() => run(() => onMask(c))}>가리기</Button>
-                  <Button variant="ghost" className={styles.small} onClick={() => dismiss(c)}>무시</Button>
+                  <Button
+                    variant="ghost"
+                    className={styles.small}
+                    onClick={() => run(() => onMask(c))}
+                  >
+                    가리기
+                  </Button>
+                  <Button variant="ghost" className={styles.small} onClick={() => dismiss(c)}>
+                    무시
+                  </Button>
                 </li>
               ))}
             </ul>
@@ -53,15 +77,31 @@ export function CandidatePanel({ pii, fields, suggestions, onMask, onMaskAll, on
       <div className={styles.group}>
         <div className={styles.head}>
           <h3 className={styles.heading}>{`강조 항목 후보 ${fields.length}건`}</h3>
-          <Button variant="secondary" disabled={fields.length === 0} onClick={() => run(onConfirmAll)}>강조 항목 후보 모두 확정</Button>
+          <Button
+            variant="secondary"
+            disabled={fields.length === 0}
+            onClick={() => run(onConfirmAll)}
+          >
+            강조 항목 후보 모두 확정
+          </Button>
         </div>
         {fields.length > 0 && (
           <ul className={styles.list}>
             {fields.map((c) => (
               <li key={candidateKey(c)} className={styles.item}>
-                <span className={styles.text}>{`${c.label}(${KIND_LABELS[c.kind]}): ${c.text}`}</span>
-                <Button variant="ghost" className={styles.small} onClick={() => run(() => onConfirm(c))}>확정</Button>
-                <Button variant="ghost" className={styles.small} onClick={() => dismiss(c)}>무시</Button>
+                <span
+                  className={styles.text}
+                >{`${c.label}(${KIND_LABELS[c.kind]}): ${c.text}`}</span>
+                <Button
+                  variant="ghost"
+                  className={styles.small}
+                  onClick={() => run(() => onConfirm(c))}
+                >
+                  확정
+                </Button>
+                <Button variant="ghost" className={styles.small} onClick={() => dismiss(c)}>
+                  무시
+                </Button>
               </li>
             ))}
           </ul>
@@ -70,7 +110,13 @@ export function CandidatePanel({ pii, fields, suggestions, onMask, onMaskAll, on
       {suggestions > 0 && (
         <div className={styles.suggest}>
           <span>{`같은 표현이 ${suggestions}곳 더 있습니다.`}</span>
-          <Button variant="secondary" className={styles.small} onClick={() => run(onAddSuggestions)}>모두 추가</Button>
+          <Button
+            variant="secondary"
+            className={styles.small}
+            onClick={() => run(onAddSuggestions)}
+          >
+            모두 추가
+          </Button>
         </div>
       )}
     </div>

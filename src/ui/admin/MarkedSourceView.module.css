@@ -1,15 +1,79 @@
-.view { display: flex; flex-direction: column; gap: var(--space-3); }
-.titleRow { display: flex; align-items: baseline; gap: var(--space-3); padding-bottom: var(--space-3); border-bottom: 1px solid var(--color-border); }
-.titleLabel { flex: none; font-size: var(--text-xs); color: var(--color-text-muted); }
-.title { font-size: var(--text-md); font-weight: 700; line-height: 24px; white-space: pre-wrap; }
-.empty { margin: 0; font-size: var(--text-sm); color: var(--color-text-muted); }
-.body { display: flex; flex-direction: column; gap: var(--space-2); }
-.paragraph { margin: 0; min-height: 24px; white-space: pre-wrap; line-height: 24px; font-size: var(--text-sm); }
-.tableBlock { display: flex; flex-direction: column; gap: var(--space-1); }
-.tableTools { display: flex; gap: var(--space-1); }
-.tool { height: 28px; font-size: var(--text-xs); }
-.table { border-collapse: collapse; font-size: var(--text-sm); }
-.cell { border: 1px solid var(--color-border); padding: var(--space-1) var(--space-2); text-align: left; white-space: pre-wrap; vertical-align: top; }
-th.cell { background: var(--color-tag-bg); font-weight: 500; }
-.mask { background: var(--color-secondary-bg); color: var(--color-text-muted); border-radius: var(--radius-sm); padding: 1px 2px; }
-.candidate { outline: 1px dashed var(--color-secondary-border); outline-offset: 1px; border-radius: var(--radius-sm); }
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.titleRow {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+.titleLabel {
+  flex: none;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+.title {
+  font-size: var(--text-md);
+  font-weight: 700;
+  line-height: 24px;
+  white-space: pre-wrap;
+}
+.empty {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.paragraph {
+  margin: 0;
+  min-height: 24px;
+  white-space: pre-wrap;
+  line-height: 24px;
+  font-size: var(--text-sm);
+}
+.tableBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.tableTools {
+  display: flex;
+  gap: var(--space-1);
+}
+.tool {
+  height: 28px;
+  font-size: var(--text-xs);
+}
+.table {
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+.cell {
+  border: 1px solid var(--color-border);
+  padding: var(--space-1) var(--space-2);
+  text-align: left;
+  white-space: pre-wrap;
+  vertical-align: top;
+}
+th.cell {
+  background: var(--color-tag-bg);
+  font-weight: 500;
+}
+.mask {
+  background: var(--color-secondary-bg);
+  color: var(--color-text-muted);
+  border-radius: var(--radius-sm);
+  padding: 1px 2px;
+}
+.candidate {
+  outline: 1px dashed var(--color-secondary-border);
+  outline-offset: 1px;
+  border-radius: var(--radius-sm);
+}

@@ -1,11 +1,20 @@
 import type { Block, Loc, MaskCategory } from "../types";
 import { getUnitText, listUnits } from "../units";
 
-export interface PiiCandidate { loc: Loc; category: MaskCategory; text: string }
+export interface PiiCandidate {
+  loc: Loc;
+  category: MaskCategory;
+  text: string;
+}
 
-interface Hit { start: number; end: number; category: MaskCategory }
+interface Hit {
+  start: number;
+  end: number;
+  category: MaskCategory;
+}
 
-const ADDRESS = /(?:[가-힣]+(?:특별시|광역시|특별자치시|특별자치도|도)\s)?(?:[가-힣]+(?:시|군|구)\s)+[가-힣0-9]+(?:로|길)\s?\d+(?:-\d+)?/g;
+const ADDRESS =
+  /(?:[가-힣]+(?:특별시|광역시|특별자치시|특별자치도|도)\s)?(?:[가-힣]+(?:시|군|구)\s)+[가-힣0-9]+(?:로|길)\s?\d+(?:-\d+)?/g;
 const LABELED_ACCOUNT = /(?:계좌|입금)\D{0,15}(\d{10,14})/g;
 
 function digitCount(s: string): number {
@@ -31,12 +40,14 @@ function findHits(text: string): Hit[] {
   for (const re of [/\b0\d{1,2}-\d{3,4}-\d{4}\b/, /\b01[016789]\d{7,8}\b/]) {
     for (const m of matches(re, text)) add(m.index, m.index + m[0].length, "phone");
   }
-  for (const m of matches(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/, text)) add(m.index, m.index + m[0].length, "email");
+  for (const m of matches(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/, text))
+    add(m.index, m.index + m[0].length, "email");
   for (const m of matches(/\b\d{2,6}(?:-\d{2,6}){2,3}\b/, text)) {
     const n = digitCount(m[0]);
     if (n >= 10 && n <= 14) add(m.index, m.index + m[0].length, "account");
   }
-  for (const m of matches(LABELED_ACCOUNT, text)) add(m.index + m[0].length - m[1].length, m.index + m[0].length, "account");
+  for (const m of matches(LABELED_ACCOUNT, text))
+    add(m.index + m[0].length - m[1].length, m.index + m[0].length, "account");
   for (const m of matches(ADDRESS, text)) add(m.index, m.index + m[0].length, "address");
   return hits.sort((a, b) => a.start - b.start);
 }
@@ -46,7 +57,11 @@ export function detectPii(content: { title: string; body: Block[] | null }): Pii
   for (const ref of listUnits(content)) {
     const text = getUnitText(content, ref);
     for (const h of findHits(text)) {
-      out.push({ loc: { ...ref, start: h.start, end: h.end }, category: h.category, text: text.slice(h.start, h.end) });
+      out.push({
+        loc: { ...ref, start: h.start, end: h.end },
+        category: h.category,
+        text: text.slice(h.start, h.end),
+      });
     }
   }
   return out;
