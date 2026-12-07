@@ -44,6 +44,7 @@
     "docs:record:auto": "node scripts/copy-ort.mjs && tsx scripts/record-auto-replace.ts",
     "eval:embeddings": "tsx scripts/compare-embeddings.ts",
     "fixture:search-eval": "tsx scripts/build-search-eval.ts",
-    "eval:search:large": "tsx scripts/eval-search-large.ts"
+    "eval:search:large": "tsx scripts/eval-search-large.ts",
+    "eval:search:real": "tsx scripts/eval-search-real.ts"
   }
 }
